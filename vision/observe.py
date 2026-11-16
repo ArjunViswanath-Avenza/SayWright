@@ -51,6 +51,13 @@ def walk(it):
         yield from walk(k)
 
 
+def shares_stem(a, b):
+    """Some of the same words (4-letter stems): the same thing said another way, not just another sentence there."""
+    wa, wb = (re.findall(r"[a-z0-9]{3,}", s.lower()) for s in (a, b))
+    stems = {w[:4] for w in wa}
+    return any(w[:4] in stems for w in wb)
+
+
 def reworded(a, b):
     """Could b be a rewording of a: a shared word stem (4 letters), or a phrase of three words or more on both sides."""
     wa, wb = (re.findall(r"[a-z0-9]{3,}", s.lower()) for s in (a, b))
@@ -145,6 +152,7 @@ class Seen:
         self.got = {id(n): set() for n in self.leaves}      # which of the leaf's letters the screenshot has
         self.boxes = {id(n): [] for n in self.leaves}        # the screenshot's lines that belong to it
         self.pxs = {id(n): [] for n in self.leaves}          # their font sizes, when the source knows them (Figma)
+        self.words = {id(n): [] for n in self.leaves}        # the words of those lines
         self.extra = []                                      # lines only this screenshot has: [(text, box)]
         H1 = max(1, planner.px.H)
         short = lambda n: len(letters(n["text"])) <= 2       # noqa: E731
@@ -173,6 +181,7 @@ class Seen:
                 _, n, got = best
                 self.got[id(n)] |= got
                 self.boxes[id(n)].append(l["box"])
+                self.words[id(n)].append(l["text"])
                 if l.get("px"):
                     self.pxs[id(n)].append(l["px"])
             elif re.search(r"[A-Za-z]{3}", l["text"]):
@@ -215,6 +224,7 @@ class Seen:
         """Figma only: icons and pictures are layers too. Each finds the same-named layer of about its size, nearest in the
         same part of the page; one with none is gone from this frame."""
         self.images_gone = []
+        self.image_sizes = {}
         if not self.exact or self.images_given is None:
             return
         H1, W1 = max(1, self.p.px.H), max(1, self.p.px.W)
@@ -233,10 +243,15 @@ class Seen:
                 cost = abs(math.log(rw)) + abs(math.log(rh)) + abs(g["box"][1] / self.H - it["img"][1] / H1) + 0.5 * abs(g["box"][0] / self.W - it["img"][0] / W1)
                 pairs.append((cost, i, j))
         used_i, used_j = set(), set()
+        self.image_sizes = {}       # id(item) -> (w, h) in dp where this frame draws it another size (a 60 tile at 44)
         for cost, i, j in sorted(pairs):
             if i not in used_i and j not in used_j:
                 used_i.add(i)
                 used_j.add(j)
+                it, g = mine[i], self.images_given[j]
+                gw, gh = (g["box"][2] - g["box"][0]) * self.s, (g["box"][3] - g["box"][1]) * self.s
+                if abs(gw - (it["img"][2] - it["img"][0]) * self.p.s) > 2 or abs(gh - (it["img"][3] - it["img"][1]) * self.p.s) > 2:
+                    self.image_sizes[id(it)] = (round(gw), round(gh))
         for i, it in enumerate(mine):
             if i in used_i:
                 continue
@@ -358,12 +373,20 @@ class Seen:
                 # rules, which keep them in a row when it fits
                 self.order.append(self.first_text(parts[-1][0])[:30])
                 rw = max(1.0, row["img"][2] - row["img"][0])
-                if all((k["img"][2] - k["img"][0]) >= 0.3 * rw for k, _b in parts):
+                # or parts the frame draws across the same span (a sidebar's card over the page's column on a phone):
+                # one above the other, however narrow the part was on the wider screen
+                spans = [(min(x[0] for x in bs), max(x[2] for x in bs)) for _k, bs in parts]
+                shared = all(min(a[1], b[1]) - max(a[0], b[0]) >= 0.6 * min(a[1] - a[0], b[1] - b[0]) for a, b in zip(spans, spans[1:]))
+                if all((k["img"][2] - k["img"][0]) >= 0.3 * rw for k, _b in parts) or (shared and self.exact):
                     self.rows[id(row)] = "stack"
                 continue
             if side and below and len(parts) >= 3:
                 continue        # it wraps (a 2x2 grid of four cards): a Visualizer row cannot wrap, so the rules decide by fit
-            self.rows[id(row)] = "row" if side >= below + above else "stack"
+            # parts the frame draws across the same span are not side by side, whatever a tied vote says (a sidebar's
+            # card above a phone's column and its consent box below it)
+            spans = [(min(x[0] for x in bs), max(x[2] for x in bs)) for _k, bs in parts]
+            shared = self.exact and all(min(a[1], b[1]) - max(a[0], b[0]) >= 0.6 * min(a[1] - a[0], b[1] - b[0]) for a, b in zip(spans, spans[1:]))
+            self.rows[id(row)] = "row" if side >= below + above and not shared else "stack"
 
     def find_grids(self):
         """Rows this screen wraps into a grid: (row, items per line) when its items run left to right, then wrap back to
@@ -417,6 +440,15 @@ class Seen:
         order = [n for n in self.leaves if not self.tiny(n)]
         shown = [i for i, n in enumerate(order) if id(n) in self.seen]
         missing, self.reworded, self.reworded_px = set(), [], {}
+        # the words a Figma frame uses where they differ from the wider frame's ("Pick a product. You can add more any
+        # time."): Visualizer takes a text per breakpoint (responsiveData.bN.text). Only one line for one text, so a line
+        # that holds two texts of the wider screen does not replace either.
+        self.texts = {}
+        if self.exact:
+            for n in self.leaves:
+                ws = self.words.get(id(n)) or []
+                if id(n) in self.seen and len(ws) == 1 and " ".join(ws[0].split()) != " ".join(n["text"].split()):
+                    self.texts[id(n)] = " ".join(ws[0].split())
         gone = {id(n) for g in self.gone for n in walk(g)}
         free = list(self.extra)
         # a text whose siblings all left this screen left with them (a nav bar's "Personal" beside a gone "Business",
@@ -453,6 +485,8 @@ class Seen:
                 if stand_in:
                     free.remove(stand_in)
                     self.reworded.append((n["text"], stand_in[0]))
+                    if self.exact and shares_stem(n["text"], stand_in[0]):
+                        self.texts[id(n)] = stand_in[0].strip()     # the same thing said shorter: those words there
                     if stand_in[2] and px and round(stand_in[2]) != round(px):
                         self.reworded_px[id(n)] = round(stand_in[2])     # drawn at the stand-in's size
                 else:
@@ -478,7 +512,12 @@ class Seen:
         self.sizes = {}
         styles = {}
         for n in self.leaves:
-            if n.get("type") == "text" and id(n) in self.seen and n.get("look") and self.pxs[id(n)]:
+            # a link or button from Figma carries its words' look on its label ("Explore 3 products" is 12 px on the phone)
+            look = (n.get("label") or {}).get("look") if n.get("type") == "button" and self.exact else None
+            if look and id(n) in self.seen and self.pxs.get(id(n)):
+                ps = sorted(self.pxs[id(n)])
+                styles.setdefault(id(look), (look, []))[1].append((n, ps[len(ps) // 2] / look["px"]))
+            elif n.get("type") in ("text", "link") and id(n) in self.seen and n.get("look") and self.pxs.get(id(n)):
                 ps = sorted(self.pxs[id(n)])        # the font size itself (Figma)
                 styles.setdefault(id(n["look"]), (n["look"], []))[1].append((n, ps[len(ps) // 2] / n["look"]["px"]))
             elif n.get("type") == "text" and id(n) in self.seen and n.get("look") and n.get("ink_h"):

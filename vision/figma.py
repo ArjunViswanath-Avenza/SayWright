@@ -390,9 +390,17 @@ class Layers:
             # sidebar): it stays, as a container without a skin
             self.items.append({"type": "panel", "text": "", "img": box, "kids": [], "texts": [], "style": {}, "name": n.get("name", ""),
                                "rgb": None, "figma": n["type"], "grouping": True})
+        first = len(self.items)
         inner = box if n.get("clipsContent") else clip
         for k in n.get("children") or []:
             self.read(k, inner, in_box or bool(style and (t in SHAPES or t in CONTAINERS)))
+        if grouping and not n.get("clipsContent") and len(self.items) > first:
+            # an unstyled group holds what it holds even where Figma drew it smaller: "Heading 1" is 710x52, its heading
+            # 712 wide and its sub-line 8px below the frame. Nesting by boxes would lose both and make the block a free layout.
+            own = self.items[first - 1]["img"]
+            for it in self.items[first:]:
+                b = it["img"]
+                own[:] = [min(own[0], b[0]), min(own[1], b[1]), max(own[2], b[2]), max(own[3], b[3])]
 
     def text(self, n, box):
         chars = (n.get("characters") or "").replace(" ", " ").replace("\n", " ").strip()

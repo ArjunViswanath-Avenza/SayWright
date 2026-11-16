@@ -916,7 +916,7 @@ def _pixel_match(image_path, render_path):
 def _quality():
     form = session.root.id
     out = HOME / "work" / "checks"
-    prefix = {"1366": "", "1024": "b2.", "640": "b3."}
+    prefix = {"1366": "", "1024": "b2.", "640": "b3.", "360": "b3."}
     grown = 0
     for attempt in range(4):       # look, grow any panel something spills out of, look again
         done = subprocess.run(["node", str(HERE / "vision" / "check.mjs"), str(CANVAS), form, str(out)], capture_output=True, text=True, encoding="utf-8", timeout=120)
@@ -942,7 +942,7 @@ def _quality():
         _refresh_canvas()
         grown += len(ops)
     report = {"ok": True, "form": form, "widths": {}, "grown": grown}
-    names = {"1366": "Desktop", "1024": "Tablet", "640": "Mobile"}
+    names = {"1366": "Desktop", "1024": "Tablet", "640": "Mobile", "360": "Phone (360)"}
     for w, r in widths.items():
         covered = r.get("covered", [])
         problems = len(r["clipped"]) + len(r["overlaps"]) + len(r["offscreen"]) + len(r["spills"]) + len(covered) + (1 if r["overflow"] else 0)

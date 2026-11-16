@@ -848,7 +848,7 @@ async function runPrompt(text, label, review = true) {
 async function agentCheck() {
   const box = $("agentReport");
   box.hidden = false;
-  box.replaceChildren(el("div", "muted", "Checking Desktop, Tablet and Mobile…"));
+  box.replaceChildren(el("div", "muted", "Checking Desktop, Tablet, Mobile and a small phone…"));
   const r = await api("/api/agent/check", {}).catch((e) => ({ ok: false, say: e.message }));
   box.replaceChildren();
   if (!r.ok) { box.append(el("div", "muted", r.say)); return; }
@@ -859,7 +859,8 @@ async function agentCheck() {
     box.append(qualityRow("In Visualizer itself", `${r.visualizer.length} to fix`, true));
     r.visualizer.slice(0, 3).forEach((v) => box.append(el("div", "muted", v.say)));
   } else box.append(qualityRow("In Visualizer itself", "no known differences", false));
-  Object.values(r.widths).sort((a, b) => ({ Desktop: 0, Tablet: 1, Mobile: 2 }[a.name] - { Desktop: 0, Tablet: 1, Mobile: 2 }[b.name])).forEach((w) => {
+  const order = (w) => ({ Desktop: 0, Tablet: 1, Mobile: 2 }[w.name] ?? 3);
+  Object.values(r.widths).sort((a, b) => order(a) - order(b)).forEach((w) => {
     const bits = [];
     if (w.clipped.length) bits.push(`${w.clipped.length} clipped`);
     if (w.overlaps.length) bits.push(`${w.overlaps.length} overlap${w.overlaps.length > 1 ? "s" : ""}`);

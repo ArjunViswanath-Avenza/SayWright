@@ -27,6 +27,10 @@ from plan import _hexs, cdist
 
 # the layout widths the breakpoints apply to
 BP = {"tablet": 1024, "mobile": 640}
+# the narrowest screen each one covers: Visualizer applies the desktop values from 1025 px, tablet from 641, and a phone can
+# be 360 px wide. A label without a width never wraps in Visualizer's runtime (white-space: nowrap), so whatever one line
+# must fit here, or it gets a width and wraps.
+NARROWEST = {"desktop": 1025, "tablet": 641, "mobile": 360}
 MIN_COLUMN = 150    # below this width a column of text is not readable: the row stacks instead
 
 
@@ -142,6 +146,22 @@ class ResponsivePlanner(FreePlanner):
     def fw(self, it):
         return self.w(it) + it.get("extra", 0)
 
+    def arial(self, it, px=None):
+        """A one-line text's width in Arial (what Visualizer draws), at px or its own size: the design's box can be narrower."""
+        from agent import text_width
+        look = it.get("look") or {}
+        own = look.get("px")
+        k = text_width(it.get("text", ""), look.get("bold", False)) if own else None
+        if not k:
+            return self.w(it) * (px / own if px and own else 1)
+        return max(self.w(it) * (px or own) / own, k * (px or own) * self.s + 3)
+
+    def narrow(self, bp, room):
+        """room (dp at this breakpoint's planning width) on the narrowest screen the breakpoint covers."""
+        if bp in BP:
+            return room * NARROWEST[bp] / BP[bp]
+        return room * NARROWEST["desktop"] / max(1, self.px.W * self.s)
+
     def has_text(self, it):
         return it.get("type") in ("text", "link", "field") or any(self.has_text(k) for k in (it.get("kids") or []))
 
@@ -216,7 +236,15 @@ class ResponsivePlanner(FreePlanner):
                 want = max(w, self.w(it) * 1.12)
                 if layout == "h":       # in a row, no further than the row's edge (an icon before it keeps its place)
                     want = min(want, max(w, (parent["img"][2] - it["img"][0]) * self.s))
+                elif parent.get("style"):   # in a card, inside its padding (the same both sides), as the design has it
+                    left = max(0, (it["img"][0] - parent["img"][0]) * self.s)
+                    want = min(want, max(w, pw - 2 * left))
                 return f"width {self.pct(want, pw)}"
+            if layout == "v" and not it.get("centred"):
+                left = max(0, (it["img"][0] - parent["img"][0]) * self.s)
+                room = pw - left - (left if parent.get("style") else 0)
+                if self.arial(it) > self.narrow("desktop", room):
+                    return f"width {self.pct(room, pw)}"
             return "width preferred"
         if t in ("icon", "image", "checkbox"):
             return None
@@ -227,7 +255,7 @@ class ResponsivePlanner(FreePlanner):
             return f"width {self.pct(pw - indent - (0 if parent.get('kind') else indent), pw)}, height preferred"
         grows = kind is not None or t in ("panel", "input", "dropdown") or w > 0.6 * pw
         width = f"width {self.pct(w, pw)}" if grows and (w > 90 or kind) else f"width {round(w)}dp"
-        if kind in ("v", "h"):
+        if kind in ("v", "h") or (it.get("grouping") and (it.get("inner") or {}).get("kind") == "v"):
             return f"{width}, height preferred"
         return f"{width}, height {round(self.h(it))}dp"
 
@@ -273,7 +301,8 @@ class ResponsivePlanner(FreePlanner):
             if it.get("centred"):
                 self.line({"id": pid}, f'add a label called {it["id"]} with text "{text}", center x 50%, center y 50%, skin {skin}')
             else:
-                self.line({"id": pid}, f'add a label called {it["id"]} with text "{text}", {size}, {where}, skin {skin}')
+                tall = f', min height {it["minh"]}dp, align top left' if it.get("minh") else ""
+                self.line({"id": pid}, f'add a label called {it["id"]} with text "{text}", {size}, {where}, skin {skin}{tall}')
         elif t == "button":
             it["id"] = self.ids.make("btn", text)
             self.line({"id": pid}, f'add a button called {it["id"]} with text "{text}", {size}, {where}, skin {self.button_skin(it)}')
@@ -316,10 +345,12 @@ class ResponsivePlanner(FreePlanner):
         if kind == "h":
             owner["hugging"] = self.hugs(group)
             for a, b in zip(group["kids"], group["kids"][1:]):
-                if not self.hugs(a) and (a.get("kind") or self.wraps(a)) and self.has_text(a):
+                # room for Arial being wider than the design's font, taken from the gap; not between the rows of a grid,
+                # whose groups are cards that must keep Figma's equal widths and gaps
+                if not self.hugs(a) and (a.get("kind") or self.wraps(a) or a.get("grouping")) and self.has_text(a) and not a.get("grid"):
                     a["extra"] = 0.85 * self.gap_x(a, b)
             last = group["kids"][-1]
-            if not self.hugs(last) and last.get("kind") and self.has_text(last) and owner is not group:
+            if not self.hugs(last) and last.get("kind") and self.has_text(last) and owner is not group and not last.get("grid"):
                 last["extra"] = max(0, (owner["img"][2] - last["img"][2]) * self.s - 6)
         if kind == "split":
             a, b = group["kids"]
@@ -401,6 +432,29 @@ class ResponsivePlanner(FreePlanner):
                 self.responsive(inner, self.scaled(inner, it, pw), bp)
         elif it.get("type") == "text":
             self.responsive_text(it, bp)
+        elif it.get("type") in ("button", "link"):
+            self.responsive_button(it, bp)
+
+    def responsive_button(self, it, bp):
+        """A link or button the narrower Figma frame draws in a smaller font: that size, and a dp width to match."""
+        seen = self.obs.get(bp)
+        px = seen.sizes.get(id(it)) if seen else None
+        link = it.get("type") == "link"
+        words = it if link else (it.get("label") or {})
+        own = (words.get("look") or {}).get("px")
+        if not px or not own or not hasattr(self, "text_look"):
+            return
+        if link:        # drawn as a transparent button as wide as its words (figma.py place), those it has there
+            look = {"bg": "ffffff00", **self.text_look(it), "px": px}
+            new = getattr(seen, "texts", {}).get(id(it))
+            wide = self.arial({**it, "text": new, "img": [0, 0, 0, 0]}, px) if new else self.w(it) * px / own
+            attrs = {"skin": self.make_skin("Button", look), "width": f"{round(wide + 4)}dp"}
+        else:
+            look = {**(it.get("style") or {}), **self.text_look(words), "px": px}
+            attrs = {"skin": self.make_skin("Button", look)}
+            if re.match(r"width \d+dp", self.size_words(it, it.get("parent") or it, "h")):     # a % width scales by itself
+                attrs["width"] = f"{round(self.w(it) * px / own)}dp"
+        self.add(it["id"], bp, **attrs)
 
     def rigid(self, it, bp):
         """A right-pinned part keeps its measured width: buttons do not shrink, and a cluster hugs its content."""
@@ -430,6 +484,9 @@ class ResponsivePlanner(FreePlanner):
                 lines = -(-self.width_on(t, bp) // share)
                 if lines > 1:
                     self.add(wid, bp, height=f"{round(self.h(owner) + (lines - 1) * self.h(t))}dp")
+            for k in kids:
+                if k.get("type") in ("button", "link"):
+                    self.responsive_button(k, bp)
             return
         # the screenshot hides all but one column (a sidebar on a phone): that column takes the whole width, edge to edge.
         # Not a pinned cluster ("Save & exit" when the caption beside it hides): that keeps its place.
@@ -456,6 +513,10 @@ class ResponsivePlanner(FreePlanner):
             long_side = True
         else:
             long_side = False
+        # with nothing drawn at this size, a phone row must fit the narrowest phone, not only the 640 it is planned at
+        full = room
+        if bp == "mobile" and verdict is None:
+            room = self.narrow(bp, room)
         if need > room and row["kind"] == "split" and not long_side:
             self.tight = True
             tight_need = self.needs(row, bp)
@@ -489,10 +550,13 @@ class ResponsivePlanner(FreePlanner):
                 if left_over < self.needs(right, bp):
                     self.add(right["id"], bp, width=f"{round(left_over)}dp")
                     self.add(right["kids"][-1]["id"], bp, left="0dp")
-        if need <= room:
+        room = full
+        n = self.narrow(bp, pw) if bp == "mobile" else pw      # a phone row on the narrowest phone (a tablet has its frame)
+        if need <= room or verdict == "row":
             if row["kind"] == "split" and not self.hugs(kids[0]) and kids[0].get("kind") and self.has_text(kids[0]):
                 left = room - self.rigid(kids[1], bp) - 16
-                self.add(kids[0]["id"], bp, width=self.pct(left, pw))
+                # its share where it is tightest: the right side keeps its dp width, the left side wraps
+                self.add(kids[0]["id"], bp, width=self.pct(max(0.3 * n, n - (pw - room) - self.rigid(kids[1], bp) - 16), n))
                 self.responsive(kids[0], left, bp)
                 self.responsive(kids[1], self.rigid(kids[1], bp), bp)
                 if owner.get("type") == "panel":
@@ -505,7 +569,10 @@ class ResponsivePlanner(FreePlanner):
                 self.responsive(k, self.scaled(k, owner, pw), bp)
                 if k.get("type") == "text" and not k.get("in_cluster") and row["kind"] == "h" and not self.hugs(row):
                     share = room - fixed - 14
-                    if self.w(k) * 1.05 > share:
+                    tight = n - (pw - room) - fixed - 14       # the same on the narrowest screen
+                    if self.width_on(k, bp) * 1.05 > tight and tight > 40:
+                        self.add(k["id"], bp, width=self.pct(tight, n))      # % of the row, as wide as the owner
+                    elif self.w(k) * 1.05 > share:
                         self.add(k["id"], bp, width=f"{round(max(60, share))}dp")
             panels = [k for k in kids if k.get("type") == "panel" and k.get("inner")]
             if len(panels) > 1:     # cards in a row stay the same height, tall enough for the text that now wraps
@@ -620,6 +687,14 @@ class ResponsivePlanner(FreePlanner):
                 indent = 16
                 attrs["left"] = "16dp"
             room = pw - indent - (0 if root or owner is stack else indent)
+
+            def share(r):
+                """r as a % of pw that still leaves the dp insets on the narrowest screen (16dp is a bigger part of a
+                163px card on a 360px phone than of the 290px one this breakpoint is planned at)."""
+                if root or r >= pw:
+                    return self.pct(r, pw)
+                n = self.narrow(bp, pw)
+                return self.pct(max(0.5 * n, n - (pw - r)), n)
             kw = self.scaled(k, owner, pw)
             # a fixed-width thing far to the right would leave the screen: keep its share of the width instead
             if not root and not k.get("kind") and k.get("type") not in ("panel", "text") and indent + kw > pw:
@@ -636,16 +711,16 @@ class ResponsivePlanner(FreePlanner):
                         attrs["width"] = "92%"
                 room = kw
             elif kw > room or (attrs.get("left") == "16dp" and (k.get("kind") or k.get("type") in ("panel", "text")) and not self.tile(k)):
-                attrs["width"] = self.pct(room, pw)
+                attrs["width"] = share(room)
                 kw = room
             if i and bp == "mobile":
                 gap = self.gap_y(stack["kids"][i - 1], k)
                 if gap > 24:
                     attrs["top"] = f"{round(max(16, gap * 0.6))}dp"
-            if k.get("type") == "text" and not k.get("centred") and not self.wraps(k) and self.width_on(k, bp) > room:
-                attrs["width"] = self.pct(room, pw)
+            if k.get("type") == "text" and not k.get("centred") and not (k.get("wrapped") or k.get("lines", 1) > 1)                     and self.width_on(k, bp) > self.narrow(bp, room):
+                attrs["width"] = share(room)
             if self.spans(k, bp):      # the screenshot shows it across its column
-                attrs["width"] = self.pct(room, pw)
+                attrs["width"] = share(room)
             if attrs:
                 self.add(k["id"], bp, **attrs)
             self.responsive(k, kw, bp)
@@ -694,8 +769,8 @@ class ResponsivePlanner(FreePlanner):
         seen = self.obs.get(bp)
         px = seen.sizes.get(id(it)) if seen else None
         if px and look.get("px"):
-            return self.w(it) * px / look["px"]
-        return self.w(it) * (0.75 if look.get("px", 0) >= 30 else 1)
+            return self.arial(it, px)
+        return self.arial(it) * (0.75 if look.get("px", 0) >= 30 else 1)
 
     def tile(self, it):
         """A small square-ish panel (an icon tile, a code box): it keeps its size on every screen."""
@@ -716,6 +791,77 @@ class ResponsivePlanner(FreePlanner):
             return
         px = max(22, round(look["px"] * {"tablet": 0.82, "mobile": 0.58}[bp]))
         self.add(it["id"], bp, skin=self.make_skin("Label", {"color": _hexs(look["ink"]), "px": px, "bold": look["bold"]}))
+
+    def align_cards(self):
+        """Cards side by side (a row, or the rows of a grid) with the same texts in the same order: each text takes the
+        tallest one's height as a min height, top-aligned, so the links under them line up as in the design. One
+        description a line shorter in Arial would otherwise lift its card's link."""
+        self.card_sets = []
+        done = set()
+
+        def walk(n):
+            if id(n) in done:
+                return
+            done.add(id(n))
+            if n.get("kind") == "h":
+                cards = [c for k in n["kids"] for c in (k["kids"] if k.get("grid") else [k])]
+                styled = [c for c in cards if c.get("type") == "panel" and c.get("style")]
+                if len(styled) >= 2 and len(styled) == len(cards):
+                    texts = [list(self.leaves(c)) for c in styled]
+                    ws = [self.w(c) for c in styled]
+                    if len({len(t) for t in texts}) == 1 and max(ws) <= 1.1 * min(ws):
+                        for same in zip(*texts):
+                            hs = [self.h(t) for t in same]
+                            if any("minh" in t for t in same):       # a grid's rows, after the whole grid
+                                continue
+                            if any(t.get("wrapped") or t.get("lines", 1) > 1 for t in same) or max(hs) - min(hs) > 2:
+                                for t in same:
+                                    t["minh"] = round(max(hs))
+                                self.card_sets.append(same)
+            for k in n.get("kids") or []:
+                walk(k)
+            if n.get("inner"):
+                walk(n["inner"])
+        walk(self.root)
+
+    def card_heights(self, bp):
+        """On a breakpoint the designer drew: the tallest of each set there (Figma frames only)."""
+        seen = self.obs.get(bp)
+        if not seen or not getattr(seen, "exact", False):
+            return
+        for same in self.card_sets:
+            boxes = [seen.box(t) for t in same if t.get("id") and not seen.hides(t)]
+            hs = [b[3] - b[1] for b in boxes if b]
+            if hs:
+                for t in same:
+                    if t.get("id"):
+                        self.add(t["id"], bp, minheight=f"{round(max(hs) * seen.s)}dp")
+
+    def follow_words(self, bp):
+        """The frame's own words where it says the same thing another way (Figma frames only): a text per breakpoint.
+        And its icons and pictures at the size it draws them there."""
+        seen = self.obs[bp]
+        # a scale per icon, only where the frame keeps its shape (a 44x37 match is a wrapper, not the icon); icons of one
+        # kind (the same name and size: a card's icon tile in each card) all take the scale most of them have
+        scales, kinds = {}, {}
+        for it in seen.items:
+            if it.get("type") not in ("image", "icon") or not it.get("id") or seen.hides(it):
+                continue
+            kinds.setdefault((it.get("name"), round(self.w(it)), round(self.h(it))), []).append(it)
+            size = getattr(seen, "image_sizes", {}).get(id(it))
+            if size and abs(size[0] / max(1, size[1]) - self.w(it) / max(1, self.h(it))) <= 0.08:
+                scales[id(it)] = round(size[0] / max(1, self.w(it)), 2)
+        for same in kinds.values():
+            got = [scales[id(k)] for k in same if id(k) in scales]
+            if not got:
+                continue
+            r = max(set(got), key=got.count)
+            for k in same:
+                self.add(k["id"], bp, width=f"{round(self.w(k) * r)}dp", height=f"{round(self.h(k) * r)}dp")
+        for it in seen.leaves:
+            new = getattr(seen, "texts", {}).get(id(it))
+            if new and it.get("id") and not seen.hides(it):
+                self.add(it["id"], bp, text='"' + new.replace('"', "'") + '"')
 
     def make_grids(self):
         cols = {}
@@ -775,12 +921,15 @@ class ResponsivePlanner(FreePlanner):
         # so the cards go in rows of that size, side by side here and stacked there. Seen before anything is written.
         observe_all()
         self.make_grids()
+        self.align_cards()
         self.fill(inner, self.root)
         observe_all()
         for bp, vw in BP.items():
             self.bp = bp
             self.responsive_stack(inner, self.root, vw, bp)
             if bp in self.obs:
+                self.card_heights(bp)
+                self.follow_words(bp)
                 self.follow(bp)
         # spacers go in at the end of their panels, invisible on the design size
         ends = []

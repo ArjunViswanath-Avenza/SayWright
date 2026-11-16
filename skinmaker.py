@@ -256,7 +256,7 @@ _COLOUR = r"(#?[0-9a-fA-F]{6}(?:[0-9a-fA-F]{2})?\b|[a-zA-Z]+)(?:\s+at\s+(\d{1,3}
 # ---------- commands for the other breakpoints: "on mobile, flxRow: layout vertical, width 100%, left 0dp" ----------
 BP_LINE = re.compile(r"^on\s+(tablet|mobile)\s*,?\s+(\w+)\s*:\s*(.+)$", re.I)
 BP_KEYS = {"layout": "layout", "width": "w", "height": "h", "top": "top", "left": "left", "right": "right", "bottom": "bottom",
-           "visible": "visible", "skin": "skin"}
+           "visible": "visible", "skin": "skin", "minheight": "minh"}
 BP_CODE = {"tablet": "b2", "mobile": "b3"}
 
 
@@ -267,7 +267,15 @@ def parse_breakpoint(text):
     if not m:
         return None
     attrs = {}
-    for part in m.group(3).split(","):
+    rest = m.group(3)
+    # the words on this breakpoint: text "Pick a product. You can add more any time." (it may hold commas)
+    said = re.search(r'(?:^|,)\s*text\s+"([^"]*)"\s*(?=,|$)', rest, re.I)
+    if said:
+        attrs[f"{BP_CODE[m.group(1).lower()]}.text"] = said.group(1)
+        rest = (rest[:said.start()] + rest[said.end():]).strip(" ,")
+        if not rest:
+            return {"id": m.group(2), "attrs": attrs}
+    for part in rest.split(","):
         words = part.split()
         if len(words) != 2 or words[0].lower() not in BP_KEYS:
             return {"id": m.group(2), "attrs": {}, "bad": part.strip()}

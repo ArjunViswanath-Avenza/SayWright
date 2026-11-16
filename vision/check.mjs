@@ -17,7 +17,8 @@ import { pathToFileURL } from "node:url";
 const here = path.dirname(new URL(import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, "$1"));
 const { default: puppeteer } = await import(pathToFileURL(path.join(here, "..", "..", "viz2react", "node_modules", "puppeteer-core", "lib", "esm", "puppeteer", "puppeteer-core.js")).href);
 
-const [appDir, form, outDir, widthsArg = "1366,1024,640"] = process.argv.slice(2);
+// 360: a small phone. Visualizer's mobile values hold from 640 px down, and a label without a width never wraps there
+const [appDir, form, outDir, widthsArg = "1366,1024,640,360"] = process.argv.slice(2);
 fs.mkdirSync(outDir, { recursive: true });
 const browser = await puppeteer.launch({ executablePath: "C:/Program Files/Google/Chrome/Application/chrome.exe", headless: true, args: ["--allow-file-access-from-files"] });
 const page = await browser.newPage();
@@ -55,6 +56,8 @@ function lint() {
     range.selectNodeContents(l.el);
     const t = range.getBoundingClientRect();
     if (l.el.scrollHeight > l.el.clientHeight + 2 && l.el.clientHeight > 0 && getComputedStyle(l.el).overflow !== "visible") out.clipped.push(l.id + ":own");
+    // one line wider than its own box (a label with no width keeps its text on one line: the end is cut, as in Visualizer)
+    else if (t.right > l.r.right + 2 && getComputedStyle(l.el).whiteSpace === "nowrap") out.clipped.push(l.id + ":line");
     for (let p = l.el.parentElement; p && p !== document.body; p = p.parentElement) {
       if (!p.hasAttribute("data-viz")) continue;
       const s = getComputedStyle(p);
