@@ -1,0 +1,321 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Saywright demo manual</title>
+<style>
+:root {
+  --bg: #f6f7fb; --paper: #ffffff; --ink: #14162b; --muted: #5d6280; --line: #e3e5ef;
+  --accent: #5b4bff; --accent-soft: #eeebff; --ok: #0f8a5f; --ok-soft: #e3f6ee; --warn: #a15c00; --warn-soft: #fff3e0;
+  --bad: #b42318; --bad-soft: #fde8e7; --code: #f1f2f8;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0f1020; --paper: #171933; --ink: #eceefe; --muted: #a3a7c7; --line: #2a2d4d;
+    --accent: #9b8fff; --accent-soft: #24214d; --ok: #4fd3a0; --ok-soft: #12302a; --warn: #ffb547; --warn-soft: #33260f;
+    --bad: #ff8a80; --bad-soft: #3a1717; --code: #20234a;
+  }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.55 "Segoe UI", system-ui, -apple-system, sans-serif; }
+main { max-width: 960px; margin: 0 auto; padding: 32px 16px 64px; }
+header.top { background: var(--paper); border: 1px solid var(--line); border-radius: 16px; padding: 24px; margin-bottom: 24px; }
+h1 { margin: 0 0 4px; font-size: 28px; letter-spacing: -0.02em; }
+h2 { margin: 40px 0 12px; font-size: 21px; letter-spacing: -0.01em; }
+h3 { margin: 24px 0 8px; font-size: 17px; }
+p { margin: 8px 0; }
+.sub { color: var(--muted); margin: 0; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+.chip { background: var(--accent-soft); color: var(--accent); border-radius: 999px; padding: 4px 12px; font-size: 13px; font-weight: 600; }
+nav.toc { display: flex; flex-wrap: wrap; gap: 6px 16px; margin-top: 16px; font-size: 14px; }
+nav.toc a { color: var(--accent); text-decoration: none; }
+.card { background: var(--paper); border: 1px solid var(--line); border-radius: 14px; padding: 16px 20px; margin: 12px 0; }
+.message { border-left: 4px solid var(--accent); }
+.message p.big { font-size: 18px; font-weight: 600; margin: 4px 0 8px; }
+table { width: 100%; border-collapse: collapse; background: var(--paper); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; font-size: 14px; }
+th, td { text-align: left; vertical-align: top; padding: 10px 12px; border-bottom: 1px solid var(--line); }
+th { background: var(--code); font-weight: 600; }
+tr:last-child td { border-bottom: 0; }
+td.t { white-space: nowrap; font-variant-numeric: tabular-nums; font-weight: 600; color: var(--accent); }
+.wrap { overflow-x: auto; }
+code, kbd { font-family: Consolas, "Cascadia Mono", monospace; font-size: 13px; background: var(--code); border-radius: 6px; padding: 1px 6px; }
+kbd { border: 1px solid var(--line); }
+pre { background: var(--code); border-radius: 10px; padding: 12px 14px; overflow-x: auto; font: 13px/1.5 Consolas, "Cascadia Mono", monospace; margin: 8px 0; white-space: pre; }
+ul.check { list-style: none; padding-left: 0; margin: 8px 0; }
+ul.check li { padding: 6px 0 6px 30px; position: relative; border-bottom: 1px dashed var(--line); }
+ul.check li:last-child { border-bottom: 0; }
+ul.check li::before { content: ""; position: absolute; left: 2px; top: 9px; width: 16px; height: 16px; border: 2px solid var(--muted); border-radius: 4px; }
+.act { background: var(--paper); border: 1px solid var(--line); border-radius: 14px; margin: 16px 0; overflow: hidden; }
+.act > .head { display: flex; justify-content: space-between; gap: 12px; align-items: baseline; padding: 14px 20px; background: var(--accent-soft); }
+.act > .head h3 { margin: 0; color: var(--accent); }
+.act > .head span { font-weight: 600; color: var(--accent); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.act > .body { padding: 6px 20px 16px; }
+.step { display: grid; grid-template-columns: 34px 1fr; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--line); }
+.step:last-child { border-bottom: 0; }
+.step > div { min-width: 0; }
+p code, li code, td code { overflow-wrap: anywhere; }
+.num { width: 28px; height: 28px; border-radius: 50%; background: var(--accent); color: #fff; display: grid; place-items: center; font-weight: 700; font-size: 13px; }
+.say { margin: 6px 0 0; padding: 8px 12px; background: var(--code); border-radius: 8px; font-style: italic; }
+.say::before { content: "Say: "; font-style: normal; font-weight: 700; color: var(--accent); }
+.see { color: var(--muted); font-size: 14px; margin-top: 4px; }
+.see::before { content: "They see: "; font-weight: 600; }
+.note { border-radius: 10px; padding: 10px 14px; margin: 10px 0; font-size: 14px; }
+.note.ok { background: var(--ok-soft); color: var(--ok); }
+.note.warn { background: var(--warn-soft); color: var(--warn); }
+.note.bad { background: var(--bad-soft); color: var(--bad); }
+.note b { color: inherit; }
+.grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
+.shots { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
+.shots figure { margin: 0; background: var(--paper); border: 1px solid var(--line); border-radius: 10px; padding: 8px; }
+.shots img { width: 100%; height: 160px; object-fit: cover; object-position: top; border-radius: 6px; display: block; }
+.shots figcaption { font-size: 12px; color: var(--muted); margin-top: 6px; }
+footer { color: var(--muted); font-size: 13px; margin-top: 40px; }
+@media print {
+  body { background: #fff; font-size: 12px; }
+  main { padding: 0; }
+  .act, .card, table, header.top { break-inside: avoid; }
+  nav.toc { display: none; }
+  h2 { break-after: avoid; }
+}
+</style>
+</head>
+<body>
+<main>
+
+<header class="top">
+  <h1>Saywright: internal demo manual</h1>
+  <p class="sub">15 minutes. Say it, see it, ship it. Everything below was dry-run on Monday 16 November 2026 on this laptop.</p>
+  <div class="chips">
+    <span class="chip">Length: 15 min (12 shown + 3 Q&amp;A)</span>
+    <span class="chip">Runs offline</span>
+    <span class="chip">Kit: saywright\demo\</span>
+    <span class="chip">Preflight: python demo\preflight.py</span>
+  </div>
+  <nav class="toc">
+    <a href="#message">The message</a><a href="#runofshow">Run of show</a><a href="#today">Prepare today</a>
+    <a href="#before">30 min before</a><a href="#screen">Screen setup</a><a href="#acts">The script</a>
+    <a href="#fallbacks">If something goes wrong</a><a href="#qa">Questions</a><a href="#limits">Honest limits</a>
+    <a href="#after">After the demo</a><a href="#kit">Kit and numbers</a>
+  </nav>
+</header>
+
+<h2 id="message">1. The message (learn this part by heart)</h2>
+<div class="card message">
+  <p class="big">"Design to a working Visualizer form in seconds, not days: by voice, or straight from Figma, responsive on every breakpoint, saved as a real <code>.sm</code> form, with a React export on the side. All of it runs on this laptop."</p>
+  <p>Three things to prove, one per act:</p>
+  <ol>
+    <li><b>Say it:</b> plain sentences become real Visualizer widgets, live, in under a second each.</li>
+    <li><b>See it:</b> a Figma design becomes a responsive form with real breakpoints. It understands what each element is (field, link, button), not just how it looks.</li>
+    <li><b>Ship it:</b> one click saves into the Visualizer project, where it runs in Visualizer's own runtime. One more click exports a React app.</li>
+  </ol>
+</div>
+
+<h2 id="runofshow">2. Run of show</h2>
+<div class="wrap">
+<table>
+  <tr><th>Time</th><th>Segment</th><th>What happens</th><th>Risk</th></tr>
+  <tr><td class="t">0:00 – 1:30</td><td><b>Hook</b></td><td>The problem: a designer's Figma screen takes a developer days to rebuild in Visualizer, three times over (desktop, tablet, mobile). Show the finished Choose product form in Live Preview first: "this was built in 30 seconds".</td><td>None (prepared tab)</td></tr>
+  <tr><td class="t">1:30 – 5:00</td><td><b>Act 1: Say it</b></td><td>Build a "Send money" card from sentences: paste the script, then speak three edits (new skin, change to dropdown, undo) and one Mobile breakpoint change.</td><td>Microphone (fallback: type)</td></tr>
+  <tr><td class="t">5:00 – 10:00</td><td><b>Act 2: See it</b></td><td>Paste one Figma link, press <i>Load links</i> (finds tablet and mobile itself), <i>Build form</i>. Switch Desktop / Tablet / Mobile. Show the quality report and the <i>What it is</i> panel.</td><td>Low (cached, offline)</td></tr>
+  <tr><td class="t">10:00 – 12:30</td><td><b>Act 3: Ship it</b></td><td><i>Save to Visualizer</i>. Show the form in Visualizer and Live Preview (pre-built) at 1919, 1024 and about 420 px. <i>Export React</i>, then open its <code>index.html</code>.</td><td>Visualizer build time (use the pre-built tab)</td></tr>
+  <tr><td class="t">12:30 – 13:30</td><td><b>Close</b></td><td>What is real today, the numbers, what is next.</td><td>None</td></tr>
+  <tr><td class="t">13:30 – 15:00</td><td><b>Q&amp;A</b></td><td>See section 9.</td><td></td></tr>
+</table>
+</div>
+<p class="note warn"><b>Timing rule:</b> if you are past <b>5:30</b> when Act 1 ends, skip the dropdown change in Act 2. If you are past <b>10:30</b> when Act 2 ends, show the React export from the backup image instead of opening it live.</p>
+
+<h2 id="today">3. Prepare today (about 45 minutes)</h2>
+<ul class="check">
+  <li><b>Restart Saywright</b> (close the window, run <code>Saywright.cmd</code>) so it runs the latest code.</li>
+  <li><b>Rehearse the whole demo once</b> with a stopwatch, using this page. Time the Figma build in the app; the script path measured 20 s for 273 steps, and the app adds the automatic check (allow about 40 s and plan what you will say over it).</li>
+  <li><b>Pre-build Choose product in Visualizer:</b> after the rehearsal's <i>Save to Visualizer</i>, open <code>workspace\AvenzaBank</code> in Visualizer, build for Live Preview, and confirm <code>frmChooseProduct</code> opens at <code>http://127.0.0.1:9989/AvenzaBank/kdw#_frmChooseProduct</code>. Check 1919, 1024 and about 420 px wide (Chrome DevTools, device toolbar): the heading wraps on the phone, the four cards have equal widths, and the four "Explore" links line up.</li>
+  <li><b>Take your own Live Preview screenshots</b> at those three widths and save them in <code>demo\backup\</code> (the backup folder has canvas and React renders, not Visualizer ones).</li>
+  <li><b>Clean up the rehearsal:</b> <i>Delete form…</i> for <code>frmSendMoney</code> if you saved it, so tomorrow's "new form called send money" starts clean. Leave <code>frmChooseProduct</code> saved (Act 3 shows it).</li>
+  <li><b>Don't touch Figma beyond the three cached screens</b> (see <code>demo\figma-links.txt</code>). The token is on Figma's free plan: about 20 API calls, then it is blocked for days. Cached screens make no calls.</li>
+  <li><b>Charge the laptop</b>, and set Windows display scaling to 100% or 125% on the projector. Rulers and the canvas fit better there.</li>
+</ul>
+
+<h2 id="before">4. 30 minutes before</h2>
+<ul class="check">
+  <li>Start Ollama (the tray icon) and <code>Saywright.cmd</code>.</li>
+  <li>Run the preflight from the <code>saywright</code> folder. It must end with <b>READY</b>:
+    <pre>python demo\preflight.py</pre>
+    It checks the app, Whisper, Ollama, the Figma token file (that it exists), that the three demo screens build offline from the cache with no missing icons, the Visualizer project, Chrome, and this kit. It changes nothing.</li>
+  <li><b>Mic test:</b> click the mic (or hold <kbd>Space</kbd>) and say "undo". The <i>Heard</i> line must show it. If the room is noisy, plan to type Act 1's spoken lines.</li>
+  <li>Press <b>New form</b>, so the app doesn't open on the rehearsal's form.</li>
+  <li>Turn on Focus assist (no notifications). Close Teams and Outlook pop-ups.</li>
+  <li>Open these in order (section 5): Saywright, Chrome with the Live Preview tab, File Explorer at <code>saywright\exports</code>, Notepad with <code>demo\01-send-money.txt</code> and <code>demo\figma-links.txt</code>.</li>
+</ul>
+
+<h2 id="screen">5. Screen setup</h2>
+<div class="grid2">
+  <div class="card"><b>Window 1: Saywright</b> (full screen). Left: <i>Say it</i> box, mic and Image agent. Middle: canvas with Design / Play and Desktop / Tablet / Mobile. Right: <i>Ship it</i> (Widgets list, Save, Export).</div>
+  <div class="card"><b>Window 2: Chrome</b>, three tabs:
+    <ol><li>Live Preview of <code>frmChooseProduct</code> (DevTools device toolbar ready)</li><li>An empty tab for the React export</li><li><code>demo\backup</code> images, in case</li></ol></div>
+  <div class="card"><b>Window 3: Notepad</b> with the paste block (<code>01-send-money.txt</code>) and the Figma link. Copy before you need it, so you only press <kbd>Ctrl</kbd>+<kbd>V</kbd> on stage.</div>
+  <div class="card"><b>Switching:</b> <kbd>Alt</kbd>+<kbd>Tab</kbd> only. Don't show the terminal or Explorer more than needed.</div>
+</div>
+
+<h2 id="acts">6. The script, step by step</h2>
+
+<section class="act">
+  <div class="head"><h3>Hook</h3><span>0:00 – 1:30</span></div>
+  <div class="body">
+    <div class="step"><div class="num">1</div><div>Start on Chrome, Live Preview of Choose product at full width.
+      <p class="say">This is a real Visualizer form, running in Visualizer's own runtime. Nobody dragged a widget for it. It came from the designer's Figma file, desktop, tablet and phone, in about half a minute.</p></div></div>
+    <div class="step"><div class="num">2</div><div>Narrow the window to phone width with the device toolbar (about 420 px).
+      <p class="say">Same form on a phone: the cards go two by two, the heading wraps, the wording is the designer's phone wording. Those are Visualizer breakpoints, not a different form. Let me show you how it's made.</p></div></div>
+  </div>
+</section>
+
+<section class="act">
+  <div class="head"><h3>Act 1: Say it</h3><span>1:30 – 5:00</span></div>
+  <div class="body">
+    <div class="step"><div class="num">1</div><div><kbd>Alt</kbd>+<kbd>Tab</kbd> to Saywright. Paste the 11 lines of <code>01-send-money.txt</code> into the <i>Say it</i> box and press <b>Send</b>.
+      <p class="see">"Running 1 of 11…": a white card, a title, two text boxes and a button appear one by one (about 8 s).</p>
+      <p class="say">Each line is a sentence, the same as I'd say it. The rules turn it into Visualizer widgets: flex, label, text box, button. No AI guesswork for these, so it's under a second each, and it's exactly what a Visualizer developer would build.</p></div></div>
+    <div class="step"><div class="num">2</div><div>Click the <b>Continue</b> button on the canvas. Click the mic (or hold <kbd>Space</kbd>) and say:
+      <pre>Give it a new skin with background violet, text white, size 16, bold, radius 12.</pre>
+      <p class="see">The button turns violet with white bold text. The answer line names the new skin.</p>
+      <p class="say">That created a real Visualizer skin, and it goes into the project's theme when I save.</p></div></div>
+    <div class="step"><div class="num">3</div><div>Click the <b>Amount</b> box. Say <code>Make this a dropdown.</code> Then say <code>Undo.</code>
+      <p class="see">The box becomes a dropdown, then goes back.</p>
+      <p class="say">Any widget can become what it should be: dropdown, date picker, password. Everything is one undoable step.</p></div></div>
+    <div class="step"><div class="num">4</div><div>Click <b>Mobile</b> above the canvas. The card is 40% wide, too narrow. Type <code>on mobile, flxCard: width 92%</code> and press <b>Send</b>.
+      <p class="see">The card widens on Mobile only. Desktop is unchanged (switch back to show it).</p>
+      <p class="say">That's a Visualizer breakpoint override, <code>responsiveData</code> b3, the same as forking in the designer.</p></div></div>
+    <p class="note ok"><b>Dry run 16 Nov:</b> all 11 pasted lines and the 4 edits ran by the rules in 0.4 to 1.6 s each. The finished card passed the check at 1366, 1024, 640 and 360 px.</p>
+    <p class="note warn"><b>Avoid live:</b> sentences that don't name a widget, such as "make the amount a dropdown". They fall back to the local model and take about 2 minutes. Click the widget and say "this".</p>
+  </div>
+</section>
+
+<section class="act">
+  <div class="head"><h3>Act 2: See it (Figma)</h3><span>5:00 – 10:00</span></div>
+  <div class="body">
+    <div class="step"><div class="num">1</div><div>Press <b>From image…</b> to open the Image agent card. Paste the Choose product <b>Desktop</b> link into the Desktop Figma box:
+      <pre>https://www.figma.com/design/J8he6B5PNIVKtlBEPk0NWZ/Fitness-app?node-id=191-2</pre>
+      Press <b>Load links</b>.
+      <p class="see">Desktop, Tablet and Mobile each show a frame: Saywright found the tablet and phone versions of the same screen by itself.</p>
+      <p class="say">I gave it one link. It found the tablet and phone designs of the same screen in the file.</p></div></div>
+    <div class="step"><div class="num">2</div><div>Press <b>Build form</b>. While it runs (about 30 to 40 s), talk:
+      <p class="say">It reads Figma's real layers, not a picture: exact text, font sizes, colours, gradients, corners, shadows, icons. Then it works out the structure a Visualizer developer would build (sections, rows, cards) with flows and percentage widths. The tablet and phone frames tell it what changes on each breakpoint: what stacks, what hides, smaller text, different wording.</p>
+      <p class="see">The prompt appears in the card and runs step by step. The form builds on the canvas. Then the quality report shows Desktop, Tablet, Mobile and a small phone, all <b>clean</b>, plus "In Visualizer itself: no known differences".</p></div></div>
+    <div class="step"><div class="num">3</div><div>Click <b>Tablet</b>, then <b>Mobile</b> above the canvas.
+      <p class="say">Desktop: four cards in a row. Tablet: two by two, the nav reduced. Phone: the designer's phone layout, with a two-line heading and the shorter phone wording, like "3 products".</p></div></div>
+    <div class="step"><div class="num">4</div><div>Back on <b>Desktop</b>, click the search box, then an <b>Explore 3 products</b> link. Point at <b>What it is</b> in the properties panel.
+      <p class="say">A screenshot only shows how things look. Saywright decides what each thing is for: the search box is a real text box, "Explore" is a link. And if it guessed wrong, I can change it here in one click.</p></div></div>
+    <div class="step"><div class="num">5</div><div><i>(Optional, if time)</i> Point at the rulers and the Widgets list on the right: flxBackHome, flxSavingsAccount… These are real Visualizer ids and containers, not one big image.</div></div>
+    <p class="note ok"><b>Dry run 16 Nov:</b> 273 steps, 0 failed. Clean at 1366, 1024, 640 and 360 px. 93% pixel match with the Figma frame. Visualizer lint: nothing. Builds from the local cache with the network blocked.</p>
+  </div>
+</section>
+
+<section class="act">
+  <div class="head"><h3>Act 3: Ship it</h3><span>10:00 – 12:30</span></div>
+  <div class="body">
+    <div class="step"><div class="num">1</div><div>Press <b>Save to Visualizer</b>.
+      <p class="see">"Saved frmChooseProduct (80 widgets …) to AvenzaBank." (about 1 s). It overwrites the copy you saved in rehearsal, because Saywright made it.</p>
+      <p class="say">That wrote a real <code>.sm</code> form, its controller stubs and its skins into the Visualizer project. It only ever overwrites forms Saywright made; it refuses to touch forms the team built by hand.</p></div></div>
+    <div class="step"><div class="num">2</div><div><kbd>Alt</kbd>+<kbd>Tab</kbd> to Chrome, the Live Preview tab (built yesterday from the same form). Show 1919 px, 1024 px and about 420 px.
+      <p class="say">And here it is in Visualizer's own runtime, on all three breakpoints. I built it before the demo because a Visualizer build takes a few minutes.</p></div></div>
+    <div class="step"><div class="num">3</div><div>Back in Saywright, press <b>Export React</b>, then <b>This form</b>. Open <code>exports\AvenzaBank-frmChooseProduct-react\index.html</code> in Chrome (double-click in Explorer, or drag it onto the empty tab).
+      <p class="see">The same screen as a standalone React app, from a file, no server (export takes about 0.3 s).</p>
+      <p class="say">Same form, as a plain React app. A modernisation path that keeps Visualizer as the source of truth.</p></div></div>
+  </div>
+</section>
+
+<section class="act">
+  <div class="head"><h3>Close</h3><span>12:30 – 13:30</span></div>
+  <div class="body">
+    <p class="say">Today: sentences and Figma to real, responsive Visualizer forms, checked automatically at four screen widths, saved into the project, exported to React. All local: Whisper for speech, a local model only as a fallback, no cloud. Next: editing the project's existing forms, controller logic by voice, and training a model on the sessions we're logging now.</p>
+    <p>Then open the floor.</p>
+  </div>
+</section>
+
+<h2 id="fallbacks">7. If something goes wrong</h2>
+<div class="wrap">
+<table>
+  <tr><th>What happens</th><th>Do this</th><th>Say</th></tr>
+  <tr><td>The mic hears nothing, or mishears</td><td>Type the same sentence in the <i>Say it</i> box. Same path, same result.</td><td>"Rooms are hard on microphones; typing goes through exactly the same rules."</td></tr>
+  <tr><td>A sentence says "Working…" for more than 5 s</td><td>It went to the local model. Carry on talking; when it ends, press <b>Undo</b> if it's wrong. Don't send another line while it's busy.</td><td>"That one wasn't covered by the rules, so the local model is thinking. That's the slow path we avoid."</td></tr>
+  <tr><td>Load links shows an error, or no thumbnails</td><td>Paste the Tablet and Mobile links from <code>figma-links.txt</code> into their boxes too. Thumbnails are optional: <b>Build form</b> works from the cache.</td><td>"Figma's free plan limits API calls; the file is cached, so it builds anyway."</td></tr>
+  <tr><td>Build form fails</td><td>Open <code>demo\backup\</code>: <code>choose-product-canvas-1366/1024/640/360.png</code>. Then go straight to the Live Preview tab.</td><td>"Here's the same build from this morning's run."</td></tr>
+  <tr><td>Saywright window freezes or closes</td><td>Run <code>Saywright.cmd</code> again (backend starts in about 1 s). It reopens the last form from its session log.</td><td>"Everything is logged, so it comes back where it was."</td></tr>
+  <tr><td>Live Preview shows another form</td><td>Live Preview serves only built forms: use the URL with <code>#_frmChooseProduct</code>, or your own screenshots in <code>demo\backup\</code>.</td><td></td></tr>
+  <tr><td>Running late</td><td>Skip Act 1 step 3 and Act 2 step 5. Show the React export from <code>choose-product-react-export-1366.png</code>.</td><td></td></tr>
+</table>
+</div>
+
+<h2 id="qa">8. Likely questions</h2>
+<div class="wrap">
+<table>
+  <tr><th>Question</th><th>Answer</th></tr>
+  <tr><td>Is it AI generating the layout?</td><td>No. The layout comes from code that applies Visualizer's rules the same way every time (sections, rows, flows, % widths, breakpoints). The local model is only a fallback for sentences the rules don't cover, and for proof-reading OCR text from screenshots.</td></tr>
+  <tr><td>Does anything leave the laptop?</td><td>Speech (Whisper) and the model (Ollama) run locally. The only outside call is reading the Figma file with the user's own token, and that is cached.</td></tr>
+  <tr><td>Does it open in the real Visualizer?</td><td>Yes. The saved forms open in Visualizer and run in Live Preview, which you just saw. The canvas uses a React copy of Visualizer's runtime rules. Where the two differed (labels never wrapping without a width, a flex with no autogrow becoming 220 dp), the canvas was changed to behave like Visualizer.</td></tr>
+  <tr><td>How accurate is Figma to form?</td><td>On the 12-screen Avenza onboarding set: desktop is clean on 12 of 12, tablet 10 of 12, 640 px 11 of 12. Choose product is 93% pixel match and clean at all four widths. Small phones (360 px) are the open area: 5 of 12 are clean, and we know what to fix.</td></tr>
+  <tr><td>Only screenshots, no Figma?</td><td>Yes: drop desktop, tablet and phone screenshots into the same card. It reads them with OCR and pixels on this machine. It's less exact than Figma's real layers, so Figma is the recommended path.</td></tr>
+  <tr><td>Can it edit our existing forms?</td><td>Not yet. It builds new forms, and reopens forms it made. Editing hand-built project forms is next on the plan.</td></tr>
+  <tr><td>What about logic: services, navigation?</td><td>Controllers are empty stubs today. "Play" mode runs whatever controller code is there. Logic by voice is on the roadmap.</td></tr>
+  <tr><td>Which Visualizer versions?</td><td>Built and checked against the AvenzaBank project and the runtime source installed on this machine (Visualizer under <code>C:\Program Files\Visualizer</code>).</td></tr>
+  <tr><td>Does it work with any Figma file?</td><td>Any frame you can open with a token. Best results come from auto-layout frames named by size (Web / Tablet / Mobile). Icons are exported from Figma as images.</td></tr>
+  <tr><td>What's the React export for?</td><td>A modernisation path: the Visualizer form stays the source, and the export is a standalone React app with the same layout and skins.</td></tr>
+</table>
+</div>
+
+<h2 id="limits">9. Honest limits (say them before someone asks)</h2>
+<ul>
+  <li>New forms only; existing hand-built forms can't be edited yet.</li>
+  <li>Controller logic is not generated (empty stubs).</li>
+  <li>Small phones (360 px) still show issues on some screens: Welcome, Verify OTP, Personal details, Face verification, Application status, Savings, Contact information.</li>
+  <li>Visualizer can't reorder widgets per breakpoint, so a designer's phone order that differs from desktop (a card moved to the top) keeps the desktop order.</li>
+  <li>Figma's free plan limits API calls. A paid seat's token lifts that.</li>
+</ul>
+
+<h2 id="after">10. After the demo</h2>
+<ul class="check">
+  <li>If you saved <code>frmSendMoney</code>, remove it with <i>Delete form…</i> (it goes to <code>data\trash</code> and can be restored).</li>
+  <li>The demo's commands are logged in <code>data\sessions</code> as training data. Keep them.</li>
+  <li>Note the questions you couldn't answer; they're the roadmap.</li>
+</ul>
+
+<h2 id="kit">11. The kit and the measured numbers</h2>
+<div class="wrap">
+<table>
+  <tr><th>File (in <code>saywright\demo\</code>)</th><th>What it is</th></tr>
+  <tr><td><code>Saywright-demo-manual.html</code></td><td>This page.</td></tr>
+  <tr><td><code>01-send-money.txt</code></td><td>Act 1 paste block (11 lines).</td></tr>
+  <tr><td><code>02-say-these.txt</code></td><td>Act 1 spoken lines, with what to click first.</td></tr>
+  <tr><td><code>figma-links.txt</code></td><td>Act 2 link and two spare screens, all cached. Which ones not to use.</td></tr>
+  <tr><td><code>preflight.py</code></td><td>Read-only readiness check. Run it 30 minutes before.</td></tr>
+  <tr><td><code>backup\</code></td><td>Canvas renders of Choose product and Send money at 1366, 1024, 640 and 360 px, and the React export at 1366 and 390 px. Add your own Live Preview screenshots here.</td></tr>
+</table>
+</div>
+
+<h3>Measured on this laptop, 16 Nov 2026 (test instance, same code)</h3>
+<div class="wrap">
+<table>
+  <tr><th>Step</th><th>Time</th></tr>
+  <tr><td>A sentence → widget on the canvas (rules path, includes saving the form and re-rendering)</td><td>0.4 – 1.6 s</td></tr>
+  <tr><td>A sentence the rules don't cover (local model qwen3:8b)</td><td>about 2 min. Avoid live.</td></tr>
+  <tr><td>Figma Choose product: read + plan + 273 steps + check at 4 widths (script path)</td><td>20 s</td></tr>
+  <tr><td>Figma read and plan alone, from the cache</td><td>under 1 s</td></tr>
+  <tr><td>Save to Visualizer (80 widgets, 34 skins)</td><td>about 1 s</td></tr>
+  <tr><td>Export React (one form)</td><td>0.3 s; renders 80 widgets at 1366 and 390 px with no errors</td></tr>
+</table>
+</div>
+
+<h3>Backup images</h3>
+<div class="shots">
+  <figure><img src="backup/choose-product-canvas-1366.png" alt="Choose product on the canvas at 1366 px"><figcaption>Choose product, canvas, 1366</figcaption></figure>
+  <figure><img src="backup/choose-product-canvas-1024.png" alt="Choose product on the canvas at 1024 px"><figcaption>Choose product, canvas, 1024</figcaption></figure>
+  <figure><img src="backup/choose-product-canvas-360.png" alt="Choose product on the canvas at 360 px"><figcaption>Choose product, canvas, 360</figcaption></figure>
+  <figure><img src="backup/choose-product-react-export-1366.png" alt="Choose product React export at 1366 px"><figcaption>React export, 1366</figcaption></figure>
+  <figure><img src="backup/send-money-canvas-1366.png" alt="Send money card at 1366 px"><figcaption>Send money (Act 1 result), 1366</figcaption></figure>
+  <figure><img src="backup/send-money-canvas-360.png" alt="Send money card at 360 px"><figcaption>Send money, 360</figcaption></figure>
+</div>
+
+<footer>Saywright demo kit · prepared 16 November 2026 · every timing on this page comes from that day's dry run.</footer>
+</main>
+</body>
+</html>

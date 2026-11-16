@@ -1,0 +1,15 @@
+# Act 1, part 2: SAY these (click or hold Space to talk). Each one tested 2026-11-16, all run by the rules in under 1.5 s.
+# Click the widget on the canvas first, so "it" / "this" means that widget.
+
+(click the Continue button)
+Give it a new skin with background violet, text white, size 16, bold, radius 12.
+
+(click the Amount box)
+Make this a dropdown.
+Undo.
+
+(switch the canvas to Mobile, then TYPE this one: it has an id in it)
+on mobile, flxCard: width 92%
+
+# If the mic misbehaves, type the same sentences in the Say it box: same result.
+# Avoid live: "make the amount a dropdown" (no widget named: it goes to the local model, about 2 minutes).

@@ -1,0 +1,40 @@
+{
+    "android": {
+        "font_name": "default"
+    },
+    "androidwearos": {
+        "font_name": "default"
+    },
+    "background_color": "ffffffff",
+    "bg_type": "one",
+    "border_color": "e4e6f1ff",
+    "border_radius": 16,
+    "border_style": "custom",
+    "border_type": 0,
+    "border_width": 1,
+    "desktopweb": {
+        "font_name": "Helvetica",
+        "font_size": 150
+    },
+    "fontSizeInPx": false,
+    "font_color": "111827ff",
+    "font_name": "iphoneSystem",
+    "font_size": 150,
+    "font_style": "normal",
+    "font_weight": "400",
+    "ipad": {
+        "font_name": "System"
+    },
+    "iphone": {
+        "font_name": "System"
+    },
+    "isDefaultSkin": false,
+    "kuid": "se34acd86b71435aa13d1fddf55473c1",
+    "tabrcandroid": {
+        "font_name": "default"
+    },
+    "wType": "TextField",
+    "watchos": {
+        "font_name": "System"
+    }
+}

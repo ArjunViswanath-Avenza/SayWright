@@ -1,0 +1,11 @@
+new form called send money
+add a flex called flxCard with layout vertical, width 40%, height 260dp, top 60dp, centered
+select flex card
+give it a new skin with background white, border e5e7eb, radius 20
+add a label called lblTitle with text "Send money", top 28dp, left 28dp
+select lblTitle
+give it a new skin with text 0b0c24, size 22, bold
+select flex card
+add a text box called tbxAccount with placeholder "Account number", width 85%, top 16dp, left 28dp
+add a text box called tbxAmount with placeholder "Amount", width 85%, top 12dp, left 28dp
+add a button called btnContinue with text "Continue", width 85%, height 48dp, top 24dp, left 28dp

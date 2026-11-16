@@ -1,0 +1,19 @@
+# Figma links for the demo (file "Fitness app", Avenza Onboarding screens).
+# Paste ONLY the Desktop link into the Desktop box and press "Load links": Saywright finds the
+# matching Tablet and Mobile frames itself (checked 2026-11-16: 191:2 -> 205:2 and 188:88).
+# All three of these build from the local cache, with no call to Figma (checked with the network blocked).
+
+Main demo, Choose product (Desktop):
+https://www.figma.com/design/J8he6B5PNIVKtlBEPk0NWZ/Fitness-app?node-id=191-2
+
+If you want the other two sizes by hand:
+  Tablet  https://www.figma.com/design/J8he6B5PNIVKtlBEPk0NWZ/Fitness-app?node-id=205-2
+  Mobile  https://www.figma.com/design/J8he6B5PNIVKtlBEPk0NWZ/Fitness-app?node-id=188-88
+
+Spare screen if someone asks for "another one" (also cached, clean at desktop/tablet/640):
+  Verify OTP (Desktop)  https://www.figma.com/design/J8he6B5PNIVKtlBEPk0NWZ/Fitness-app?node-id=194-2
+  Welcome (Desktop)     https://www.figma.com/design/J8he6B5PNIVKtlBEPk0NWZ/Fitness-app?node-id=190-2
+
+Do NOT use live: Review & submit (its icons are not cached, so it would call Figma), or any frame
+you have not built before. The Figma token is on the free (starter) plan: about 20 calls and it
+is blocked for days. Builds of cached frames make no calls.
