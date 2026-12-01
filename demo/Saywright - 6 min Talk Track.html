@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Saywright Talk Track</title>
+<style>
+:root{--bg:#f6f6fb;--panel:#fff;--ink:#16172a;--muted:#6a6d82;--line:#e1e1ec;--accent:#5b4bff;--cue:#eeecff}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#121327;--panel:#1b1d36;--ink:#ecebfa;--muted:#a3a5c2;--line:#2c2f52;--accent:#9d93ff;--cue:#24224a}}
+:root[data-theme="dark"]{--bg:#121327;--panel:#1b1d36;--ink:#ecebfa;--muted:#a3a5c2;--line:#2c2f52;--accent:#9d93ff;--cue:#24224a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.7 Georgia,"Times New Roman",serif}
+main{max-width:760px;margin:0 auto;padding:40px 16px 80px}
+h1{font:700 26px/1.3 "Segoe UI",system-ui,sans-serif;margin:0 0 4px}
+.sub{font:14px/1.5 "Segoe UI",system-ui,sans-serif;color:var(--muted);margin:0 0 28px}
+h2{font:700 15px/1.4 "Segoe UI",system-ui,sans-serif;margin:34px 0 10px;padding-top:14px;border-top:1px solid var(--line);display:flex;flex-wrap:wrap;gap:10px;align-items:baseline}
+h2 .t{color:#fff;background:var(--accent);border-radius:6px;padding:1px 8px;font-size:13px}
+h2 .s{color:var(--muted);font-weight:400}
+p{margin:0 0 14px}
+.pause{color:var(--muted);font-style:italic;font-size:15px}
+.cue{font:14px/1.5 "Segoe UI",system-ui,sans-serif;background:var(--cue);border-radius:8px;padding:8px 12px;margin:0 0 14px}
+.cue::before{content:"Do: ";font-weight:700;color:var(--accent)}
+b{color:var(--accent)}
+.foot{font:13px/1.6 "Segoe UI",system-ui,sans-serif;color:var(--muted);border-top:1px solid var(--line);margin-top:40px;padding-top:14px}
+.foot table{border-collapse:collapse;width:100%;margin:8px 0}
+.foot td{border-bottom:1px solid var(--line);padding:4px 8px 4px 0;vertical-align:top}
+@media print{body{background:#fff;color:#000;font-size:14px}h2{break-after:avoid}p{break-inside:avoid}b{color:#000}.cue{background:#f0f0f0}}
+</style>
+</head>
+<body>
+<main>
+<h1>Saywright: what to say (6 minutes)</h1>
+<p class="sub">Say it, see it, ship it. Order: Live Preview hook, Figma to form, what each widget is, voice edits, Save and React, close. Prep and fallbacks are in <i>Saywright-demo-manual.html</i> (same folder). Every number below was measured on this laptop; the person-day figures are estimates, marked as such.</p>
+
+<h2><span class="t">0:00</span>Intro <span class="s">· Chrome, Live Preview of Choose product</span></h2>
+<p class="cue">Start on the Live Preview tab, full width. Don't touch anything yet.</p>
+<p>Thank you all for your time. Here's something we all know but rarely say out loud: <b>every screen we ship gets built twice</b>.</p>
+<p>First, a designer builds it in Figma: every box, every colour, every line of text, for desktop, tablet and phone. Then one of us builds it again in Visualizer, by hand, looking at the Figma file on the other monitor. Same boxes, same colours, same text, typed in a second time, three times over for the breakpoints.</p>
+<p class="pause">(pause)</p>
+<p>The design is already done. The second build is pure copying. So the question behind this tool was simple: <b>what if the second build took a minute and a half, not a day?</b></p>
+<p class="cue">Narrow the window to phone width (DevTools device toolbar, about 420 px).</p>
+<p>This is a real Visualizer form, running in Visualizer's own Live Preview. Nobody dragged a single widget for it. Here it is on a phone: the cards go two by two, the heading wraps, the wording is the designer's phone wording. That's Visualizer's breakpoints, not a second form.</p>
+<p>It's called <b>Saywright</b>, and it does three things: you <b>say</b> it, you <b>see</b> it, you <b>ship</b> it. In the next five minutes I'll build this screen again in front of you, straight from the Figma link. Keep an eye on the clock when I press Build.</p>
+
+<h2><span class="t">1:35</span>See it <span class="s">· Figma to form</span></h2>
+<p class="cue">Alt+Tab to Saywright. Press From image…, paste the Desktop link from figma-links.txt, press Load links.</p>
+<p>I give it one thing: the link to the desktop design in Figma. It finds the tablet and phone versions of the same screen in the file by itself.</p>
+<p class="cue">Press Build form. A clock appears over the canvas and stops when the form is built, fitted and checked (about 80 s in the test app). Talk over it: two paragraphs, then let the clock run.</p>
+<p>That's the second build starting, and there's the clock. While it runs: it's reading Figma's actual layers, so the exact text, font sizes, colours, gradients, corners, shadows and icons. Then it works out the structure a Visualizer developer would build: sections, rows, cards, with flows and percentage widths, not fixed positions. The tablet and phone designs tell it what changes on each breakpoint: what stacks, what hides, smaller text, even different wording.</p>
+<p>And this is the part I like best. When the form is built, it doesn't trust itself. It renders the form at the tablet and phone designs' own widths, finds every text, card and icon in the Figma layers, and measures how far each one is from where the designer put it. Then it corrects itself and measures again, until they line up to within a pixel or two.</p>
+<p class="cue">If the clock is still running, point at it and wait. Silence is fine here.</p>
+<p class="cue">The result card appears top right. Read the time and the numbers off it.</p>
+<p>Done: <b>[time] seconds</b>, against about six and a half hours by hand. About <b>80 widgets</b>, <b>34 skins</b> and over a hundred breakpoint settings, each one something a developer would otherwise type. And before it stopped the clock, it checked itself at four screen widths, desktop, tablet, mobile and a small phone, for anything clipped, overlapping or off the screen. All clean.</p>
+<p class="cue">Press Compare with Figma on the card. Drag the orange line slowly from left to right and back.</p>
+<p>Figma on the left, the Visualizer form on the right. Same layout, same text, same colours, all the way across.</p>
+<p class="cue">Hold Space and say "Show me on tablet.", check the box, press Enter. Then the same with "Show me on phone." (Or just click Tablet and Mobile.)</p>
+<p>Tablet: two by two, the designer's margins, the header pinned right. Phone: the designer's phone cards, the same size and spacing as in Figma. One form, Visualizer breakpoints, not three copies.</p>
+<p class="cue">Click Desktop. (The "What it is" panel moved to the footer: no time for it with the longer build.)</p>
+
+<h2><span class="t">3:55</span>Say it <span class="s">· voice edits</span></h2>
+<p class="cue">Click the "Compare all products" link. Hold Space and say the line below. It appears in the command box: fix any misheard word, then press Enter.</p>
+<p>And you can simply talk to it. What I say lands in this box first, so if it mishears a word, I fix it before anything runs.</p>
+<p><i>"Give it a new skin with background violet, text white, size 15, bold, radius 12."</i></p>
+<p>That's a new Visualizer skin, made and applied in about a second. It goes into the project's theme when I save.</p>
+<p class="cue">Press Ctrl+Z to undo it.</p>
+<p class="cue">Click the heading "What would you like to open today?". Hold Space, say the line below, check it, press Enter. Then Ctrl+Z.</p>
+<p><i>"Change the text to Pick a product."</i></p>
+<p>Done, instantly. And undo. Every change is one undoable step, and every command is logged, which is the training data for the next version of the model.</p>
+
+<h2><span class="t">4:40</span>Ship it <span class="s">· Save and React</span></h2>
+<p class="cue">Press Save to Visualizer.</p>
+<p>One click writes a real <code>.sm</code> form, its controller and its skins into the Visualizer project. It only ever overwrites forms it made itself; anything the team built by hand is safe. What you saw at the start was this form in Visualizer's Live Preview.</p>
+<p class="cue">Press Export React, then This form. Open the export's index.html in Chrome.</p>
+<p>And one more click turns the same form into a standalone React app, in under a second. Same layout, same skins, straight from a file. Visualizer stays the source; React is a way out when you need one.</p>
+
+<h2><span class="t">5:30</span>Close</h2>
+<p>So that's Saywright: <b>say it, see it, ship it</b>. Every screen still gets designed once, but it no longer has to be <b>built twice</b>. The journey this screen comes from has twelve screens and <b>1,407 widgets</b>: by our estimate, about fifteen person-days of copying by hand, down to about three days of review. Around <b>twelve person-days back</b>, for logic and testing.</p>
+<p>Today it builds new forms; editing existing forms and generating controller logic come next. Questions?</p>
+
+<div class="foot">
+<b>Two other ways to open, if you prefer</b>
+<table>
+  <tr><td>Talk to the laptop first</td><td>Start in Saywright with Choose product open and "Compare all products" selected. Before greeting anyone, say to the laptop: <i>"Give it a new skin with background violet, text white, size 15, bold, radius 12."</i> It lands in the command box: press Enter. When the button turns violet: "Good morning. That was a Visualizer skin, made from one sentence. Let me show you what else it can do." Then Ctrl+Z and go to Live Preview. (The line was tested: about 1 s once sent.)</td></tr>
+  <tr><td>Ask the room</td><td>"Quick show of hands: who has rebuilt a Figma screen in Visualizer? … How long did the last one take?" Let one or two people answer. "This one takes about a minute and a half. Watch the clock." Works best with developers in the room.</td></tr>
+</table>
+<b>Where the numbers come from</b>
+<table>
+  <tr><td>1,407 widgets, 1,566 breakpoint settings</td><td>Measured: the 12 Figma screens of the Avenza onboarding journey (Welcome to Account ready), built by Saywright, counted from the generated forms (widgets) and their tablet and mobile lines (breakpoint settings). 23 Nov 2026.</td></tr>
+  <tr><td>About 80 widgets, 34 skins, over 100 breakpoint settings</td><td>Measured: Choose product, shown on the result card. Test app 27 Nov: 80 widgets, 271 steps, 34 skins, 128 breakpoint settings; your app 23 Nov: 273 steps, 140 settings. Clean at 1366, 1024, 640 and 360 px; 93% pixel match with the Figma frame. Read the card rather than memorising.</td></tr>
+  <tr><td>About a minute and a half a screen</td><td>Measured: 75 s on the test app (27 Nov), from pressing Build to the end of the check, including fitting the form to the tablet and phone frames (it was 44 s before the fit was added). Time it on your laptop in the rehearsal; if it is well under 80 s, say "about a minute".</td></tr>
+  <tr><td>"Within a pixel or two"</td><td>Measured on the test app, 27 Nov: Choose product's texts against the Figma layers are on average 1.1 px off on tablet (worst 3 px) and 1.7 px on phone (worst 6 px); desktop is unchanged at 2 px. The phone has the frame's own header (back button, "Open an account", help button) and no box around "Compare all products". Until Figma's API limit resets, the help button is drawn without its "?" icon; the next build after that exports it.</td></tr>
+  <tr><td>"Six and a half hours by hand"</td><td><b>Estimate</b>, from the card: 80 widgets × 5 minutes.</td></tr>
+  <tr><td>Voice edit about 1 s, React export under 1 s</td><td>Measured: skin edit and undo 1.0 to 1.3 s; text change about 5 ms once heard; "Show me on…" has no server step; export 0.3 s.</td></tr>
+  <tr><td>"By hand ≈ 6.5 hours" on the card</td><td><b>Estimate</b>, labelled on the card: widgets × 5 minutes, the same rate as the 15-person-day figure.</td></tr>
+  <tr><td>15 → 3 person-days, about 12 saved (about 80%)</td><td><b>Estimate.</b> By hand: 5 minutes per widget including its skin and breakpoints, × 1,407 widgets ≈ 117 hours ≈ 15 days of 8 hours. With Saywright: about 2 hours of review and fixes per screen × 12 ≈ 3 days. Change the minutes per widget to your own figure if asked.</td></tr>
+</table>
+<b>Text changes by voice (fixed 27 Nov):</b> select the widget first, then any of "Change the text to …", "Set its text to …", "Change the wording of this to …", "Make it say …". All go to the selected widget through the rules, not the local model. Tested on the test app; with nothing selected, it still picks the first label, so always click first.<br>
+<b>Voice goes to the command box first (27 Nov):</b> what the mic hears is put in the box, highlighted, and nothing runs until you press Enter. Esc clears it. Ctrl+Z works once the box is sent.<br>
+<b>Cut for time (say it in Q&amp;A if asked):</b> click the search box and an "Explore" link and point at "What it is": "A screenshot only shows how something looks; Saywright decides what it's for. If it guessed wrong, it's one click to change."<br>
+<b>Before the demo:</b> rebuild Choose product from the Figma link once in your app, Save, and build Live Preview, so the opening phone view is the fitted one.<br>
+<b>Also new:</b> "Compare with Figma" / "Hide Figma" by voice; the comparison is Desktop only and closes itself when you switch to Tablet or Mobile.
+</div>
+</main>
+</body>
+</html>

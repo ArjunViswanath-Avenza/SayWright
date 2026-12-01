@@ -1,4 +1,4 @@
-# Act 1, part 2: SAY these (click or hold Space to talk). Each one tested 2026-11-16, all run by the rules in under 1.5 s.
+# Act 1, part 2: SAY these (click or hold Space to talk). Each lands in the command box first: check it, then press Enter. Each one tested 2026-11-16, all run by the rules in under 1.5 s.
 # Click the widget on the canvas first, so "it" / "this" means that widget.
 
 (click the Continue button)

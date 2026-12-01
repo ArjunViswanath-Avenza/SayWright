@@ -6,6 +6,8 @@ enforce, so a form can look right on the canvas and break in Visualizer:
 
   grow       a flex whose height is preferred on any breakpoint sizes to its content only with autogrowMode 1; without
              it a stacked row keeps its desktop height and its parts run over the next section (frmWelcome on tablet).
+             Visualizer also drops autogrow when it saves a flex whose desktop height is fixed, so preferred on a
+             breakpoint needs preferred on desktop too.
   measure    an autogrow flex cannot measure its content when a child uses a % top, bottom, centerY or height: it falls
              back to a default height.
   free       a free-layout flex cannot size to its children: a preferred height there has nothing to measure.
@@ -60,6 +62,11 @@ def lint(form_dir):
         if preferred and not grows:
             out.append({"rule": "grow", "id": wid, "say": f"{wid} has a preferred height ({', '.join(preferred)}) but no autogrow: "
                                                            "Visualizer keeps a fixed height and what is inside runs over the next widgets."})
+        elif preferred and "base" not in preferred and not (w.get("isvisible") is False):
+            # autogrow is set, but the desktop height is fixed: Visualizer drops autogrow when it saves such a form
+            # (27 Nov, frmChooseProduct: every one came out 220dp tall in Live Preview after the designer saved it)
+            out.append({"rule": "grow", "id": wid, "say": f"{wid} is a fixed height on desktop but preferred on {', '.join(preferred)}: "
+                                                           "Visualizer drops autogrow when it saves the form, and it comes out 220dp tall there."})
         for bp in preferred:
             if layouts.get(bp, layouts["base"]) == 2:
                 out.append({"rule": "free", "id": wid, "say": f"{wid} is a free container with a preferred height ({bp}): "

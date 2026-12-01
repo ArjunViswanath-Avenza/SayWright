@@ -38,6 +38,7 @@ function fit() {
     Object.assign(box.style, { width: `${width}px`, height: `${height}px`, transform: `scale(${scale})`,
       // the scaled box still takes its unscaled size in layout; give that space back
       marginBottom: `${-(1 - scale) * height}px`, marginRight: `${-(1 - scale) * width}px` });
+    box.style.setProperty("--inv", (1 / scale).toFixed(3));   // compare handle and tags keep their screen size
   }
   drawRulers();
 }
@@ -62,6 +63,7 @@ function selectedBox() {
 }
 function drawRulers() {
   const [sx, sy] = frameScroll(), sel = selectedBox();
+  if (comparing) $("compareImg").style.transform = `translate(${-sx}px, ${-sy}px)`;   // the Figma picture scrolls with the form
   drawRuler($("rulerTop"), true, sx, sel && [sel.x, sel.x + sel.w]);
   drawRuler($("rulerLeft"), false, sy, sel && [sel.y, sel.y + sel.h]);
 }
@@ -319,6 +321,7 @@ function render() {
   renderTree();
   loadCanvas();
   renderProps();
+  checkCompare(false);
 }
 
 // ---------- properties drawer: every change is one undoable edit, and the canvas re-renders ----------
@@ -791,17 +794,62 @@ function after(res, label, source) {
   $("heard").textContent = res.say || "";
   if (res.save_info) { showSave(res.save_info); refreshStatus(); }
   if (res.ask_delete) openFormsDialog(res.ask_delete);
+  if (res.needs_model) offerModel(label, source);
   if (res.skins_changed) api("/api/props-meta").then((m) => { meta = m; if (state) renderProps(); });
   render();
 }
 
-async function send(text, source = "typed", sttMs = null, refresh = true) {
+// a sentence the rules don't know: back in the box to rephrase, or sent to the local model if the user wants to wait
+function offerModel(text, source) {
+  if (source === "image") return;          // a build step: it shows as failed in History
+  const box = $("cmd");
+  if (!box.value.trim()) box.value = text;
+  const heard = $("heard");
+  heard.textContent = "I don't know that sentence as a command. Rephrase it above, or ";
+  const b = document.createElement("button");
+  b.type = "button";
+  b.className = "ask-model";
+  b.textContent = "ask the local model (about 2–3 min)";
+  b.addEventListener("click", () => { box.value = ""; send(text, source, null, true, true); });
+  heard.append(b);
+}
+
+// "show me on phone", "tablet view", "switch to desktop": the breakpoint buttons above the canvas, no server round trip
+const VIEW_SAID = /^(?:please\s+)?(?:(?:show|let's see|let me see|switch|go|change|flip)(?:\s+(?:me|it|this|the form))?\s+(?:to\s+|on\s+|at\s+|as\s+|in\s+)?|(?:view|see|open)\s+(?:it\s+|this\s+)?(?:on\s+|at\s+|as\s+|in\s+)?)?(?:a\s+|the\s+)?(desktop|laptop|tablet|ipad|mobile|phone|smartphone)(?:\s+(?:view|size|width|screen|layout|version|mode|breakpoint))?[.!]?$/i;
+const VIEW_BP = { desktop: "b1", laptop: "b1", tablet: "b2", ipad: "b2", mobile: "b3", phone: "b3", smartphone: "b3" };
+
+const COMPARE_SAID = /^(?:please\s+)?(?:compare(?:\s+it)?\s+with\s+(?:the\s+)?figma|show\s+(?:me\s+)?(?:the\s+)?figma(?:\s+(?:frame|design))?(?:\s+side by side)?|figma\s+side by side)[.!]?$/i;
+const COMPARE_OFF = /^(?:please\s+)?(?:hide|close|stop)\s+(?:the\s+)?(?:figma|comparing|compare|comparison)(?:\s+(?:frame|design))?[.!]?$/i;
+
+function viewCommand(text, source) {
+  const t = text.trim();
+  if (COMPARE_SAID.test(t) || COMPARE_OFF.test(t)) {
+    const on = COMPARE_SAID.test(t), done = setCompare(on);
+    const res = { ok: done !== false, path: "view", ms: 0,
+      say: !done ? "This form was not built from a Figma Desktop frame." : on ? "Figma on the left, the form on the right: drag the line." : "Comparison closed." };
+    logEntry(text, res, source);
+    $("heard").textContent = res.say;
+    return res;
+  }
+  const m = VIEW_SAID.exec(t);
+  if (!m) return null;
+  const b = document.querySelector(`[data-bp="${VIEW_BP[m[1].toLowerCase()]}"]`);
+  b.click();
+  const res = { ok: true, path: "view", say: `Showing ${b.querySelector("span").textContent} (${b.dataset.w}px).`, ms: 0 };
+  logEntry(text, res, source);
+  $("heard").textContent = res.say;
+  return res;
+}
+
+async function send(text, source = "typed", sttMs = null, refresh = true, allowModel = false) {
   if (!text.trim() || busy) return;
+  const view = viewCommand(text, source);
+  if (view) return view;
   busy = true;
   $("heard").textContent = `“${text}” …`;
   setMic("busy", "Working…");
   try {
-    const res = await api("/api/command", { text, source, stt_ms: sttMs, refresh });
+    const res = await api("/api/command", { text, source, stt_ms: sttMs, refresh, allow_model: allowModel });
     after(res, text, source);
     return res;
   } catch (e) {
@@ -840,7 +888,10 @@ async function runPrompt(text, label, review = true) {
   agentSay(done, failed.length > 0);
   $("heard").textContent = done;
   state = await api("/api/select", { id: null }); render();   // the last step leaves a widget selected; show the whole form
-  await agentCheck();
+  const lines = text.split(/\r?\n/).filter((l) => l.trim());
+  lastBuild = { form: state && state.form, steps, failed: failed.length, widgets: state && state.canvas ? state.canvas.widgets : null,
+    skins: lines.filter((l) => /^(create|give)\b.*\bskin\b/i.test(l)).length, breakpoints: lines.filter((l) => /^on (tablet|mobile)\b/i.test(l)).length };
+  lastBuild.check = await agentCheck();
   if (review) agentReview();     // about a minute on CPU, and the form must not wait for it. Figma text is exact: no review
 }
 
@@ -851,7 +902,7 @@ async function agentCheck() {
   box.replaceChildren(el("div", "muted", "Checking Desktop, Tablet, Mobile and a small phone…"));
   const r = await api("/api/agent/check", {}).catch((e) => ({ ok: false, say: e.message }));
   box.replaceChildren();
-  if (!r.ok) { box.append(el("div", "muted", r.say)); return; }
+  if (!r.ok) { box.append(el("div", "muted", r.say)); return r; }
   state = await api("/api/state"); render();     // the check may have grown panels
   if (r.grown) box.append(el("div", "muted", `Fixed by the check: ${r.grown} panel${r.grown > 1 ? "s" : ""} grown so nothing spills.`));
   if (r.match != null) box.append(qualityRow(`Looks like the image (${r.match_width})`, `${r.match}%`, r.match < 85));
@@ -869,6 +920,7 @@ async function agentCheck() {
     if ((w.covered || []).length) bits.push(`${w.covered.length} covered`);
     box.append(qualityRow(w.name, bits.join(", ") || "clean", bits.length > 0));
   });
+  return r;
 }
 function qualityRow(label, value, warn) {
   const row = el("div", "q"), v = el("b", warn ? "warn" : "", value);
@@ -883,6 +935,116 @@ async function agentReview() {
   if (r.fixed) { state = r; render(); $("agentPrompt").value = applyFixes($("agentPrompt").value, r.changes); }
 }
 const applyFixes = (prompt, changes) => changes.reduce((text, c) => text.split(`"${c.from}"`).join(`"${c.to}"`), prompt);
+
+// ---------- build clock and result card: Build starts the clock; it stops when the form is built and checked ----------
+let lastBuild = null, clock = null;
+
+function startClock(what) {
+  const t0 = performance.now();
+  $("buildClockWhat").textContent = what;
+  $("buildClockTime").textContent = "0.0 s";
+  $("buildClock").hidden = false;
+  clearInterval(clock && clock.timer);
+  clock = { t0, timer: setInterval(() => { $("buildClockTime").textContent = `${((performance.now() - t0) / 1000).toFixed(1)} s`; }, 100) };
+}
+function stopClock() {
+  if (!clock) return 0;
+  clearInterval(clock.timer);
+  const secs = (performance.now() - clock.t0) / 1000;
+  clock = null;
+  $("buildClock").hidden = true;
+  return secs;
+}
+
+async function timedBuild(fn) {
+  if (busy) return fn();          // it says why it can't start
+  lastBuild = null;
+  $("buildCard").hidden = true;
+  const fromFigma = SLOT_ORDER.some((s) => slotFigma[s]);
+  startClock(fromFigma ? "Building from Figma" : "Building from the screenshots");
+  let secs = 0;
+  try { await fn(); } finally { secs = stopClock(); }
+  if (!lastBuild) return;         // stopped before building (no frames, an error): nothing to show
+  await checkCompare(true);
+  showBuildCard({ ...lastBuild, secs, source: fromFigma ? "Figma" : "the screenshots" });
+}
+
+function showBuildCard(b) {
+  const card = $("buildCard"), c = b.check || {};
+  const close = el("button", "close", "×");
+  close.title = "Close"; close.setAttribute("aria-label", "Close the build summary");
+  close.onclick = () => { card.hidden = true; };
+  const nums = el("div", "nums");
+  const num = (n, label) => { const d = el("div"); d.append(el("b", "", n == null ? "–" : Number(n).toLocaleString()), el("span", "", label)); nums.append(d); };
+  num(b.widgets, "widgets"); num(b.steps, "steps"); num(b.skins, "skins"); num(b.breakpoints, "breakpoint settings");
+  card.replaceChildren(close, el("div", "time", `${b.secs.toFixed(1)} s`),
+    el("div", "what", `${b.form} built from ${b.source}${b.failed ? `, ${b.failed} step${b.failed > 1 ? "s" : ""} failed` : ""}`), nums);
+  if (c.ok) {
+    const widths = Object.values(c.widths || {});
+    const bad = widths.filter((w) => w.problems).length;
+    card.append(qualityRow(`Checked at ${widths.length} widths`, bad ? `${bad} to look at` : "all clean", bad > 0));
+    if (c.match != null) card.append(qualityRow(`Looks like the ${b.source === "Figma" ? "Figma frame" : "image"}`, `${c.match}%`, c.match < 85));
+  }
+  [...card.querySelectorAll(".q")].forEach((q) => q.classList.add("row"));
+  if (b.widgets) {
+    const h = Math.round((b.widgets * 5) / 30) / 2;      // nearest half hour
+    card.append(el("div", "est", `Estimate: by hand at 5 min a widget, about ${h} hours.`));
+  }
+  if (!$("compareBtn").hidden) {
+    const go = el("button", "", "Compare with Figma");
+    go.onclick = () => setCompare(true);
+    const a = el("div", "actions"); a.append(go); card.append(a);
+  }
+  card.hidden = false;
+}
+
+// ---------- compare with Figma: the Desktop frame's picture over the form, a handle to slide between them ----------
+let comparing = false, compareFor = null, compareOk = false;
+
+async function checkCompare(force) {
+  if (!state || (!force && compareFor === state.form)) return;
+  compareFor = state.form;
+  const r = await api(`/api/compare?form=${encodeURIComponent(state.form)}`).catch(() => ({ ok: false }));
+  compareOk = !!r.ok;
+  $("compareBtn").hidden = !compareOk;
+  if (compareOk) {
+    $("compareImg").src = `/api/compare/image?form=${encodeURIComponent(state.form)}&t=${Date.now()}`;
+    const tag = document.querySelector(".compare-tag.left");
+    tag.textContent = r.drawn ? "Figma (drawn from its layers)" : "Figma";
+    tag.title = r.drawn ? "Figma would not export a picture of the frame right now, so it is drawn from the frame's layers. Icons show only if Figma exported them before." : "";
+  }
+  else if (comparing) setCompare(false);
+}
+
+function setCompare(on) {
+  if (on && !compareOk) { toast("This form was not built from a Figma Desktop frame, so there is nothing to compare with."); return false; }
+  if (on && width !== 1366) document.querySelector('[data-bp="b1"]').click();   // the picture is the Desktop frame
+  comparing = on;
+  $("compare").hidden = !on;
+  $("compareBtn").setAttribute("aria-pressed", String(on));
+  if (on) { setCompareAt(50); drawRulers(); }
+  return true;
+}
+function setCompareAt(pct) {
+  pct = Math.max(0, Math.min(100, pct));
+  $("compare").style.setProperty("--x", `${pct}%`);
+  $("compareHandle").setAttribute("aria-valuenow", String(Math.round(pct)));
+}
+$("compareBtn").addEventListener("click", () => setCompare(!comparing));
+$("compareHandle").addEventListener("pointerdown", (e) => {
+  e.preventDefault();
+  const h = $("compareHandle");
+  h.setPointerCapture(e.pointerId);
+  const move = (ev) => { const r = $("frameBox").getBoundingClientRect(); setCompareAt(((ev.clientX - r.left) / r.width) * 100); };
+  const up = () => { h.removeEventListener("pointermove", move); h.removeEventListener("pointerup", up); h.removeEventListener("pointercancel", up); };
+  h.addEventListener("pointermove", move); h.addEventListener("pointerup", up); h.addEventListener("pointercancel", up);
+  move(e);
+});
+$("compareHandle").addEventListener("keydown", (e) => {
+  const now = +$("compareHandle").getAttribute("aria-valuenow");
+  const to = { ArrowLeft: now - 5, ArrowRight: now + 5, Home: 0, End: 100 }[e.key];
+  if (to !== undefined) { e.preventDefault(); e.stopPropagation(); setCompareAt(to); }
+});
 
 // ---------- screenshot slots: desktop, tablet, mobile. Any of them; the widest builds the form ----------
 const SLOT_ORDER = ["desktop", "tablet", "mobile"];
@@ -1240,7 +1402,7 @@ async function stopRecording() {
   try {
     const { text, ms } = await api("/api/transcribe", toWav(chunks, rate, 16000), true);
     if (!text) { $("heard").textContent = "I did not catch that."; setMic("", micIdle()); return; }
-    await send(text, "voice", ms);
+    reviewVoice(text, ms);
   } catch (e) {
     $("heard").textContent = `Error: ${e.message}`;
     setMic("", micIdle());
@@ -1270,7 +1432,9 @@ function toWav(chunks, fromRate, toRate) {
 
 // ---------- wiring ----------
 let spaceDown = false;
-const typing = () => ["TEXTAREA", "INPUT", "SELECT"].includes(document.activeElement && document.activeElement.tagName);
+// the home screen (workspaces and projects) and open dialogs are not the canvas: Space and Ctrl+Z belong to them
+const typing = () => ["TEXTAREA", "INPUT", "SELECT"].includes(document.activeElement && document.activeElement.tagName)
+  || !$("home").hidden || !!document.querySelector("dialog[open]");
 function onKeyDown(e) {
   if (e.key === "Escape" && $("props").classList.contains("open")) { e.preventDefault(); closeProps(); return; }
   if (e.altKey && (e.key === "ArrowUp" || e.key === "ArrowDown") && !typing()) { e.preventDefault(); nudgeSelected(e.key === "ArrowUp" ? -1 : 1); return; }
@@ -1285,8 +1449,42 @@ document.addEventListener("keydown", onKeyDown);
 document.addEventListener("keyup", onKeyUp);
 
 $("mic").addEventListener("click", () => (recorder ? stopRecording() : startRecording()));
-$("typed").addEventListener("submit", (e) => { e.preventDefault(); const t = $("cmd").value; $("cmd").value = ""; sendLines(t); });
-$("cmd").addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); $("typed").requestSubmit(); } });
+// ---------- what was heard goes into the command box first: fix anything misheard, then Enter runs it ----------
+let heardVoice = null;      // {text, ms} while the box holds a transcript that has not been sent
+async function reviewVoice(text, ms) {
+  const box = $("cmd");
+  heardVoice = { text, ms };
+  let notes = [];
+  try {        // filler words, "which I've selected", "1515", "FLX main": shown cleaned, so what runs is what you see
+    const c = await api("/api/speech/clean", { text });
+    if (c.text) { notes = c.notes || []; text = c.text; }
+  } catch { /* keep what was heard */ }
+  box.value = text;
+  box.classList.add("review");
+  box.focus();
+  box.setSelectionRange(text.length, text.length);
+  box.style.height = "auto";
+  box.style.height = `${Math.min(box.scrollHeight + 4, 180)}px`;     // the whole sentence in view, to check it
+  $("heard").textContent = "Check what I heard below. Fix anything misheard, then press Enter. Esc clears it."
+    + (notes.length ? ` Tidied: ${notes.join("; ")}. You said: “${heardVoice.text}”` : "");
+  setMic("", micIdle());
+}
+function clearReview() { heardVoice = null; $("cmd").classList.remove("review"); $("cmd").style.height = ""; }
+
+$("typed").addEventListener("submit", (e) => {
+  e.preventDefault();
+  const t = $("cmd").value, voice = heardVoice;
+  $("cmd").value = "";
+  clearReview();
+  if (!voice) { sendLines(t); return; }
+  $("cmd").blur();            // so holding Space talks again straight away
+  if (t.trim().includes("\n")) sendLines(t, "voice");
+  else if (t.trim()) send(t.trim(), "voice", voice.ms);
+});
+$("cmd").addEventListener("keydown", (e) => {
+  if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); $("typed").requestSubmit(); }
+  else if (e.key === "Escape" && heardVoice) { e.preventDefault(); e.stopPropagation(); $("cmd").value = ""; clearReview(); $("cmd").blur(); $("heard").textContent = "Cleared. Nothing was run."; }
+});
 $("hintList").addEventListener("click", (e) => { if (e.target.tagName === "LI" && !e.target.textContent.includes("·")) { $("cmd").value = e.target.textContent; $("cmd").focus(); } });
 $("btnUndo").addEventListener("click", async () => after(await api("/api/undo", {}), "undo"));
 $("btnSave").addEventListener("click", save);
@@ -1300,7 +1498,7 @@ $("btnImage").addEventListener("click", () => {
   slotEl(SLOT_ORDER.find((s) => !slotFiles[s]) || "desktop").querySelector(".slot-pick").focus();
 });
 $("imgFile").addEventListener("change", (e) => { const f = e.target.files[0]; e.target.value = ""; if (f) addImage(f, slotTarget); });
-$("agentBuild").addEventListener("click", buildFromSlots);
+$("agentBuild").addEventListener("click", () => timedBuild(buildFromSlots));
 $("figmaForm").addEventListener("submit", (e) => { e.preventDefault(); loadFigmaLinks(); });
 document.querySelectorAll(".slot-frame").forEach((sel) => sel.addEventListener("change", () => {
   const slot = sel.closest(".slot").dataset.slot;
@@ -1488,6 +1686,7 @@ document.querySelectorAll("[data-mode]").forEach((b) => b.addEventListener("clic
 }));
 document.querySelectorAll("[data-w]").forEach((b) => b.addEventListener("click", () => {
   width = +b.dataset.w;
+  if (comparing && width !== 1366) setCompare(false);     // the Figma picture is the Desktop frame
   document.querySelectorAll("[data-w]").forEach((x) => x.classList.toggle("on", x === b));
   showBp();
   fit();
@@ -1504,6 +1703,7 @@ async function refreshStatus() {
   sel.replaceChildren(el("option", "", status.saved.length ? "Open saved…" : "No saved forms yet"));
   sel.firstChild.value = "";
   status.saved.forEach((f) => { const o = el("option", "", f); o.value = f; sel.appendChild(o); });
+  if (typeof updateCrumb === "function") updateCrumb();
 }
 
 (async function init() {

@@ -90,6 +90,9 @@ def look_of(maker, name):
     if isinstance(size, (int, float)) and size:
         look["px"] = round(size * 16 / 100) if not skin.get("fontSizeInPx") else round(size)
     look["bold"] = str(skin.get("font_weight")) in ("bold", "600", "700", "800", "900")
+    font = (skin.get("desktopweb") or {}).get("font_name")
+    if isinstance(font, str) and font and font != "default":
+        look["font"] = font
     return look
 
 
@@ -273,7 +276,7 @@ def convert(node, parent, idx, to, maker, after, in_field=False):
     c = content(node, maker)
     text = c["text"] or node.id
     lk, box = c["look"], c["box_look"] or {}
-    font = {k: lk[k] for k in ("color", "px", "bold") if k in lk}
+    font = {k: lk[k] for k in ("color", "px", "bold", "font") if k in lk}
     geo = carried(node)
     note = ""
     # a field (a caption over a value inside a box): the value becomes the input, the box and caption stay
@@ -293,14 +296,19 @@ def convert(node, parent, idx, to, maker, after, in_field=False):
             if node.type in ("textbox", "listbox", "calendar", "button") and attrs.get(k):
                 attrs[k] = "preferred"
     elif to == "link":
-        skin = maker.create({"wType": "Button", "bg": "ffffff00", "color": lk.get("color") or "5b4bff", "px": lk.get("px") or 15, "bold": True})[0]
-        attrs.update(text=text, skin=skin)
+        # the text keeps its own look (colour, size, weight, typeface); only the box becomes a transparent button.
+        # A label with no readable skin gets link colour. (Before 2026-12-01: always bold, the sample's typeface.)
+        spec = {"wType": "Button", "bg": "ffffff00", "color": "5b4bff", "px": 15, **font}
+        attrs.update(text=text, skin=maker.create(spec)[0])
         attrs.setdefault("w", "preferred")
         attrs.setdefault("h", "preferred")
+        # a button centres its text; a label in a fixed-width box was left-aligned
+        if attrs.get("w") != "preferred":
+            attrs["align"] = node.attrs.get("align") or 4
     elif to == "button":
         bg = box.get("bg") or (lk.get("color") if saturated(lk.get("color")) else "0b0c24")
         spec = {"wType": "Button", "bg": bg, "color": "ffffff" if not box.get("bg") else (lk.get("color") or "ffffff"), "px": lk.get("px") or 15,
-                "bold": True, "radius": box.get("radius") or 10}
+                "bold": True, "radius": box.get("radius") or 10, **({"font": lk["font"]} if lk.get("font") else {})}
         for k in ("bg2", "angle", "border", "border_width", "shadow", "blur", "spread", "sx", "sy"):
             if k in box:
                 spec[k] = box[k]

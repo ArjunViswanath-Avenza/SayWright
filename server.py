@@ -14,6 +14,7 @@ Three projects on disk:
   work/canvas-project   scratch copy the canvas renders from; every command rewrites the form here, never in the real one
   work/canvas           viz2react output of the scratch project, served at /canvas/
 """
+import hashlib
 import json
 import os
 import pathlib
@@ -56,11 +57,14 @@ session_mod.DATA = DATA          # Saywright's sessions go to saywright/data/ses
 
 CACHE_FILES = (".cacheEntities.json", ".cacheDependency.json")   # Visualizer caches absolute paths: never copy them
 SOURCE = voice.COPILOT / "work" / "head" / "AvenzaBank"
-PROJECT = pathlib.Path(os.environ.get("SAYWRIGHT_PROJECT", HOME / "workspace" / "AvenzaBank"))
+DEFAULT_PROJECT = pathlib.Path(os.environ.get("SAYWRIGHT_PROJECT", HOME / "workspace" / "AvenzaBank"))
 CANVAS_PROJECT = HOME / "work" / "canvas-project"
 CANVAS = HOME / "work" / "canvas"
 EXPORTS = HOME / "exports"
-SAVED = DATA / "saved_forms.json"   # forms Saywright created in PROJECT: the only ones it may overwrite
+# forms Saywright created in the project: the only ones it may overwrite. This file is the default project's; every
+# other project keeps its own under DATA/projects/<name>-<hash>/ (saved forms, specs, which session logs are its)
+SAVED = DATA / "saved_forms.json"
+REGISTRY = DATA / "workspaces.json"     # {"workspaces": [folder, ...], "current": the project last opened}
 
 
 def _copy_project(src, dst):
@@ -69,22 +73,11 @@ def _copy_project(src, dst):
     shutil.copytree(src, dst, ignore=shutil.ignore_patterns(*CACHE_FILES, ".git"))
 
 
-if not PROJECT.exists() and SOURCE.exists():
-    _copy_project(SOURCE, PROJECT)
-if not (PROJECT / "projectProperties.json").exists() or not (PROJECT / "themes").is_dir():
-    # e.g. a temp folder cleaned out under a test instance: forms/ left, themes gone -> every skin "does not exist"
-    raise SystemExit(f"{PROJECT} is not a complete Visualizer project (no projectProperties.json or themes/). "
-                     f"Restore it, or point SAYWRIGHT_PROJECT at a project.")
-_copy_project(PROJECT, CANVAS_PROJECT)
+if not DEFAULT_PROJECT.exists() and SOURCE.exists():
+    _copy_project(SOURCE, DEFAULT_PROJECT)
 DATA.mkdir(parents=True, exist_ok=True)
-
-catalogue = Catalogue(PROJECT)
-skins = Skins(catalogue, PROJECT, tmpl_mod.build([PROJECT / "forms"])[0])
-session_mod.Session.roles = skins.roles
 sys.path.insert(0, str(HERE))
-from skinmaker import FORM_SKIN, SkinMaker, parse as parse_skin, parse_breakpoint, parse_image  # noqa: E402
-maker = SkinMaker(PROJECT, CANVAS_PROJECT, DATA / "skins", catalogue, skins, read_json, write_json)   # before replay: logs name skins
-session = session_mod.Session(catalogue)
+from skinmaker import FORM_SKIN, SkinMaker, hex8 as skin_colour, parse as parse_skin, parse_breakpoint, parse_image  # noqa: E402
 TRASH = DATA / "trash"              # deleted forms, so a delete can be undone: <stamp>__<form>/{form.sm, controller, spec}
 
 
@@ -92,18 +85,152 @@ def _trashed():
     return {p.name.split("__", 1)[1] for p in TRASH.iterdir() if p.is_dir() and "__" in p.name} if TRASH.exists() else set()
 
 
-# a deleted form must not come back as the session on the next start
-_logs = [p for p in sorted((DATA / "sessions").glob("*.jsonl")) if p.stem.split("_", 2)[-1] not in _trashed()]
-if _logs:
+# ---------- workspaces and projects ----------
+# A Visualizer workspace is a folder of project folders (each with projectProperties.json and themes/). Saywright works
+# in one project at a time; opening another reloads its skins, components and widget defaults, and brings back the
+# form that project was last on.
+def _complete(p):
+    p = pathlib.Path(p)
+    return (p / "projectProperties.json").is_file() and (p / "themes").is_dir()
+
+
+def _same(a, b):
+    return str(pathlib.Path(a).resolve()).lower() == str(pathlib.Path(b).resolve()).lower()
+
+
+def _registry():
     try:
-        session.replay(_logs[-1])   # pick up where the last run left off
-    except Exception as e:      # a log that cannot be replayed must never stop the app: start on an empty form
-        print(f"Saywright: could not restore {_logs[-1].name} ({e}); starting a new form. The log is kept.", flush=True)
-        session = session_mod.Session(catalogue)
+        reg = json.loads(REGISTRY.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        reg = {}
+    reg.setdefault("workspaces", [])
+    if not any(_same(w, DEFAULT_PROJECT.parent) for w in reg["workspaces"]):
+        reg["workspaces"].insert(0, str(DEFAULT_PROJECT.parent))
+    return reg
+
+
+def _write_registry(reg):
+    REGISTRY.write_text(json.dumps(reg, indent=1), encoding="utf-8")
+
+
+def _is_default(p=None):
+    return _same(p or PROJECT, DEFAULT_PROJECT)
+
+
+def _project_home(p=None):
+    """Saywright's own notes about a project (never inside the Visualizer project). None for the default project,
+    whose files stay where they always were (data/saved_forms.json, data/specs)."""
+    p = pathlib.Path(p or PROJECT)
+    if _is_default(p):
+        return None
+    home = DATA / "projects" / f"{p.name}-{hashlib.sha1(str(p.resolve()).lower().encode()).hexdigest()[:8]}"
+    home.mkdir(parents=True, exist_ok=True)
+    return home
+
+
+def _saved_file(p=None):
+    home = _project_home(p)
+    return SAVED if home is None else home / "saved_forms.json"
+
+
+def _specs_dir(p=None):
+    home = _project_home(p)
+    return DATA / "specs" if home is None else home / "specs"
+
+
+def _project_info(p=None):
+    home = _project_home(p)
+    try:
+        return json.loads((home / "project.json").read_text(encoding="utf-8")) if home else {}
+    except (OSError, ValueError):
+        return {}
+
+
+def _template_roots(p=None):
+    """Widget defaults are learned from forms: the project's own, plus the project it was created from."""
+    p = pathlib.Path(p or PROJECT)
+    roots = [p / "forms"]
+    base = _project_info(p).get("base")
+    if base and (pathlib.Path(base) / "forms").is_dir():
+        roots.append(pathlib.Path(base) / "forms")
+    return roots
+
+
+def _logs_of(p):
+    """The session logs of a project, oldest first. Logs another project claimed are not the default project's."""
+    logs = [x for x in sorted((DATA / "sessions").glob("*.jsonl")) if x.stem.split("_", 2)[-1] not in _trashed()]
+    claimed = set()
+    for f in (DATA / "projects").glob("*/logs.json") if (DATA / "projects").is_dir() else []:
+        try:
+            claimed |= set(json.loads(f.read_text(encoding="utf-8")))
+        except (OSError, ValueError):
+            pass
+    if _is_default(p):
+        return [x for x in logs if x.name not in claimed]
+    mine = _project_home(p) / "logs.json"
+    names = set(json.loads(mine.read_text(encoding="utf-8"))) if mine.exists() else set()
+    return [x for x in logs if x.name in names]
+
+
+_claimed_log = {"name": None}
+
+
+def _claim_log():
+    """The session's log belongs to the open project (called on every state reply; a new form starts a new log)."""
+    name = session.log_path.name
+    if name == _claimed_log["name"]:
+        return
+    _claimed_log["name"] = name
+    home = _project_home()
+    if home is None:
+        return
+    f = home / "logs.json"
+    names = set(json.loads(f.read_text(encoding="utf-8"))) if f.exists() else set()
+    if name not in names:
+        f.write_text(json.dumps(sorted(names | {name})), encoding="utf-8")
+
+
+def _load_project(path):
+    """Open a project: its skins, components and widget defaults, a fresh scratch copy for the canvas, and the form
+    it was last on (its latest session log replayed)."""
+    global PROJECT, catalogue, skins, maker, session
+    path = pathlib.Path(path)
+    if not _complete(path):
+        raise ValueError(f"{path} is not a complete Visualizer project (no projectProperties.json or themes/).")
+    PROJECT = path
+    _copy_project(PROJECT, CANVAS_PROJECT)
+    catalogue = Catalogue(PROJECT)
+    skins = Skins(catalogue, PROJECT, tmpl_mod.build(_template_roots())[0])
+    session_mod.Session.roles = skins.roles
+    maker = SkinMaker(PROJECT, CANVAS_PROJECT, DATA / "skins", catalogue, skins, read_json, write_json)   # before replay: logs name skins
+    session = session_mod.Session(catalogue)
+    logs = _logs_of(PROJECT)
+    if logs:
+        try:
+            session.replay(logs[-1])   # pick up where this project was left
+        except Exception as e:      # a log that cannot be replayed must never stop the app: start on an empty form
+            print(f"Saywright: could not restore {logs[-1].name} ({e}); starting a new form. The log is kept.", flush=True)
+            session = session_mod.Session(catalogue)
+    _claimed_log["name"] = None
+    reg = _registry()
+    reg["current"] = str(PROJECT)
+    _write_registry(reg)
+
+
+PROJECT = DEFAULT_PROJECT
+_start = pathlib.Path(_registry().get("current") or DEFAULT_PROJECT)
+if os.environ.get("SAYWRIGHT_PROJECT") or not _complete(_start):
+    _start = DEFAULT_PROJECT
+if not _complete(_start):
+    # e.g. a temp folder cleaned out under a test instance: forms/ left, themes gone -> every skin "does not exist"
+    raise SystemExit(f"{_start} is not a complete Visualizer project (no projectProperties.json or themes/). "
+                     f"Restore it, or point SAYWRIGHT_PROJECT at a project.")
+_load_project(_start)
 
 
 def _saved():
-    return set(json.loads(SAVED.read_text(encoding="utf-8"))) if SAVED.exists() else set()
+    f = _saved_file()
+    return set(json.loads(f.read_text(encoding="utf-8"))) if f.exists() else set()
 
 
 def _repair_saved_forms():
@@ -175,7 +302,7 @@ def _refresh_canvas():
     """Write the form into the scratch project exactly as Save would, then render it with viz2react."""
     t = time.time()
     try:
-        info = export(session.root, catalogue, CANVAS_PROJECT)
+        info = export(session.root, catalogue, CANVAS_PROJECT, template_roots=_template_roots())
     except Exception as e:  # the generator refused the tree: keep the last good canvas
         canvas.update(error=f"Could not build the form: {e}")
         return
@@ -186,7 +313,8 @@ def _refresh_canvas():
 
 
 def _state():
-    return {**session.state(), "canvas": dict(canvas)}
+    _claim_log()
+    return {**session.state(), "canvas": dict(canvas), "project": PROJECT.name}
 
 
 app = FastAPI(title="Saywright")
@@ -217,7 +345,7 @@ def status():
     except OSError:
         ollama = False
     return {"stt": stt.available(), "stt_model": stt.MODEL_NAME, "model": interpret.MODEL, "ollama": ollama,
-            "project": str(PROJECT), "project_name": PROJECT.name, "components": session.components,
+            "project": str(PROJECT), "project_name": PROJECT.name, "workspace": PROJECT.parent.name, "components": session.components,
             "forms": sorted(p.stem for p in (PROJECT / "forms" / "desktop").glob("*.sm")),
             "saved": sorted(_saved()), "problems": catalogue.problems()}
 
@@ -229,14 +357,37 @@ def state():
     return _state()
 
 
+# A build (image or Figma prompt, source "image") adds each widget to the selection the previous step left. A click on
+# the canvas or the widget list during the build changed that selection, and the next steps went inside the clicked
+# widget (frmPersonalAddressEmployment 2026-12-01: Emirate and Building fields inside Full name, Place of birth inside
+# Date of birth). So a build keeps its own place: the selection after its last step, whatever was clicked since.
+_build_cursor = {}
+
+
 @app.post("/api/command")
 async def command(req: Request):
     body = await req.json()
+    building = body.get("source") == "image"
+    if building and _build_cursor.get("form") == session.root.id:
+        session.selected = _build_cursor.get("selected")
+    try:
+        return await _command(body)
+    finally:
+        if building:
+            _build_cursor.update(form=session.root.id, selected=session.selected)
+        else:
+            _build_cursor.clear()
+
+
+async def _command(body):
     text = (body.get("text") or "").strip()
     if not text:
         return {"say": "Say or type a command.", "ok": False, **_state()}
     # refresh false: a step inside a long prompt; rendering every step would take most of the time
     refresh = body.get("refresh", True)
+    source = body.get("source", "typed")
+    if source == "voice":       # the review box already showed the cleaned sentence; cleaning twice changes nothing
+        text, _notes = speech.clean(text, tree_index(session.root).keys())
     wanted = DELETE_FORM.match(text)
     if wanted:      # said or typed: it only opens the confirmation, so a misheard word cannot delete a form
         name = wanted.group(1)
@@ -247,17 +398,119 @@ async def command(req: Request):
     asked = parse_skin(text)
     if asked:
         return {**_skin_command(asked, refresh), **_state()}
-    for answer in (_widget_command(text), _breakpoint_command(text), _form_skin_command(text), _image_command(text)):
+    for answer in (_widget_command(text), _breakpoint_command(text), _form_skin_command(text), _image_command(text),
+                   _look_command(text), _align_command(text), _size_command(text)):
         if answer:
             if answer["ok"] and refresh:
                 _refresh_canvas()
             return {**answer, **_state()}
-    result = session.handle(text, body.get("source", "typed"), body.get("stt_ms"))
+    # the local model only when the user said so: it takes minutes on this laptop's CPU
+    result = session.handle(text, source, body.get("stt_ms"), allow_model=bool(body.get("allow_model")))
     if result.get("export"):
         result.update(_save())
     if result.get("ok") and refresh:
         _refresh_canvas()
     return {**result, **_state()}
+
+
+import speech  # noqa: E402
+
+
+@app.post("/api/speech/clean")
+async def speech_clean(req: Request):
+    """What speech-to-text heard -> the sentence the rules know, shown in the review box before anything runs."""
+    body = await req.json()
+    text, notes = speech.clean(body.get("text") or "", tree_index(session.root).keys())
+    return {"text": text, "notes": notes}
+
+
+# "border radius should be 12", "radius 12", "make the text white", "background violet", "font size 15", "make it bold":
+# one property of the selected widget's look. The rest of its skin stays (a new skin = its look with that one change).
+LOOK_KEYS = {"border radius": "radius", "corner radius": "radius", "radius": "radius", "corners": "radius", "corner": "radius",
+             "background colour": "background", "background color": "background", "background": "background", "bg": "background",
+             "text colour": "text", "text color": "text", "font colour": "text", "font color": "text", "text": "text",
+             "font size": "size", "text size": "size", "size": "size",
+             "border colour": "border", "border color": "border", "border width": "border width", "border": "border"}
+LOOK_SAID = re.compile(r"^(?:(?:set|make|change|update|give)\s+)?(?:the\s+|its\s+|this\s+|it\s+)?(?:(?:widget|it|this)'?s?\s+)?("
+                       + "|".join(sorted(map(re.escape, LOOK_KEYS), key=len, reverse=True))
+                       + r")\s+(?:of\s+(?:this|it)\s+)?(?:to\s+|is\s+|as\s+|=\s*)?(#?[0-9a-z]+(?:\s+at\s+\d{1,3}\s*%)?(?:\s+to\s+#?[0-9a-z]+)?)\s*(?:px|dp)?[.!]?$", re.I)
+BOLD_SAID = re.compile(r"^(?:make|set)\s+(?:it|this|the text|its text)\s+(bold|not bold|normal|regular|unbold)[.!]?$", re.I)
+
+
+def _look_command(text):
+    t = text.strip()
+    m, b = LOOK_SAID.match(t), BOLD_SAID.match(t)
+    if not m and not b:
+        return None
+    node = _selected_node()
+    if node is None:
+        return {"ok": False, "path": "skin", "say": "Select a widget first, so I know whose look to change."}
+    if node.type in ("form",):
+        return None
+    if m:
+        key, value = LOOK_KEYS[m.group(1).lower()], m.group(2)
+        if key in ("radius", "size", "border width") and not value.isdigit():
+            return None
+        if key not in ("radius", "size", "border width") and (value.isdigit() or not all(
+                skin_colour(c) for c in re.split(r"\s+to\s+", value))):
+            return None     # "change the text to Welcome" is new words, not a colour: the rules handle it
+        asked = parse_skin(f"give it a new skin with {key} {value}")
+        change = dict(asked["spec"]) if asked and not asked.get("empty") else None
+        if not change:
+            return None
+    else:
+        change = {"bold": b.group(1).lower() == "bold"}
+    look = widget_mod.look_of(maker, node.attrs.get("skin"))
+    if "bg" in change and "bg2" not in change:
+        look.pop("bg2", None)
+        look.pop("angle", None)
+    spec = {**look, **change, "wType": WTYPE.get(node.type, "FlexContainer")}
+    return _skin_command({"spec": spec, "apply": True})
+
+
+# "make it 200 dp wide", "make the button 48dp tall", "make this 50% wide": the selected widget's size
+SIZE_SAID = re.compile(r"^(?:make|set)\s+(?:it|this|the\s+(\w+(?:\s+box)?))\s+(\d+(?:\.\d+)?)\s*(dp|px|%|percent)\s+(wide|tall|high)[.!]?$", re.I)
+TYPE_SAID = {"button": "button", "label": "label", "text": "label", "flex": "flex", "box": "flex", "panel": "flex", "card": "flex",
+             "container": "flex", "image": "image", "text box": "textbox", "textbox": "textbox", "field": "textbox", "dropdown": "listbox"}
+
+
+def _size_command(text):
+    m = SIZE_SAID.match(text.strip())
+    if not m:
+        return None
+    node = _selected_node()
+    if node is None:
+        return {"ok": False, "path": "panel", "say": "Select a widget first."}
+    said = (m.group(1) or "").lower()
+    if said and TYPE_SAID.get(said, said) != node.type and not (said in ("flex", "box", "panel", "card", "container") and node.type == "scrollflex"):
+        return None      # "the button" while a label is selected: let the rules find the button
+    unit = "%" if m.group(3).lower() in ("%", "percent") else "dp"
+    key = "w" if m.group(4).lower() == "wide" else "h"
+    value = f"{m.group(2)}{unit}"
+    result = session.edit([{"op": "set", "id": node.id, "attrs": {key: value}}], f"panel: {node.id} {key}={value}")
+    say = f"{node.id}: {'width' if key == 'w' else 'height'} {value}." if result.get("ok") else result.get("say")
+    return {**result, "path": "panel", "say": say}
+
+
+# "center align this", "align the text of this to the right", "left align it": the text inside the selected widget
+ALIGN_SAID = re.compile(r"^(?:(center|centre|left|right)[\s-]*align(?:ed)?\s+(?:the\s+text\s+(?:of|in)\s+)?(?:this|it|the text)(?:\s+(?:to\s+)?(?:the\s+)?(?:center|centre|left|right))?"
+                        r"|align\s+(?:the\s+text\s+(?:of|in)\s+)?(?:this|it|the text)\s+(?:to\s+)?(?:the\s+)?(center|centre|left|right))[.!]?$", re.I)
+ALIGN_CODE = {"left": 4, "center": 5, "centre": 5, "right": 6}
+
+
+def _align_command(text):
+    m = ALIGN_SAID.match(text.strip())
+    if not m:
+        return None
+    node = _selected_node()
+    if node is None:
+        return {"ok": False, "path": "panel", "say": "Select a widget first."}
+    if node.type not in ("label", "button", "textbox", "textarea", "listbox", "calendar", "richtext"):
+        return None      # a container: "centre this" moves it (arrange), not its text
+    side = (m.group(1) or m.group(2)).lower()
+    result = session.edit([{"op": "set", "id": node.id, "attrs": {"align": ALIGN_CODE[side]}}], f"panel: {side} align {node.id}")
+    say = f"{node.id}: text aligned {side}." if result.get("ok") else result.get("say")
+    return {**result, "path": "panel", "say": say}
 
 
 # ---------- what a widget is for: change it into another kind, or move it ----------
@@ -496,7 +749,7 @@ async def open_form(req: Request):
     form_id = (await req.json()).get("id")
     if form_id not in _saved():
         return {"say": f"{form_id} was not made in Saywright; only those can be reopened for now.", "ok": False, **_state()}
-    spec_file = DATA / "specs" / f"{form_id}.spec"   # written by every save
+    spec_file = _specs_dir() / f"{form_id}.spec"   # written by every save
     if not spec_file.exists():
         return {"say": f"No saved spec for {form_id}.", "ok": False, **_state()}
     session.load_spec(spec_file.read_text(encoding="utf-8"))
@@ -516,13 +769,13 @@ def _save():
         return {"say": f"{form_id} already exists in {PROJECT.name} and was not made here, so I won't overwrite it. "
                        f"Start a new form with another name.", "ok": False}
     try:
-        info = export(session.root, catalogue, PROJECT, spec_dir=DATA / "specs")
+        info = export(session.root, catalogue, PROJECT, spec_dir=_specs_dir(), template_roots=_template_roots())
     except Exception as e:
         return {"say": f"Save failed: {e}", "ok": False}
-    new_skins = maker.publish((DATA / "specs" / f"{form_id}.spec").read_text(encoding="utf-8"))
+    new_skins = maker.publish((_specs_dir() / f"{form_id}.spec").read_text(encoding="utf-8"))
     for f in CACHE_FILES:   # Visualizer rebuilds its caches; stale ones hide new forms
         (PROJECT / f).unlink(missing_ok=True)
-    SAVED.write_text(json.dumps(sorted(saved | {form_id})), encoding="utf-8")
+    _saved_file().write_text(json.dumps(sorted(saved | {form_id})), encoding="utf-8")
     session.mark_export({"form_dir": info["form_dir"], "widgets": info["widgets"]})
     with_skins = f" and {len(new_skins)} new skin{'s' if len(new_skins) != 1 else ''}" if new_skins else ""
     return {"say": f"Saved {form_id} ({info['widgets']} widgets{with_skins}) to {PROJECT.name}. Open the project in Visualizer to see it.",
@@ -710,6 +963,7 @@ def _image_bytes(value):
 async def image_agent(req: Request):
     """Image agent: a raw image body, nothing else needed (?filename= helps name the form; ?name= and ?width= override what
     it works out). -> the prompt. The UI shows it and runs it line by line through /api/command, like anything typed."""
+    _build_cursor.clear()
     q = req.query_params
     name, filename = q.get("name", ""), q.get("filename", "")
     width = int(q["width"]) if q.get("width", "").isdigit() else None
@@ -847,6 +1101,7 @@ async def figma_thumb(key: str, id: str):
 
 def _figma_build(links, name):
     """links: {"desktop"|"tablet"|"mobile": link to a frame}; the frames can come from different files."""
+    _build_cursor.clear()        # a new build starts from its own first line, not from the last build's place
     figma = _figma()
     t = time.time()
     res = figma.run(links, form=_form_words(name) if name else None, project=PROJECT, library=DATA / "skins", cache=FIGMA_CACHE)
@@ -857,6 +1112,12 @@ def _figma_build(links, name):
     (IMAGES / f"{time.strftime('%Y%m%d-%H%M%S')}-figma-{form}.txt").write_text("\n".join(lines) + "\n", encoding="utf-8")
     first = next(bp for bp in SLOTS if links.get(bp))
     _last_image.update(path=res["shot"], width=SLOTS[first], form=form)
+    if first == "desktop":
+        fit_frames = {}
+        for slot, bp in (("tablet", "b2"), ("mobile", "b3")):
+            if links.get(slot) and res["frames"].get(slot):
+                fit_frames[bp] = [figma.parse_link(links[slot])[0], res["frames"][slot]["id"]]
+        _remember_shot(form, res["shot"], res["size"], fit_frames, drawn=res.get("drawn", False))
     _training({"event": "prompt", "source": "figma", "frames": res["frames"], "observed": res.get("observed"), "form": form,
                "width": res["width"], "mode": "figma", "size": res["size"], "prompt": lines})
     return {"ok": True, "lines": lines, "form": form, "width": res["width"], "mode": "figma", "size": res["size"], "kinds": res["kinds"],
@@ -900,6 +1161,42 @@ async def figma_build(req: Request):
         return {"ok": False, "say": f"Could not build from Figma: {e}"}
 
 
+# ---------- compare with Figma: the Desktop frame's picture, laid over the canvas behind a slider ----------
+SHOTS_FILE = HOME / "work" / "figma_shots.json"     # form -> {"path", "size"}: kept across restarts
+
+
+def _shots():
+    try:
+        return json.loads(SHOTS_FILE.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+
+
+def _remember_shot(form, path, size, frames=None, drawn=False):
+    shots = _shots()
+    shots[form] = {"path": str(path), "size": size, "frames": frames or {}, "drawn": drawn}
+    SHOTS_FILE.parent.mkdir(parents=True, exist_ok=True)
+    SHOTS_FILE.write_text(json.dumps(shots, indent=1), encoding="utf-8")
+
+
+@app.get("/api/compare")
+def compare_info(form: str = ""):
+    """{ok, size} when the form was built from a Figma Desktop frame whose picture is on disk."""
+    got = _shots().get(form or session.root.id)
+    if not got or not pathlib.Path(got["path"]).exists():
+        return {"ok": False}
+    # drawn: Figma would not export the frame, so the picture is drawn from its layers (no icons unless exported before)
+    return {"ok": True, "form": form or session.root.id, "size": got["size"], "drawn": bool(got.get("drawn"))}
+
+
+@app.get("/api/compare/image")
+def compare_image(form: str):
+    got = _shots().get(form)
+    if not got or not pathlib.Path(got["path"]).exists():
+        return JSONResponse({"ok": False}, status_code=404)
+    return FileResponse(got["path"], media_type="image/png")
+
+
 def _pixel_match(image_path, render_path):
     """How alike the image and the render look, 0-100: both shrunk so small shifts do not count."""
     import cv2
@@ -913,8 +1210,241 @@ def _pixel_match(image_path, render_path):
     return round(100 * (1 - float(np.abs(small(a) - small(b)).mean()) / 255))
 
 
+def _fit_to_frames(form):
+    """Figma builds: measure the form at the tablet and mobile frames' own widths and move what is off (vision/fit.py)."""
+    frames_of = (_shots().get(form) or {}).get("frames") or {}
+    if not frames_of or (HOME / "work" / "no_fit").exists():     # that file turns the fit off (for comparing)
+        return None
+    figma = _figma()
+    import fit
+    client = figma.Client(FIGMA_CACHE)
+    frames = {}
+    for bp, (key, fid) in frames_of.items():
+        try:
+            layers = figma.Layers(figma.frames_in(client.node(key, fid, False))[0])
+        except Exception:      # noqa: BLE001  (a frame not in the cache: fit what we have)
+            continue
+        frames[bp] = (round(layers.W), fit.frame_items(layers))
+        keys = getattr(_fit_to_frames, "keys", {})
+        keys[bp] = (key, layers.frame if hasattr(layers, "frame") else figma.frames_in(client.node(key, fid, False))[0])
+        _fit_to_frames.keys = keys
+    if not frames:
+        return None
+    widths = ",".join([str(w) for w, _ in frames.values()] + (["360"] if "b3" in frames else []))
+    report, changed = {}, 0
+
+    def measure(only=None):
+        done = subprocess.run(["node", str(HERE / "vision" / "boxes.mjs"), str(CANVAS), form, only or widths], capture_output=True, text=True, encoding="utf-8", timeout=120)
+        return json.loads(done.stdout) if not done.returncode else None
+
+    def offscreen(boxes, bp, w):
+        """Widgets past the right edge at the frame width, and for mobile on a small phone too."""
+        return sum(1 for ww in ([w, 360] if bp == "b3" else [w]) for b in boxes[str(ww)].values() if b.get("leaf") and b["box"][2] > ww + 1)
+
+    # one breakpoint at a time, kept only when it measurably helps: closer to the frame, nothing pushed off screen
+    for bp, (w, fr) in frames.items():
+        mine = f"{w},360" if bp == "b3" else str(w)       # only this frame's width (and a small phone for mobile)
+        boxes = measure(mine)
+        if boxes is None:
+            break
+        before = fit.score(boxes[str(w)], fr)
+        off0 = offscreen(boxes, bp, w)
+        report[bp] = {"before": before}
+        steps = 0
+        if bp == "b3":
+            bar = _phone_bar(fit, fr, *_fit_to_frames.keys.get(bp), client)
+            if bar:
+                report[bp]["bar"] = bar
+                if bar.get("ok"):
+                    steps += 1
+                    _refresh_canvas()
+                    boxes = measure(mine)
+        for attempt in range(5):
+            ops, rep = fit.corrections(tree_index(session.root), session.root, boxes[str(w)], fr, bp, w, boxes.get("360") if bp == "b3" else None)
+            report[bp]["last"] = rep
+            if not ops:
+                break
+            result = session.edit(ops, f"panel: fitted to the Figma {'tablet' if bp == 'b2' else 'mobile'} frame ({len(ops)} values)")
+            if result.get("ok") is False:
+                report[bp]["error"] = result.get("say")
+                break
+            steps += 1
+            _refresh_canvas()
+            boxes = measure(mine)
+            if boxes is None:
+                break
+        after = fit.score(boxes[str(w)], fr) if boxes else None
+        # kept only when it clearly lands: at least halves the distance (or ends within 8 px) and pushes nothing off screen
+        worse = not after or not before or after["mean"] > max(8.0, before["mean"] * 0.5) or offscreen(boxes, bp, w) > off0
+        if worse and steps:
+            for _ in range(steps):
+                session.undo()
+            _refresh_canvas()
+            report[bp]["kept"] = False
+        else:
+            report[bp]["kept"] = bool(steps)
+            changed += steps
+        report[bp]["after"] = after
+    report["changed"] = changed
+    return report
+
+
+def _hex(c):
+    return "".join(f"{round(c[k] * 255):02x}" for k in "rgb") + f"{round(c.get('a', 1) * 255):02x}"
+
+
+def _layer(n, wanted):
+    if n.get("id") == wanted:
+        return n
+    for k in n.get("children", []):
+        got = _layer(k, wanted)
+        if got:
+            return got
+    return None
+
+
+def _phone_bar(fit, frame, key, frame_raw, client):
+    """The phone frame's own top bar (back, title, close) when the form has nothing like it: built hidden on desktop and
+    tablet, shown on mobile, at the top of the page. Its buttons are exported from Figma once, then cached like the rest."""
+    import hashlib
+    idx = tree_index(session.root)
+    if "flxPhoneBar" in idx or "flxPage" not in idx:
+        return None
+    known = set()
+    for node, _p in idx.values():
+        for k, v in node.attrs.items():
+            if isinstance(v, str) and (k in ("text", "placeholder") or k.endswith(".text")):
+                known.add(fit.norm(v))
+    bar = fit.phone_bar(frame, known)
+    if not bar:
+        return None
+    b = bar["box"]
+    h = round(b[3] - b[1])
+    ops = [{"op": "add", "type": "flex", "id": "flxPhoneBar", "parent": "flxPage", "after": None,
+            "attrs": {"layout": "free", "w": "100%", "h": f"{h}dp", "top": "0dp", "left": "0dp", "visible": False, "b3.visible": True}}]
+    for n, t in enumerate(bar["texts"]):
+        look = t.get("look") or {}
+        ink = "".join(f"{c:02x}" for c in (look.get("ink") or (11, 12, 36))) + "ff"
+        skin, _new = maker.create(parse_skin(f"create a label skin with text {ink}, size {round(look.get('px') or 16)}{', bold' if look.get('bold') else ''}")["spec"])
+        centred = abs((t["box"][0] + t["box"][2]) / 2 - (b[0] + b[2]) / 2) < 6
+        attrs = {"text": t["text"], "skin": skin, "top": f"{round(t['box'][1] - b[1])}dp"}
+        # centred: the bar's full width with the text centred in it (a preferred-width label with centerX came out
+        # full width and left-aligned in Visualizer's runtime, under the back button)
+        attrs.update({"w": "100%", "left": "0dp", "align": 5} if centred else {"w": "preferred", "left": f"{round(t['box'][0] - b[0])}dp"})
+        ops.append({"op": "add", "type": "label", "id": f"lblPhoneBar{n + 1}", "parent": "flxPhoneBar", "attrs": attrs})
+    images_dir = DATA / "images"
+    names = {im["fid"]: f"fig{hashlib.sha1(f'{key}:{im['fid']}:box'.encode()).hexdigest()[:10]}.png" for im in bar["images"]}
+    got, note = {}, ""
+    if names:
+        try:
+            got = client.render(key, list(names), images_dir, scale=2, names=names, exact=True)
+        except Exception as e:      # noqa: BLE001  (Figma's limit: the bar still gets its title)
+            got = {i: images_dir / n for i, n in names.items() if (images_dir / n).exists()}
+            note = str(e)[:160]
+    # the icon beside a back link the form already has ("Back to home"): the phone bar's back button can use it
+    back_src = None
+    for node, parent in idx.values():
+        if node.type == "label" and "back" in fit.norm(node.attrs.get("text")).split() and parent is not None:
+            back_src = next((c.attrs.get("src") for c in parent.children if c.type == "image" and c.attrs.get("src")), None)
+            if back_src:
+                break
+    for n, im in enumerate(bar["images"]):
+        path = got.get(im["fid"])
+        x0, y0, x1, y1 = im["box"]
+        place = {"top": f"{round(y0 - b[1])}dp"}
+        place.update({"left": f"{round(x0 - b[0])}dp"} if (x0 + x1) / 2 < (b[0] + b[2]) / 2 else {"right": f"{round(b[2] - x1)}dp"})
+        raw = _layer(frame_raw, im["fid"]) if frame_raw else None
+        if (not path or not (images_dir / pathlib.Path(path).name).exists()) and raw and (raw.get("fills") or raw.get("strokes")):
+            # no picture from Figma right now: draw the button from its own layer (fill, border, corners)
+            look = []
+            fill = next((f for f in raw.get("fills") or [] if f.get("type") == "SOLID" and f.get("visible", True)), None)
+            if fill:
+                look.append(f"background {_hex(fill['color'])}")
+            stroke = next((f for f in raw.get("strokes") or [] if f.get("type") == "SOLID"), None)
+            if stroke:
+                look.append(f"border {_hex(stroke['color'])}, border width {round(raw.get('strokeWeight') or 1)}")
+            if raw.get("cornerRadius"):
+                look.append(f"radius {round(raw['cornerRadius'])}")
+            skin, _new = maker.create(parse_skin("create a flex skin with " + ", ".join(look))["spec"])
+            bid = f"flxPhoneBarButton{n + 1}"
+            ops.append({"op": "add", "type": "flex", "id": bid, "parent": "flxPhoneBar",
+                        "attrs": {"layout": "free", "w": f"{round(x1 - x0)}dp", "h": f"{round(y1 - y0)}dp", "skin": skin, **place}})
+            inner = (raw.get("children") or [None])[0]
+            if back_src and "left" in place and inner and maker.copy_image(back_src):
+                ib = inner.get("absoluteBoundingBox") or {}
+                iw, ih = round(ib.get("width", 20)), round(ib.get("height", 20))
+                ops.append({"op": "add", "type": "image", "id": f"imgPhoneBarBack{n + 1}", "parent": bid,
+                            "attrs": {"src": back_src, "w": f"{iw}dp", "h": f"{ih}dp", "top": f"{round((y1 - y0 - ih) / 2)}dp", "left": f"{round((x1 - x0 - iw) / 2)}dp"}})
+            continue
+        if not path or not maker.copy_image(pathlib.Path(path).name):
+            continue
+        attrs = {"src": pathlib.Path(path).name, "w": f"{round(x1 - x0)}dp", "h": f"{round(y1 - y0)}dp", **place}
+        ops.append({"op": "add", "type": "image", "id": f"imgPhoneBar{n + 1}", "parent": "flxPhoneBar", "attrs": attrs})
+    result = session.edit(ops, "panel: the phone frame's own top bar, shown on mobile only")
+    return {"ok": result.get("ok") is not False, "say": result.get("say"), "widgets": len(ops), "icons": len(got), "note": note}
+
+
+# Visualizer's breakpoints (b1 up to 1366, b2 up to 1024, b3 up to 640): the narrowest and widest width of each
+BP_RANGE = {"b1": (1025, 1366), "b2": (641, 1024), "b3": (360, 640)}
+
+
+def _visualizer_heights(form):
+    """A flex that is a fixed height on desktop but "preferred" on tablet or mobile needs autogrow, and autogrow is one
+    setting for all breakpoints. Visualizer drops it when it saves a form whose desktop height is fixed (seen 27 Nov:
+    every such row came out 220dp tall in Live Preview and the next section ran over it). So none are left:
+      - desktop content already fills the fixed height: the desktop height becomes preferred too (nothing moves there);
+      - hidden on that breakpoint: the override goes;
+      - otherwise: the breakpoint gets a fixed height, the tallest the content needs across that breakpoint's widths."""
+    idx = tree_index(session.root)
+    cands = []
+    for wid, (n, _p) in idx.items():
+        h = str(n.attrs.get("h") or "")
+        bps = [k.split(".")[0] for k, v in n.attrs.items() if k.endswith(".h") and k.count(".") == 1 and v == "preferred"]
+        if n.type in ("flex", "scrollflex") and re.fullmatch(r"\d+(\.\d+)?dp", h) and bps:
+            cands.append((n, bps))
+    if not cands:
+        return []
+    widths = sorted({1366} | {w for n, bps in cands for bp in bps for w in BP_RANGE.get(bp, ())})
+    done = subprocess.run(["node", str(HERE / "vision" / "boxes.mjs"), str(CANVAS), form, ",".join(map(str, widths))], capture_output=True, text=True, encoding="utf-8", timeout=120)
+    if done.returncode:
+        return []
+    boxes = json.loads(done.stdout)
+    ops, said = [], []
+
+    def content(n, w):
+        shown = boxes[str(w)]
+        if n.id not in shown:
+            return None
+        kids = [shown[c.id]["box"][3] for c in n.children if c.id in shown]
+        return max(kids) - shown[n.id]["box"][1] if kids else 0
+
+    for n, bps in cands:
+        fixed = float(n.attrs["h"][:-2])
+        desk = content(n, 1366)
+        if desk is not None and abs(desk - fixed) <= 1.5:
+            ops.append({"op": "set", "id": n.id, "attrs": {"h": "preferred"}})
+            said.append(f"{n.id}: preferred on desktop too")
+            continue
+        for bp in bps:
+            if n.attrs.get(f"{bp}.visible") is False:
+                ops.append({"op": "set", "id": n.id, "attrs": {f"{bp}.h": None}})
+                said.append(f"{n.id}: hidden on {bp}, no height there")
+                continue
+            need = [c for c in (content(n, w) for w in BP_RANGE[bp]) if c is not None]
+            if need:
+                ops.append({"op": "set", "id": n.id, "attrs": {f"{bp}.h": f"{round(max(need))}dp"}})
+                said.append(f"{n.id}: {bp} {round(max(need))}dp")
+    if ops:
+        result = session.edit(ops, f"panel: heights Visualizer keeps ({len(ops)})")
+        if result.get("ok") is False:
+            return [f"not changed: {result.get('say')}"]
+        _refresh_canvas()
+    return said
+
+
 def _quality():
     form = session.root.id
+    fitted = None
     out = HOME / "work" / "checks"
     prefix = {"1366": "", "1024": "b2.", "640": "b3.", "360": "b3."}
     grown = 0
@@ -941,7 +1471,36 @@ def _quality():
         session.edit([{"op": "set", "id": wid, "attrs": {key: f"{h}dp"}} for (wid, key), h in ops.items()], f"panel: image agent grew {len(ops)} panels so nothing spills")
         _refresh_canvas()
         grown += len(ops)
-    report = {"ok": True, "form": form, "widths": {}, "grown": grown}
+    try:
+        fitted = _fit_to_frames(form)
+    except Exception as e:      # noqa: BLE001  (the fit is an extra: the check still runs)
+        fitted = {"error": f"{type(e).__name__}: {e}"}
+    if fitted and fitted.get("changed"):     # look again at the fitted form, so the report is about what is there now
+        done = subprocess.run(["node", str(HERE / "vision" / "check.mjs"), str(CANVAS), form, str(out)], capture_output=True, text=True, encoding="utf-8", timeout=120)
+        if not done.returncode:
+            problems = lambda ws: sum(len(r["clipped"]) + len(r["overlaps"]) + len(r["offscreen"]) + len(r["spills"]) + len(r.get("covered", [])) + (1 if r["overflow"] else 0) for r in ws.values())  # noqa: E731
+            again = json.loads(done.stdout)["widths"]
+            if problems(again) > problems(widths):
+                # closer to the frames but broken somewhere they do not show: the form as it was before the fit
+                for _ in range(fitted["changed"]):
+                    session.undo()
+                _refresh_canvas()
+                subprocess.run(["node", str(HERE / "vision" / "check.mjs"), str(CANVAS), form, str(out)], capture_output=True, text=True, encoding="utf-8", timeout=120)
+                fitted["undone"] = f"{problems(again)} problems after the fit against {problems(widths)} before"
+                fitted["changed"] = 0
+            else:
+                widths = again
+    # last: heights Visualizer keeps when it saves the form (it drops autogrow from fixed-height desktop flexes)
+    try:
+        heights = _visualizer_heights(form)
+    except Exception as e:      # noqa: BLE001
+        heights = [f"{type(e).__name__}: {e}"]
+    if heights:
+        fitted = {**(fitted or {}), "heights": heights}
+        done = subprocess.run(["node", str(HERE / "vision" / "check.mjs"), str(CANVAS), form, str(out)], capture_output=True, text=True, encoding="utf-8", timeout=120)
+        if not done.returncode:
+            widths = json.loads(done.stdout)["widths"]
+    report = {"ok": True, "form": form, "widths": {}, "grown": grown, "fitted": fitted}
     names = {"1366": "Desktop", "1024": "Tablet", "640": "Mobile", "360": "Phone (360)"}
     for w, r in widths.items():
         covered = r.get("covered", [])
@@ -1067,7 +1626,7 @@ async def forms_delete(req: Request):
             shutil.move(str(kept), str(original))
         slot.rmdir()
         return {"ok": False, "say": f"Could not delete {form_id}: {e}. If it is open in Visualizer, close it there and try again.", **_state()}
-    spec = DATA / "specs" / f"{form_id}.spec"
+    spec = _specs_dir() / f"{form_id}.spec"
     if spec.exists():
         shutil.move(str(spec), str(slot / spec.name))
     for path in _form_paths(form_id, CANVAS_PROJECT).values():    # the scratch copy, or the canvas would keep rendering it
@@ -1075,7 +1634,7 @@ async def forms_delete(req: Request):
             shutil.rmtree(path)
     for f in CACHE_FILES:     # Visualizer rebuilds its caches; stale ones point at the deleted form
         (PROJECT / f).unlink(missing_ok=True)
-    SAVED.write_text(json.dumps(sorted(saved - {form_id})), encoding="utf-8")
+    _saved_file().write_text(json.dumps(sorted(saved - {form_id})), encoding="utf-8")
     if current:
         session.start("frmNewForm")
         _refresh_canvas()
@@ -1102,14 +1661,14 @@ async def forms_restore(req: Request):
                 shutil.move(str(kept), str(path))
         spec = slot / f"{form_id}.spec"
         if spec.exists():
-            (DATA / "specs").mkdir(parents=True, exist_ok=True)
-            shutil.move(str(spec), str(DATA / "specs" / spec.name))
+            (_specs_dir()).mkdir(parents=True, exist_ok=True)
+            shutil.move(str(spec), str(_specs_dir() / spec.name))
         slot.rmdir()
     except OSError as e:
         return {"ok": False, "say": f"Could not restore {form_id}: {e}", **_state()}
     for f in CACHE_FILES:
         (PROJECT / f).unlink(missing_ok=True)
-    SAVED.write_text(json.dumps(sorted(_saved() | {form_id})), encoding="utf-8")
+    _saved_file().write_text(json.dumps(sorted(_saved() | {form_id})), encoding="utf-8")
     return {"ok": True, "say": f"Restored {form_id}. Open it from Open saved.", "restored": form_id, **_state()}
 
 
@@ -1117,11 +1676,228 @@ async def forms_restore(req: Request):
 async def reveal(req: Request):
     """Open a folder in Explorer. Only folders under the project or Saywright's own exports."""
     target = pathlib.Path((await req.json()).get("path", "")).resolve()
-    allowed = [PROJECT.resolve(), EXPORTS.resolve()]
+    allowed = [PROJECT.resolve(), EXPORTS.resolve(), *(pathlib.Path(w).resolve() for w in _registry()["workspaces"])]
     if not any(target == a or a in target.parents for a in allowed) or not target.exists():
         return {"ok": False, "say": "Not a Saywright folder."}
     os.startfile(target if target.is_dir() else target.parent)  # noqa: S606 (Windows, local only)
     return {"ok": True}
+
+
+# ---------- workspaces and projects: list, add, create, open, preview ----------
+PROJECT_NAME = re.compile(r"[A-Za-z][A-Za-z0-9]{2,39}")
+# never copied into a new project: Visualizer's build output and caches, the base's own docs and its storyboard
+# (which names the base's forms by kuid)
+NEW_PROJECT_SKIP = {".webapps", ".backup", ".exports", ".git", ".storyboard", "README.md", *CACHE_FILES}
+NAME_KEYS = ("appidkey", "appnamekey", "apppackagekey", "andwearapppackagekey", "iphonebundleidentifierkey", "winmangotiletitlekey")
+PREVIEW = HOME / "work" / "preview"
+PREVIEW.mkdir(parents=True, exist_ok=True)
+app.mount("/preview", StaticFiles(directory=PREVIEW, html=True), name="preview")
+
+
+def _forms_in(p):
+    return sorted(f.stem for f in (pathlib.Path(p) / "forms" / "desktop").glob("*.sm") if f.is_dir())
+
+
+def _saved_in(p):
+    f = _saved_file(p)
+    try:
+        return set(json.loads(f.read_text(encoding="utf-8"))) if f.exists() else set()
+    except ValueError:
+        return set()
+
+
+def _project_card(p):
+    p = pathlib.Path(p)
+    try:
+        props = json.loads((p / "projectProperties.json").read_text(encoding="utf-8-sig"))
+    except (OSError, ValueError):
+        props = {}
+    theme = p / "themes" / (props.get("defaulttheme") or "defaultTheme")
+    forms = _forms_in(p)
+    stamps = [f.stat().st_mtime for f in [p / "projectProperties.json", *((p / "forms" / "desktop") / f"{x}.sm" for x in forms)] if f.exists()]
+    info = _project_info(p)
+    return {"name": p.name, "path": str(p), "forms": len(forms), "saywright_forms": len(_saved_in(p) & set(forms)),
+            "components": len([d for d in (p / "userwidgets").iterdir() if d.is_dir()]) if (p / "userwidgets").is_dir() else 0,
+            "skins": len(list(theme.glob("*.json"))) if theme.is_dir() else 0,
+            "modified": time.strftime("%d %b %Y %H:%M", time.localtime(max(stamps))) if stamps else "",
+            "viz_version": props.get("vizDisplayVersion") or "", "current": _same(p, PROJECT),
+            "base": pathlib.Path(info["base"]).name if info.get("base") else "", "created_here": bool(info.get("base"))}
+
+
+def _workspaces():
+    reg = _registry()
+    out = []
+    for w in reg["workspaces"]:
+        wp = pathlib.Path(w)
+        projects = [_project_card(d) for d in sorted(wp.iterdir(), key=lambda d: d.name.lower()) if d.is_dir() and _complete(d)] if wp.is_dir() else []
+        out.append({"path": str(wp), "name": wp.name, "exists": wp.is_dir(), "projects": projects,
+                    "current": any(_same(PROJECT.parent, wp) for _ in [0])})
+    return {"workspaces": out, "project": str(PROJECT), "project_name": PROJECT.name, "workspace": str(PROJECT.parent),
+            "form": session.root.id}
+
+
+@app.get("/api/workspaces")
+def workspaces():
+    return _workspaces()
+
+
+@app.post("/api/workspaces/add")
+async def workspace_add(req: Request):
+    """A folder that holds (or will hold) Visualizer projects. create: make the folder if it is not there."""
+    body = await req.json()
+    raw = (body.get("path") or "").strip().strip('"')
+    if not raw:
+        return {"ok": False, "say": "Give the folder of the workspace."}
+    wp = pathlib.Path(raw).expanduser()
+    if not wp.is_absolute():
+        return {"ok": False, "say": "Give the full path, e.g. C:\\Users\\you\\VisualizerWorkspace."}
+    if _complete(wp):
+        return {"ok": False, "say": f"{wp.name} is a project, not a workspace. Add the folder it is in: {wp.parent}"}
+    if not wp.is_dir():
+        if not body.get("create"):
+            return {"ok": False, "say": f"There is no folder {wp}. Tick 'create it' to make a new workspace there."}
+        wp.mkdir(parents=True)
+    reg = _registry()
+    if not any(_same(w, wp) for w in reg["workspaces"]):
+        reg["workspaces"].append(str(wp))
+        _write_registry(reg)
+    found = sum(1 for d in wp.iterdir() if d.is_dir() and _complete(d))
+    return {"ok": True, "say": f"Added workspace {wp.name} ({found} project{'s' if found != 1 else ''}).", **_workspaces()}
+
+
+@app.post("/api/workspaces/remove")
+async def workspace_remove(req: Request):
+    """Takes a workspace off Saywright's list. Nothing on disk is touched."""
+    wp = (await req.json()).get("path") or ""
+    if _same(wp, DEFAULT_PROJECT.parent):
+        return {"ok": False, "say": "That is Saywright's own workspace; it stays on the list."}
+    if _same(wp, PROJECT.parent):
+        return {"ok": False, "say": "The open project is in that workspace. Open a project elsewhere first."}
+    reg = _registry()
+    reg["workspaces"] = [w for w in reg["workspaces"] if not _same(w, wp)]
+    _write_registry(reg)
+    return {"ok": True, "say": "Removed from the list. The folder and its projects are untouched.", **_workspaces()}
+
+
+def _create_project(workspace, name, base):
+    """A new Visualizer project in the workspace, made from a base project: its theme and skins, images, fonts,
+    components, segment templates and shared modules come along; its forms (and their controllers) do not."""
+    wp, base = pathlib.Path(workspace), pathlib.Path(base)
+    if not PROJECT_NAME.fullmatch(name or ""):
+        raise ValueError("A project name is 3 to 40 letters and digits, starting with a letter (Visualizer's rule).")
+    if not wp.is_dir():
+        raise ValueError(f"There is no workspace folder {wp}.")
+    if not _complete(base):
+        raise ValueError(f"{base} is not a complete Visualizer project to start from.")
+    target = wp / name
+    if target.exists() or any(d.name.lower() == name.lower() for d in wp.iterdir()):
+        raise ValueError(f"{wp.name} already has a {name}. Pick another name.")
+    forms = {f.stem for f in (base / "forms").glob("*/*.sm")}
+
+    def skip(folder, names):
+        rel = pathlib.Path(folder).relative_to(base).parts
+        out = set(names) & set(CACHE_FILES)
+        if not rel:
+            out |= set(names) & NEW_PROJECT_SKIP
+        elif len(rel) == 2 and rel[0] == "forms":
+            out |= set(names)                                   # forms/<channel>/: empty
+        elif len(rel) == 2 and rel[0] == "controllers":
+            out |= {n for n in names if n.endswith("Controller") and n[:-len("Controller")] in forms}   # template controllers stay
+        return out
+
+    shutil.copytree(base, target, ignore=skip)
+    props_path = target / "projectProperties.json"
+    props = json.loads(props_path.read_text(encoding="utf-8-sig"))
+    for k in NAME_KEYS:
+        if isinstance(props.get(k), str):
+            props[k] = props[k].replace(base.name, name)
+    props["desktopstartupformkey"] = ""     # it named one of the base's forms
+    props["startupformkey"] = ""
+    write_json(props_path, props)
+    headless = target / "HeadlessBuild.properties"
+    if headless.exists():
+        headless.write_text(headless.read_text(encoding="utf-8").replace(base.name, name), encoding="utf-8")
+    (_project_home(target) / "project.json").write_text(json.dumps(
+        {"base": str(base), "created": time.strftime("%Y-%m-%d %H:%M"), "by": "Saywright"}, indent=1), encoding="utf-8")
+    return target
+
+
+@app.post("/api/projects/create")
+async def project_create(req: Request):
+    body = await req.json()
+    t = time.time()
+    try:
+        target = _create_project(body.get("workspace") or str(PROJECT.parent), (body.get("name") or "").strip(),
+                                 body.get("base") or str(PROJECT))
+    except (ValueError, OSError) as e:
+        return {"ok": False, "say": str(e), **_workspaces()}
+    say = f"Created {target.name} in {target.parent.name} from {pathlib.Path(body.get('base') or PROJECT).name} ({time.time() - t:.1f} s)."
+    if body.get("open", True):
+        opened = _open_project(target)
+        return {**opened, "say": say + " " + opened["say"]}
+    return {"ok": True, "say": say, **_workspaces()}
+
+
+def _open_project(path):
+    try:
+        _load_project(path)
+    except ValueError as e:
+        return {"ok": False, "say": str(e), **_workspaces()}
+    _build_cursor.clear()
+    _last_image.clear()
+    canvas.update(form=None)
+    try:
+        _repair_saved_forms()
+    except Exception as e:      # noqa: BLE001
+        print(f"Could not check saved forms: {e}", flush=True)
+    _refresh_canvas()
+    return {"ok": True, "say": f"Opened {PROJECT.name}; you are on {session.root.id}.", **_workspaces(), "state": _state()}
+
+
+@app.post("/api/projects/open")
+async def project_open(req: Request):
+    body = await req.json()
+    opened = _open_project(body.get("path") or "")
+    form = body.get("form")
+    if opened["ok"] and form and form != session.root.id:
+        if form in _saved() and (_specs_dir() / f"{form}.spec").exists():
+            session.load_spec((_specs_dir() / f"{form}.spec").read_text(encoding="utf-8"))
+            _refresh_canvas()
+            opened.update(say=f"Opened {form} in {PROJECT.name}.", state=_state())
+    return opened
+
+
+@app.get("/api/projects/forms")
+def project_forms(path: str):
+    p = pathlib.Path(path)
+    if not _complete(p):
+        return {"ok": False, "say": "Not a Visualizer project."}
+    saved = _saved_in(p)
+    current = _same(p, PROJECT)
+    out = []
+    for f in _forms_in(p):
+        folder = p / "forms" / "desktop" / f"{f}.sm"
+        out.append({"id": f, "saywright": f in saved, "widgets": sum(1 for _ in folder.glob("*.json")) - 1,
+                    "modified": time.strftime("%d %b %H:%M", time.localtime(folder.stat().st_mtime)),
+                    "open": current and f == session.root.id})
+    unsaved = current and session.root.id not in {x["id"] for x in out}
+    return {"ok": True, "project": _project_card(p), "forms": out,
+            "unsaved": {"id": session.root.id, "widgets": len(tree_index(session.root)) - 1} if unsaved else None}
+
+
+@app.post("/api/projects/preview")
+async def project_preview(req: Request):
+    """Any form of any listed project, rendered by viz2react into its own folder (read only)."""
+    body = await req.json()
+    p, form = pathlib.Path(body.get("path") or ""), body.get("form") or ""
+    if not _complete(p) or form not in _forms_in(p):
+        return {"ok": False, "say": "No such form in that project."}
+    key = f"{p.name}-{hashlib.sha1(str(p.resolve()).lower().encode()).hexdigest()[:8]}"
+    t = time.time()
+    reply = renderer.render(p, PREVIEW / key, [form])
+    if not reply.get("ok"):
+        return {"ok": False, "say": f"Could not draw {form}: {str(reply.get('error', ''))[:200]}"}
+    return {"ok": True, "url": f"/preview/{key}/index.html#/{form}", "ms": round((time.time() - t) * 1000)}
 
 
 if __name__ == "__main__":

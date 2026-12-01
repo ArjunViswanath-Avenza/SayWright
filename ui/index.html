@@ -12,6 +12,10 @@
     <svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><rect x="3" y="12" width="3.5" height="8" rx="1.75"/><rect x="9" y="7" width="3.5" height="18" rx="1.75"/><rect x="15" y="3" width="3.5" height="26" rx="1.75"/><rect x="21" y="9" width="3.5" height="14" rx="1.75"/><rect x="27" y="13" width="2.5" height="6" rx="1.25"/></svg>
     <div><div class="name">Saywright</div><div class="tag">Say it · See it · Ship it</div></div>
   </div>
+  <button id="btnHome" class="crumb" title="Workspaces and projects">
+    <span id="crumbWs" class="crumb-ws">Workspace</span><span class="crumb-sep">/</span><strong id="crumbProject">Project</strong>
+    <svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5 6 7.5 9 4.5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>
+  </button>
   <div class="formbox">
     <span class="muted small">Form</span>
     <strong id="formId">…</strong>
@@ -22,7 +26,7 @@
     <input id="imgFile" type="file" accept="image/png,image/jpeg,image/webp,image/bmp" hidden>
   </div>
   <div class="pills">
-    <span class="pill" id="pillProject" title="Visualizer project that Save writes into">Project …</span>
+    <span class="pill" id="pillProject" hidden title="Visualizer project that Save writes into">Project …</span>
     <span class="pill" id="pillStt" title="Local speech-to-text">Mic …</span>
     <span class="pill" id="pillModel" title="Local model for free-form commands">Model …</span>
   </div>
@@ -33,6 +37,45 @@
   </div>
 </header>
 
+<section id="home" class="home" hidden aria-label="Workspaces and projects">
+  <aside class="home-side">
+    <div class="home-side-head"><h2>Workspaces</h2></div>
+    <ul id="wsList" class="ws-list"></ul>
+    <button id="btnAddWs" class="ghost home-add">+ Add workspace</button>
+    <p class="small muted home-note">A workspace is a folder of Visualizer projects, the same folder Visualizer opens. Removing one from this list never touches the disk.</p>
+  </aside>
+  <div class="home-main">
+    <div id="homeProjects">
+      <div class="home-head">
+        <div><div class="small muted" id="homeWsPath"></div><h1 id="homeWsName">Projects</h1></div>
+        <div class="home-head-actions">
+          <button id="btnRevealWs" class="ghost">Show folder</button>
+          <button id="btnNewProject" class="primary">New project</button>
+        </div>
+      </div>
+      <div id="projGrid" class="proj-grid"></div>
+    </div>
+    <div id="homeProject" hidden>
+      <div class="home-head">
+        <div>
+          <button id="btnBackToProjects" class="link-back">&larr; <span id="backWsName">Projects</span></button>
+          <h1 id="projName">Project</h1>
+          <div class="small muted" id="projMeta"></div>
+        </div>
+        <div class="home-head-actions">
+          <button id="btnRevealProject" class="ghost">Show folder</button>
+          <button id="btnProjectNewForm" class="ghost">New form here</button>
+          <button id="btnOpenProject" class="primary">Open in canvas</button>
+        </div>
+      </div>
+      <div class="proj-facts" id="projFacts"></div>
+      <h3>Forms</h3>
+      <div id="formGrid" class="form-grid"></div>
+    </div>
+  </div>
+  <button id="btnCloseHome" class="icon home-close" title="Back to the canvas (Esc)" aria-label="Back to the canvas">&#x2715;</button>
+</section>
+
 <main class="layout">
   <section class="panel left">
     <h2>Say it</h2>
@@ -42,7 +85,7 @@
     </button>
     <div id="heard" class="heard muted">What you say or type shows here.</div>
     <form id="typed" class="typed">
-      <textarea id="cmd" rows="2" autocomplete="off" placeholder="Or type a command. Paste several lines to run a script. Enter sends."></textarea>
+      <textarea id="cmd" rows="2" autocomplete="off" placeholder="Or type a command. What you say lands here first: check it, then Enter runs it." aria-label="Command (what you say appears here to check before it runs)"></textarea>
       <button type="submit" class="primary">Send</button>
     </form>
     <section id="agent" class="agent" hidden aria-label="Image agent">
@@ -123,6 +166,7 @@
         <button data-w="640" data-bp="b3" title="Visualizer breakpoint b3: widths up to 640 px"><span>Mobile</span><small>640px</small></button>
       </div>
       <span id="bpInfo" class="bp-info"></span>
+      <button id="compareBtn" class="compare-btn" type="button" aria-pressed="false" hidden title="Lay the Figma Desktop frame over the form and drag the line to compare">Compare with Figma</button>
       <span id="renderInfo" class="muted small"></span>
     </div>
     <div id="stage" class="stage">
@@ -130,9 +174,17 @@
       <canvas id="rulerTop" class="ruler ruler-top" aria-label="Horizontal scale in form pixels"></canvas>
       <canvas id="rulerLeft" class="ruler ruler-left" aria-label="Vertical scale in form pixels"></canvas>
       <div id="viewport" class="viewport">
-        <div id="frameBox" class="frame-box"><iframe id="frame" title="Form canvas: the saved Visualizer form running as React"></iframe></div>
+        <div id="frameBox" class="frame-box"><iframe id="frame" title="Form canvas: the saved Visualizer form running as React"></iframe>
+          <div id="compare" class="compare" hidden>
+            <div id="compareClip" class="compare-clip"><img id="compareImg" alt="The Figma Desktop frame"></div>
+            <div id="compareHandle" class="compare-handle" role="slider" tabindex="0" aria-label="Drag to compare the Figma frame with the form" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50"><span></span></div>
+            <span class="compare-tag left">Figma</span><span class="compare-tag right">Saywright form</span>
+          </div>
+        </div>
       </div>
       <div id="pointer" class="pointer" aria-live="off"></div>
+      <div id="buildClock" class="build-clock" hidden><span class="dot"></span><b id="buildClockTime">0.0 s</b><span id="buildClockWhat"></span></div>
+      <div id="buildCard" class="build-card" role="status" hidden></div>
       <div id="emptyHint" class="empty-hint" hidden>Empty form. Try <em>“add a heading saying Welcome back”</em>.</div>
       <div id="canvasError" class="canvas-error" hidden></div>
     </div>
@@ -184,6 +236,38 @@
       <button type="submit" id="dlgOk" class="primary">OK</button>
     </div>
   </form>
+</dialog>
+<dialog id="projDlg" class="dlg" aria-labelledby="projDlgTitle">
+  <form method="dialog" id="projForm">
+    <h3 id="projDlgTitle">New project</h3>
+    <p class="muted small">A new Visualizer project. It starts from another project's look: theme and skins, images, fonts, components and segment templates come along; its forms do not.</p>
+    <label class="dlg-field"><span>Name</span><input id="projNameIn" type="text" autocomplete="off" spellcheck="false" placeholder="RetailOnboarding"></label>
+    <label class="dlg-field"><span>Workspace</span><select id="projWsIn"></select></label>
+    <label class="dlg-field"><span>Start from</span><select id="projBaseIn"></select></label>
+    <p id="projHint" class="dlg-hint small"></p>
+    <div class="dlg-actions">
+      <button type="button" id="projCancel" class="ghost">Cancel</button>
+      <button type="submit" id="projOk" class="primary">Create and open</button>
+    </div>
+  </form>
+</dialog>
+<dialog id="wsDlg" class="dlg" aria-labelledby="wsDlgTitle">
+  <form method="dialog" id="wsForm">
+    <h3 id="wsDlgTitle">Add a workspace</h3>
+    <p class="muted small">The full path of a folder that holds Visualizer projects, e.g. your Visualizer workspace. Or a new folder for a new workspace.</p>
+    <input id="wsPathIn" type="text" autocomplete="off" spellcheck="false" placeholder="C:\Users\you\VisualizerWorkspace">
+    <label class="dlg-check"><input id="wsCreateIn" type="checkbox"> Create the folder if it is not there</label>
+    <p id="wsHint" class="dlg-hint small"></p>
+    <div class="dlg-actions">
+      <button type="button" id="wsCancel" class="ghost">Cancel</button>
+      <button type="submit" class="primary">Add</button>
+    </div>
+  </form>
+</dialog>
+<dialog id="previewDlg" class="dlg preview-dlg" aria-labelledby="previewTitle">
+  <div class="preview-head"><h3 id="previewTitle">Preview</h3><span class="small muted">Read only, drawn at 1366 px</span>
+    <button type="button" id="previewClose" class="icon" aria-label="Close">&#x2715;</button></div>
+  <div class="preview-box"><iframe id="previewFrame" title="Form preview"></iframe></div>
 </dialog>
 <dialog id="formsDlg" class="dlg" aria-labelledby="formsDlgTitle">
   <form method="dialog" id="formsForm">
@@ -259,5 +343,6 @@
 </div>
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 <script src="/ui/app.js"></script>
+<script src="/ui/home.js"></script>
 </body>
 </html>

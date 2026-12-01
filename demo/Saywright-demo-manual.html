@@ -115,9 +115,9 @@ footer { color: var(--muted); font-size: 13px; margin-top: 40px; }
 <div class="wrap">
 <table>
   <tr><th>Time</th><th>Segment</th><th>What happens</th><th>Risk</th></tr>
-  <tr><td class="t">0:00 – 1:30</td><td><b>Hook</b></td><td>The problem: a designer's Figma screen takes a developer days to rebuild in Visualizer, three times over (desktop, tablet, mobile). Show the finished Choose product form in Live Preview first: "this was built in 30 seconds".</td><td>None (prepared tab)</td></tr>
+  <tr><td class="t">0:00 – 1:30</td><td><b>Hook</b></td><td>The problem: a designer's Figma screen takes a developer days to rebuild in Visualizer, three times over (desktop, tablet, mobile). Show the finished Choose product form in Live Preview first: "this was built from the Figma link in about a minute and a half".</td><td>None (prepared tab)</td></tr>
   <tr><td class="t">1:30 – 5:00</td><td><b>Act 1: Say it</b></td><td>Build a "Send money" card from sentences: paste the script, then speak three edits (new skin, change to dropdown, undo) and one Mobile breakpoint change.</td><td>Microphone (fallback: type)</td></tr>
-  <tr><td class="t">5:00 – 10:00</td><td><b>Act 2: See it</b></td><td>Paste one Figma link, press <i>Load links</i> (finds tablet and mobile itself), <i>Build form</i>. Switch Desktop / Tablet / Mobile. Show the quality report and the <i>What it is</i> panel.</td><td>Low (cached, offline)</td></tr>
+  <tr><td class="t">5:00 – 10:00</td><td><b>Act 2: See it</b></td><td>Paste one Figma link, press <i>Load links</i> (finds tablet and mobile itself), <i>Build form</i>. Read the result card, slide <i>Compare with Figma</i>, then "Show me on tablet / phone". Show the quality report and the <i>What it is</i> panel.</td><td>Low (cached, offline)</td></tr>
   <tr><td class="t">10:00 – 12:30</td><td><b>Act 3: Ship it</b></td><td><i>Save to Visualizer</i>. Show the form in Visualizer and Live Preview (pre-built) at 1919, 1024 and about 420 px. <i>Export React</i>, then open its <code>index.html</code>.</td><td>Visualizer build time (use the pre-built tab)</td></tr>
   <tr><td class="t">12:30 – 13:30</td><td><b>Close</b></td><td>What is real today, the numbers, what is next.</td><td>None</td></tr>
   <tr><td class="t">13:30 – 15:00</td><td><b>Q&amp;A</b></td><td>See section 9.</td><td></td></tr>
@@ -128,8 +128,8 @@ footer { color: var(--muted); font-size: 13px; margin-top: 40px; }
 <h2 id="today">3. Prepare today (about 45 minutes)</h2>
 <ul class="check">
   <li><b>Restart Saywright</b> (close the window, run <code>Saywright.cmd</code>) so it runs the latest code.</li>
-  <li><b>Rehearse the whole demo once</b> with a stopwatch, using this page. Time the Figma build in the app; the script path measured 20 s for 273 steps, and the app adds the automatic check (allow about 40 s and plan what you will say over it).</li>
-  <li><b>Pre-build Choose product in Visualizer:</b> after the rehearsal's <i>Save to Visualizer</i>, open <code>workspace\AvenzaBank</code> in Visualizer, build for Live Preview, and confirm <code>frmChooseProduct</code> opens at <code>http://127.0.0.1:9989/AvenzaBank/kdw#_frmChooseProduct</code>. Check 1919, 1024 and about 420 px wide (Chrome DevTools, device toolbar): the heading wraps on the phone, the four cards have equal widths, and the four "Explore" links line up.</li>
+  <li><b>Rehearse the whole demo once</b> with a stopwatch, using this page. Time the Figma build in the app: about 80 s on the test app (27 Nov), because after building it now fits itself to the tablet and phone frames, then checks four widths. Plan what you will say over it.</li>
+  <li><b>Rebuild Choose product from the Figma link in the app first</b> (the fit to the tablet and phone frames only happens on a build), then <b>pre-build it in Visualizer:</b> after the rehearsal's <i>Save to Visualizer</i>, open <code>workspace\AvenzaBank</code> in Visualizer, build for Live Preview, and confirm <code>frmChooseProduct</code> opens at <code>http://127.0.0.1:9989/AvenzaBank/kdw#_frmChooseProduct</code>. Check 1919, 1024 and about 420 px wide (Chrome DevTools, device toolbar): the heading wraps on the phone, the four cards have equal widths, and the four "Explore" links line up.</li>
   <li><b>Take your own Live Preview screenshots</b> at those three widths and save them in <code>demo\backup\</code> (the backup folder has canvas and React renders, not Visualizer ones).</li>
   <li><b>Clean up the rehearsal:</b> <i>Delete form…</i> for <code>frmSendMoney</code> if you saved it, so tomorrow's "new form called send money" starts clean. Leave <code>frmChooseProduct</code> saved (Act 3 shows it).</li>
   <li><b>Don't touch Figma beyond the three cached screens</b> (see <code>demo\figma-links.txt</code>). The token is on Figma's free plan: about 20 API calls, then it is blocked for days. Cached screens make no calls.</li>
@@ -142,7 +142,7 @@ footer { color: var(--muted); font-size: 13px; margin-top: 40px; }
   <li>Run the preflight from the <code>saywright</code> folder. It must end with <b>READY</b>:
     <pre>python demo\preflight.py</pre>
     It checks the app, Whisper, Ollama, the Figma token file (that it exists), that the three demo screens build offline from the cache with no missing icons, the Visualizer project, Chrome, and this kit. It changes nothing.</li>
-  <li><b>Mic test:</b> click the mic (or hold <kbd>Space</kbd>) and say "undo". The <i>Heard</i> line must show it. If the room is noisy, plan to type Act 1's spoken lines.</li>
+  <li><b>Mic test:</b> click the mic (or hold <kbd>Space</kbd>) and say "undo". It must appear in the command box (highlighted); press <kbd>Esc</kbd> to clear it. If the room is noisy, plan to type Act 1's spoken lines.</li>
   <li>Press <b>New form</b>, so the app doesn't open on the rehearsal's form.</li>
   <li>Turn on Focus assist (no notifications). Close Teams and Outlook pop-ups.</li>
   <li>Open these in order (section 5): Saywright, Chrome with the Live Preview tab, File Explorer at <code>saywright\exports</code>, Notepad with <code>demo\01-send-money.txt</code> and <code>demo\figma-links.txt</code>.</li>
@@ -163,7 +163,7 @@ footer { color: var(--muted); font-size: 13px; margin-top: 40px; }
   <div class="head"><h3>Hook</h3><span>0:00 – 1:30</span></div>
   <div class="body">
     <div class="step"><div class="num">1</div><div>Start on Chrome, Live Preview of Choose product at full width.
-      <p class="say">This is a real Visualizer form, running in Visualizer's own runtime. Nobody dragged a widget for it. It came from the designer's Figma file, desktop, tablet and phone, in about half a minute.</p></div></div>
+      <p class="say">This is a real Visualizer form, running in Visualizer's own runtime. Nobody dragged a widget for it. It came from the designer's Figma file, desktop, tablet and phone, in about a minute and a half.</p></div></div>
     <div class="step"><div class="num">2</div><div>Narrow the window to phone width with the device toolbar (about 420 px).
       <p class="say">Same form on a phone: the cards go two by two, the heading wraps, the wording is the designer's phone wording. Those are Visualizer breakpoints, not a different form. Let me show you how it's made.</p></div></div>
   </div>
@@ -175,11 +175,11 @@ footer { color: var(--muted); font-size: 13px; margin-top: 40px; }
     <div class="step"><div class="num">1</div><div><kbd>Alt</kbd>+<kbd>Tab</kbd> to Saywright. Paste the 11 lines of <code>01-send-money.txt</code> into the <i>Say it</i> box and press <b>Send</b>.
       <p class="see">"Running 1 of 11…": a white card, a title, two text boxes and a button appear one by one (about 8 s).</p>
       <p class="say">Each line is a sentence, the same as I'd say it. The rules turn it into Visualizer widgets: flex, label, text box, button. No AI guesswork for these, so it's under a second each, and it's exactly what a Visualizer developer would build.</p></div></div>
-    <div class="step"><div class="num">2</div><div>Click the <b>Continue</b> button on the canvas. Click the mic (or hold <kbd>Space</kbd>) and say:
+    <div class="step"><div class="num">2</div><div>Click the <b>Continue</b> button on the canvas. Click the mic (or hold <kbd>Space</kbd>) and say the line below. It appears in the command box: fix any misheard word, then press <kbd>Enter</kbd>:
       <pre>Give it a new skin with background violet, text white, size 16, bold, radius 12.</pre>
       <p class="see">The button turns violet with white bold text. The answer line names the new skin.</p>
       <p class="say">That created a real Visualizer skin, and it goes into the project's theme when I save.</p></div></div>
-    <div class="step"><div class="num">3</div><div>Click the <b>Amount</b> box. Say <code>Make this a dropdown.</code> Then say <code>Undo.</code>
+    <div class="step"><div class="num">3</div><div>Click the <b>Amount</b> box. Say <code>Make this a dropdown.</code> and press <kbd>Enter</kbd>. Then <kbd>Ctrl+Z</kbd>.
       <p class="see">The box becomes a dropdown, then goes back.</p>
       <p class="say">Any widget can become what it should be: dropdown, date picker, password. Everything is one undoable step.</p></div></div>
     <div class="step"><div class="num">4</div><div>Click <b>Mobile</b> above the canvas. The card is 40% wide, too narrow. Type <code>on mobile, flxCard: width 92%</code> and press <b>Send</b>.
@@ -198,14 +198,19 @@ footer { color: var(--muted); font-size: 13px; margin-top: 40px; }
       Press <b>Load links</b>.
       <p class="see">Desktop, Tablet and Mobile each show a frame: Saywright found the tablet and phone versions of the same screen by itself.</p>
       <p class="say">I gave it one link. It found the tablet and phone designs of the same screen in the file.</p></div></div>
-    <div class="step"><div class="num">2</div><div>Press <b>Build form</b>. While it runs (about 30 to 40 s), talk:
+    <div class="step"><div class="num">2</div><div>Press <b>Build form</b>. A large clock appears over the canvas; it stops when the form is built, fitted to the tablet and phone frames, and checked (about 80 s in the test app, 27 Nov). While it runs, talk, then add: "When the form is built it measures itself against the tablet and phone designs and corrects itself until they line up to within a pixel or two." Then let the clock run.
       <p class="say">It reads Figma's real layers, not a picture: exact text, font sizes, colours, gradients, corners, shadows, icons. Then it works out the structure a Visualizer developer would build (sections, rows, cards) with flows and percentage widths. The tablet and phone frames tell it what changes on each breakpoint: what stacks, what hides, smaller text, different wording.</p>
-      <p class="see">The prompt appears in the card and runs step by step. The form builds on the canvas. Then the quality report shows Desktop, Tablet, Mobile and a small phone, all <b>clean</b>, plus "In Visualizer itself: no known differences".</p></div></div>
-    <div class="step"><div class="num">3</div><div>Click <b>Tablet</b>, then <b>Mobile</b> above the canvas.
+      <p class="see">The prompt appears in the card and runs step by step. The form builds on the canvas. Then the quality report shows Desktop, Tablet, Mobile and a small phone, all <b>clean</b>, plus "In Visualizer itself: no known differences". A <b>result card</b> appears top right of the canvas: the time, widgets, steps, skins, breakpoint settings, "Checked at 4 widths: all clean", "Looks like the Figma frame: 93%", and a labelled estimate of the hours by hand.</p>
+      <p class="say">Read the time and the numbers off the card.</p></div></div>
+    <div class="step"><div class="num">2b</div><div>Press <b>Compare with Figma</b> on the card (or say "Compare with Figma"). Drag the orange line slowly across and back.
+      <p class="see">The Figma Desktop frame on the left of the line, the form on the right, lined up. Desktop only; it closes itself when you switch breakpoint.</p>
+      <p class="say">Figma on the left, the Visualizer form on the right. Same layout, same text, same colours, all the way across.</p></div></div>
+    <div class="step"><div class="num">3</div><div>Hold Space and say <code>Show me on tablet.</code>, press <kbd>Enter</kbd>, then the same with <code>Show me on phone.</code> (or click <b>Tablet</b>, then <b>Mobile</b>).
       <p class="say">Desktop: four cards in a row. Tablet: two by two, the nav reduced. Phone: the designer's phone layout, with a two-line heading and the shorter phone wording, like "3 products".</p></div></div>
     <div class="step"><div class="num">4</div><div>Back on <b>Desktop</b>, click the search box, then an <b>Explore 3 products</b> link. Point at <b>What it is</b> in the properties panel.
       <p class="say">A screenshot only shows how things look. Saywright decides what each thing is for: the search box is a real text box, "Explore" is a link. And if it guessed wrong, I can change it here in one click.</p></div></div>
     <div class="step"><div class="num">5</div><div><i>(Optional, if time)</i> Point at the rulers and the Widgets list on the right: flxBackHome, flxSavingsAccount… These are real Visualizer ids and containers, not one big image.</div></div>
+    <p class="note ok"><b>Test app 27 Nov:</b> clock 75 s with the fit (44.2 s before it); texts against Figma: tablet 1.1 px on average, phone 1.7 px, desktop 2 px; the phone shows the frame's own header and no box around "Compare all products"; card: 80 widgets, 271 steps, 34 skins, 128 breakpoint settings, all clean, 93%. Compare slider, "Show me on…" and "Compare with Figma" / "Hide Figma" all worked. Text changes by voice now go to the selected widget ("Change the text to …", "Set its text to …", "Make it say …"), about 5 ms through the rules.</p>
     <p class="note ok"><b>Dry run 16 Nov:</b> 273 steps, 0 failed. Clean at 1366, 1024, 640 and 360 px. 93% pixel match with the Figma frame. Visualizer lint: nothing. Builds from the local cache with the network blocked.</p>
   </div>
 </section>
@@ -236,7 +241,7 @@ footer { color: var(--muted); font-size: 13px; margin-top: 40px; }
 <div class="wrap">
 <table>
   <tr><th>What happens</th><th>Do this</th><th>Say</th></tr>
-  <tr><td>The mic hears nothing, or mishears</td><td>Type the same sentence in the <i>Say it</i> box. Same path, same result.</td><td>"Rooms are hard on microphones; typing goes through exactly the same rules."</td></tr>
+  <tr><td>The mic hears nothing, or mishears</td><td>A misheard sentence never runs by itself: it waits in the command box. Fix the words and press <kbd>Enter</kbd>, or <kbd>Esc</kbd> and type it. Same path, same result.</td><td>"Rooms are hard on microphones; typing goes through exactly the same rules."</td></tr>
   <tr><td>A sentence says "Working…" for more than 5 s</td><td>It went to the local model. Carry on talking; when it ends, press <b>Undo</b> if it's wrong. Don't send another line while it's busy.</td><td>"That one wasn't covered by the rules, so the local model is thinking. That's the slow path we avoid."</td></tr>
   <tr><td>Load links shows an error, or no thumbnails</td><td>Paste the Tablet and Mobile links from <code>figma-links.txt</code> into their boxes too. Thumbnails are optional: <b>Build form</b> works from the cache.</td><td>"Figma's free plan limits API calls; the file is cached, so it builds anyway."</td></tr>
   <tr><td>Build form fails</td><td>Open <code>demo\backup\</code>: <code>choose-product-canvas-1366/1024/640/360.png</code>. Then go straight to the Live Preview tab.</td><td>"Here's the same build from this morning's run."</td></tr>

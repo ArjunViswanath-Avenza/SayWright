@@ -862,6 +862,9 @@ def run(links, form=None, project=None, library=None, cache=None, refresh=False)
     names = {i: f"fig{hashlib.sha1(f'{key}:{i}:box'.encode()).hexdigest()[:10]}.png" for i in ids}
     shot = cache / "frames" / f"fig{hashlib.sha1(f'{key}:{frame['id']}:1'.encode()).hexdigest()[:10]}.png"
     shot.parent.mkdir(parents=True, exist_ok=True)
+    from drawframe import blank, draw
+    if shot.exists() and blank(shot):
+        shot.unlink()      # a plain sheet saved while Figma would not export (before 2026-12-01): ask for the real one
     want = ids + ([] if shot.exists() else [frame["id"]])
     names[frame["id"]] = f"frame{hashlib.sha1(f'{key}:{frame['id']}'.encode()).hexdigest()[:10]}.png"
     note = ""
@@ -876,12 +879,23 @@ def run(links, form=None, project=None, library=None, cache=None, refresh=False)
         nid = layers.images.get(id(it))
         if nid and nid in got:
             exports[tuple(it["img"])] = got[nid].name
+    drawn = False
     if not shot.exists():
         from PIL import Image
         if frame["id"] in got:
             Image.open(got[frame["id"]]).convert("RGB").resize((round(layers.W), round(layers.H))).save(shot)
-        else:      # no picture of the frame: a plain one of its colour (only the pixel check uses it)
-            Image.new("RGB", (round(layers.W), round(layers.H)), (fill_of(frame) or {}).get("rgb") or (255, 255, 255)).save(shot)
+        else:
+            # no picture from Figma: draw the frame from its layers, under another name, so the next build that Figma
+            # allows still fetches the real picture
+            sketch = shot.with_name(shot.stem + "-drawn.png")
+            pics = {i: str(got[i]) for i in ids if i in got}
+            try:
+                drawn = draw(frame, pics, sketch)
+            except Exception:      # noqa: BLE001 - no Chrome/node: fall back to a plain sheet
+                drawn = False
+            if not drawn:
+                Image.new("RGB", (round(layers.W), round(layers.H)), (fill_of(frame) or {}).get("rgb") or (255, 255, 255)).save(sketch)
+            shot = sketch
     views = {}
     for bp in order[1:]:
         if bp == "desktop":
@@ -898,7 +912,7 @@ def run(links, form=None, project=None, library=None, cache=None, refresh=False)
     missing = sum(1 for it in layers.items if it["type"] == "image" and tuple(it["img"]) not in exports)
     return {"lines": prompt, "form": planner.form, "width": round(layers.W), "size": [round(layers.W), round(layers.H)],
             "missing_images": missing, "note": note,
-            "kinds": agent._kinds(prompt), "observed": planner.observed, "shot": str(shot), "mode": "figma",
+            "kinds": agent._kinds(prompt), "observed": planner.observed, "shot": str(shot), "drawn": drawn, "mode": "figma",
             "frames": {bp: {"id": f["id"], "name": f.get("name", ""), "w": round(f["absoluteBoundingBox"]["width"])} for bp, (_, f) in nodes.items()}}
 
 

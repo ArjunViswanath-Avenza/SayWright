@@ -96,6 +96,9 @@ def clean(spec):
             if not 6 <= out["px"] <= 200:
                 raise ValueError("Font size must be between 6 and 200 px.")
         out["bold"] = bool(spec.get("bold"))
+        # the web font, carried from a skin being copied (a label turned into a link keeps its typeface)
+        if isinstance(spec.get("font"), str) and re.fullmatch(r"[A-Za-z0-9 _-]{2,40}", spec["font"]):
+            out["font"] = spec["font"]
     return out
 
 
@@ -141,6 +144,8 @@ def build(look, sample, kuid):
             s["fontSizeInPx"] = False
             s.setdefault("desktopweb", {})["font_size"] = pct
         s["font_weight"] = "bold" if look.get("bold") else "400"
+        if look.get("font"):
+            s.setdefault("desktopweb", {})["font_name"] = look["font"]
     return s
 
 
