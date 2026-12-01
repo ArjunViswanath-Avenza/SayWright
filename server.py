@@ -1121,7 +1121,7 @@ def _figma_build(links, name):
     _training({"event": "prompt", "source": "figma", "frames": res["frames"], "observed": res.get("observed"), "form": form,
                "width": res["width"], "mode": "figma", "size": res["size"], "prompt": lines})
     return {"ok": True, "lines": lines, "form": form, "width": res["width"], "mode": "figma", "size": res["size"], "kinds": res["kinds"],
-            "seconds": round(time.time() - t, 1), "observed": res.get("observed") or {}, "frames": res["frames"],
+            "seconds": round(time.time() - t, 1), "observed": res.get("observed") or {}, "frames": res["frames"], "stages": res.get("stages") or {},
             "warn": f"{res['missing_images']} icons could not be exported from Figma, so they are empty boxes for now. {res['note']}" if res.get("missing_images") else ""}
 
 
@@ -1445,6 +1445,7 @@ def _visualizer_heights(form):
 def _quality():
     form = session.root.id
     fitted = None
+    t_check = time.time()       # stage timings for the agent flow panel
     out = HOME / "work" / "checks"
     prefix = {"1366": "", "1024": "b2.", "640": "b3.", "360": "b3."}
     grown = 0
@@ -1471,6 +1472,7 @@ def _quality():
         session.edit([{"op": "set", "id": wid, "attrs": {key: f"{h}dp"}} for (wid, key), h in ops.items()], f"panel: image agent grew {len(ops)} panels so nothing spills")
         _refresh_canvas()
         grown += len(ops)
+    t_fit = time.time()
     try:
         fitted = _fit_to_frames(form)
     except Exception as e:      # noqa: BLE001  (the fit is an extra: the check still runs)
@@ -1491,6 +1493,7 @@ def _quality():
             else:
                 widths = again
     # last: heights Visualizer keeps when it saves the form (it drops autogrow from fixed-height desktop flexes)
+    t_heights = time.time()
     try:
         heights = _visualizer_heights(form)
     except Exception as e:      # noqa: BLE001
@@ -1500,7 +1503,10 @@ def _quality():
         done = subprocess.run(["node", str(HERE / "vision" / "check.mjs"), str(CANVAS), form, str(out)], capture_output=True, text=True, encoding="utf-8", timeout=120)
         if not done.returncode:
             widths = json.loads(done.stdout)["widths"]
-    report = {"ok": True, "form": form, "widths": {}, "grown": grown, "fitted": fitted}
+    t_final = time.time()
+    report = {"ok": True, "form": form, "widths": {}, "grown": grown, "fitted": fitted,
+              "timings": {"check": round((t_fit - t_check) * 1000), "fit": round((t_heights - t_fit) * 1000),
+                          "heights": round((t_final - t_heights) * 1000)}}
     names = {"1366": "Desktop", "1024": "Tablet", "640": "Mobile", "360": "Phone (360)"}
     for w, r in widths.items():
         covered = r.get("covered", [])

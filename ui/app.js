@@ -862,12 +862,13 @@ async function send(text, source = "typed", sttMs = null, refresh = true, allowM
 }
 
 // several lines run one after another; returns the lines that did not work. everyN: redraw the canvas only that often
-async function sendLines(text, source = "typed", everyN = 1) {
+async function sendLines(text, source = "typed", everyN = 1, onEach = null) {
   const lines = text.split(/\r?\n/).map((l) => l.trim()).filter(Boolean), failed = [];
   for (let i = 0; i < lines.length; i++) {
     if (lines.length > 1) $("micLabel").textContent = `Running ${i + 1} of ${lines.length}…`;
     const res = await send(lines[i], source, null, (i + 1) % everyN === 0 || i === lines.length - 1);
     if (!res || res.ok === false) failed.push(lines[i]);
+    if (onEach) onEach(i, lines.length, res, lines[i]);
   }
   return failed;
 }
@@ -880,7 +881,8 @@ async function runPrompt(text, label, review = true) {
   $("log").replaceChildren();
   agentSay(`${label}Building in ${steps} steps…`);
   const t = performance.now();
-  const failed = await sendLines(text, "image", 12);
+  flowEngineStart(steps);
+  const failed = await sendLines(text, "image", 12, flowEngineStep);
   const secs = ((performance.now() - t) / 1000).toFixed(0);
   const done = failed.length
     ? `${label}${steps - failed.length} of ${steps} steps worked in ${secs} s. The others are marked in History; fix them in the prompt and run it again.`
@@ -891,7 +893,11 @@ async function runPrompt(text, label, review = true) {
   const lines = text.split(/\r?\n/).filter((l) => l.trim());
   lastBuild = { form: state && state.form, steps, failed: failed.length, widgets: state && state.canvas ? state.canvas.widgets : null,
     skins: lines.filter((l) => /^(create|give)\b.*\bskin\b/i.test(l)).length, breakpoints: lines.filter((l) => /^on (tablet|mobile)\b/i.test(l)).length };
+  flowEngineEnd(lastBuild.widgets);
+  flowSet("check", { status: "run" });
+  if (flow.source === "figma") flowSet("fit", { status: "run" });
   lastBuild.check = await agentCheck();
+  flowCheck(lastBuild.check);
   if (review) agentReview();     // about a minute on CPU, and the form must not wait for it. Figma text is exact: no review
 }
 
@@ -967,6 +973,7 @@ async function timedBuild(fn) {
   if (!lastBuild) return;         // stopped before building (no frames, an error): nothing to show
   await checkCompare(true);
   showBuildCard({ ...lastBuild, secs, source: fromFigma ? "Figma" : "the screenshots" });
+  flowResult(lastBuild, secs);
 }
 
 function showBuildCard(b) {
@@ -1287,6 +1294,8 @@ async function buildFromSlots() {
   $("agentSeen").hidden = true;
   const names = slots.map((s) => SLOT_NAME[s].toLowerCase());
   agentSay(`Reading the ${names.join(", ")} screenshot${slots.length > 1 ? "s" : ""} on this machine. About ${15 * slots.length} s…`);
+  flowStart("image", slots.map((s) => `${SLOT_NAME[s]}: ${slotFiles[s].name || "pasted image"}`));
+  flowSet("read", { status: "run" });
   busy = true;
   $("agentBuild").disabled = true;
   setMic("busy", "Reading the screenshots…");
@@ -1303,8 +1312,9 @@ async function buildFromSlots() {
     $("agentBuild").disabled = false;
     setMic("", micIdle());
   }
-  if (!res.ok) { agentSay(res.say, true); toast(res.say); return; }
+  if (!res.ok) { agentSay(res.say, true); toast(res.say); flowSet("read", { status: "fail", facts: [res.say] }); return; }
   if (res.warn) toast(res.warn);
+  flowFromImage(res);
   $("agentBody").hidden = false;
   $("agentPrompt").value = res.lines.join("\n");
   showSeen(res.observed);
@@ -1324,6 +1334,8 @@ async function buildFromFigma() {
   $("agentReport").hidden = true;
   $("agentSeen").hidden = true;
   agentSay(`Reading ${slots.length} Figma frame${slots.length > 1 ? "s" : ""}: layers, styles and icons…`);
+  flowStart("figma", slots.map((s) => `${SLOT_NAME[s]}: ${slotFigma[s].name}`));
+  flowSet("read", { status: "run" });
   busy = true;
   $("agentBuild").disabled = true;
   setMic("busy", "Reading Figma…");
@@ -1338,8 +1350,9 @@ async function buildFromFigma() {
     $("agentBuild").disabled = false;
     setMic("", micIdle());
   }
-  if (!res.ok) { agentSay(res.say, true); toast(res.say); return; }
+  if (!res.ok) { agentSay(res.say, true); toast(res.say); flowSet("read", { status: "fail", facts: [res.say] }); return; }
   if (res.warn) toast(res.warn);
+  flowFromFigma(res, slots);
   $("agentBody").hidden = false;
   $("agentPrompt").value = res.lines.join("\n");
   showSeen(res.observed, "Figma frame");

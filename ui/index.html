@@ -197,9 +197,11 @@
       <button class="tab on" data-tab="tree">Widgets</button>
       <button class="tab" data-tab="spec">Spec</button>
       <button class="tab" data-tab="out">Output</button>
+      <button class="tab" data-tab="flow" title="How a build goes from the Figma link (or screenshots) to the form, stage by stage">Flow</button>
     </div>
     <ol id="tree" class="tree" data-pane="tree"></ol>
     <pre id="spec" class="code" data-pane="spec" hidden></pre>
+    <div id="flow" class="flow" data-pane="flow" hidden></div>
     <div id="out" class="out" data-pane="out" hidden>
       <div class="card">
         <div class="card-h">Visualizer</div>
@@ -343,6 +345,7 @@
 </div>
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 <script src="/ui/app.js"></script>
+<script src="/ui/flow.js"></script>
 <script src="/ui/home.js"></script>
 </body>
 </html>

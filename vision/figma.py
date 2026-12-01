@@ -839,6 +839,7 @@ def run(links, form=None, project=None, library=None, cache=None, refresh=False)
     """links: {"desktop"|"tablet"|"mobile": Figma frame link}. The widest given builds the form at its own size; the narrower
     ones set their breakpoints. -> {lines, form, width, size, kinds, observed, frames}"""
     import agent
+    t_start = time.time()
     cache =pathlib.Path(cache or pathlib.Path(__file__).resolve().parent.parent / "work" / "figma")
     client = Client(cache)
     order = [bp for bp in ("desktop", "tablet", "mobile") if links.get(bp)]
@@ -896,6 +897,7 @@ def run(links, form=None, project=None, library=None, cache=None, refresh=False)
             if not drawn:
                 Image.new("RGB", (round(layers.W), round(layers.H)), (fill_of(frame) or {}).get("rgb") or (255, 255, 255)).save(sketch)
             shot = sketch
+    t_read = time.time()       # the Figma reader is done: layers, icons, the frame picture
     views = {}
     for bp in order[1:]:
         if bp == "desktop":
@@ -910,9 +912,16 @@ def run(links, form=None, project=None, library=None, cache=None, refresh=False)
     planner = Planner(layers, shot, form or agent.form_name(frame.get("name", ""), texts), exports, project or agent.DEFAULT_PROJECT, library, views=views)
     prompt = planner.script()
     missing = sum(1 for it in layers.items if it["type"] == "image" and tuple(it["img"]) not in exports)
+    kinds_read = {}
+    for it in layers.items:
+        kinds_read[it["type"]] = kinds_read.get(it["type"], 0) + 1
+    # what each stage took and saw, for the agent flow panel
+    stages = {"read": {"ms": round((t_read - t_start) * 1000), "layers": kinds_read, "icons": len(exports), "missing_icons": missing,
+                       "note": note, "drawn": drawn, "cached": not note and not want},
+              "plan": {"ms": round((time.time() - t_read) * 1000), "lines": len(prompt), "breakpoints": sorted(views)}}
     return {"lines": prompt, "form": planner.form, "width": round(layers.W), "size": [round(layers.W), round(layers.H)],
             "missing_images": missing, "note": note,
-            "kinds": agent._kinds(prompt), "observed": planner.observed, "shot": str(shot), "drawn": drawn, "mode": "figma",
+            "kinds": agent._kinds(prompt), "observed": planner.observed, "shot": str(shot), "drawn": drawn, "stages": stages, "mode": "figma",
             "frames": {bp: {"id": f["id"], "name": f.get("name", ""), "w": round(f["absoluteBoundingBox"]["width"])} for bp, (_, f) in nodes.items()}}
 
 
