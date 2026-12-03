@@ -112,8 +112,8 @@ h3 { font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: v
 .foot { margin: 8px 2px 0; }
 
 /* right */
-.tabs { display: flex; gap: 4px; margin-bottom: 10px; }
-.tab { border: 0; background: transparent; padding: 5px 10px; border-radius: 6px; color: var(--muted); }
+.tabs { display: flex; flex-wrap: wrap; gap: 2px 4px; margin-bottom: 10px; }
+.tab { border: 0; background: transparent; padding: 5px 8px; border-radius: 6px; color: var(--muted); white-space: nowrap; }
 .tab.on { background: var(--soft); color: var(--ink); font-weight: 600; }
 .tree { list-style: none; padding: 0; margin: 0; font-size: 13px; overflow: auto; flex: 1; }
 .tree li { display: flex; align-items: center; gap: 6px; padding: 3px 6px; border-radius: 6px; cursor: pointer; white-space: nowrap; }
@@ -251,6 +251,7 @@ button.primary.danger-ok { background: var(--bad); border-color: var(--bad); }
 .figma-links { display: grid; gap: 5px; margin: 0; }
 .figma-h { font-weight: 600; }
 .figma-link { display: grid; grid-template-columns: 54px 1fr; align-items: center; gap: 6px; font-size: 12px; color: var(--muted); }
+.figma-link select { min-width: 0; border: 1px solid var(--line); border-radius: 8px; padding: 4px 6px; background: var(--panel); color: var(--ink); font-size: 12px; }
 .figma-link input { min-width: 0; border: 1px solid var(--line); border-radius: 8px; padding: 5px 8px; background: var(--panel); color: var(--ink); font: 12px/1.4 inherit; }
 .figma-link input.bad { border-color: var(--bad); }
 .figma-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
@@ -425,3 +426,30 @@ button.primary.danger-ok { background: var(--bad); border-color: var(--bad); }
 .flow-edge span { position: absolute; left: 12px; top: 7px; font-size: 11px; color: var(--muted); white-space: nowrap; }
 @keyframes flowPulse { 50% { box-shadow: 0 0 0 5px var(--accent-soft); } }
 @media (prefers-reduced-motion: reduce) { .flow-node.run .flow-num { animation: none; } }
+
+/* components and lists (parts.js) */
+.parts { overflow: auto; flex: 1; padding: 2px 2px 16px; }
+.parts-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 4px; }
+.parts-h { font-size: 12px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); margin: 14px 0 6px; }
+.parts-card { border: 1px solid var(--line); border-radius: 10px; background: var(--panel); padding: 10px; margin-bottom: 8px; display: grid; gap: 6px; }
+.parts-title { font-weight: 700; }
+.parts-ids { display: flex; flex-wrap: wrap; gap: 4px; }
+.parts-ids .chip { font: 11px/1.4 ui-monospace, Consolas, monospace; padding: 1px 6px; border-radius: 6px; background: var(--soft); }
+.parts-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.parts-name { flex: 1 1 120px; min-width: 0; padding: 5px 8px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); color: var(--ink); }
+.parts-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.parts-list li { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 8px; align-items: center; padding: 6px 8px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); }
+.parts-list li > div { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tab .news { display: inline-block; min-width: 16px; margin-left: 4px; padding: 0 4px; border-radius: 999px; background: var(--accent); color: var(--accent-ink); font-size: 10px; font-weight: 700; line-height: 16px; }
+
+/* complex Figma parts shown as pictures (autolayout.py regions) */
+.regions { display: grid; gap: 8px; margin-top: 8px; }
+.regions[hidden] { display: none; }
+.regions .rg-h { font-weight: 700; }
+.region { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 8px; padding: 8px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); }
+.region img, .region .rg-none { width: 64px; height: 48px; object-fit: contain; border-radius: 6px; background: var(--soft); }
+.region .rg-title { font-weight: 600; }
+.region .rg-why { color: var(--muted); }
+.region .rg-acts { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
+.region .rg-acts button { padding: 2px 8px; font-size: 11px; }
+.region .rg-acts button.on { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }

@@ -55,12 +55,25 @@ def _inside(a, b, slack=1):
     return a[0] >= b[0] - slack and a[1] >= b[1] - slack and a[2] <= b[2] + slack and a[3] <= b[3] + slack
 
 
+def offset(shown, texts, leaves):
+    """How far down the frame has the form's content (a phone status bar the form does not have, a header): the median
+    of what the texts found once on each side say. Texts that repeat ("From ID" on every field, an email typed twice) are
+    then matched at the aligned place: by raw position, a 47 px offset matched the next field's badge."""
+    from collections import Counter
+    fc = Counter(norm(t["text"]) for t in texts)
+    sc = Counter(norm(shown[i]["text"]) for i in leaves)
+    d = sorted(t["box"][1] - (shown[i]["tbox"] or shown[i]["box"])[1] for t in texts for i in leaves
+               if norm(t["text"]) and norm(t["text"]) == norm(shown[i]["text"]) and fc[norm(t["text"])] == 1 and sc[norm(t["text"])] == 1)
+    return d[len(d) // 2] if d else 0.0
+
+
 def corrections(idx, root, shown, frame, bp, width, narrow=None):
     """idx: {id: (node, parent)} of the session tree; shown: boxes.mjs output for this width.
     -> (ops, report) ops are session.edit ops with bN.* attrs."""
     texts = frame["texts"]
     # 1. texts, one to one: same words first, then one inside the other; nearest by position
     leaves = [i for i, b in shown.items() if b["text"] and i in idx]
+    shift = offset(shown, texts, leaves)
     pairs, used = {}, set()
     for exact in (True, False):
         for fi, ft in enumerate(texts):
@@ -70,7 +83,7 @@ def corrections(idx, root, shown, frame, bp, width, narrow=None):
             cands = [i for i in leaves if i not in used and a and (norm(shown[i]["text"]) == a if exact else
                      (a in norm(shown[i]["text"]) or norm(shown[i]["text"]) in a) and min(len(a), len(norm(shown[i]["text"]))) >= 4)]
             if cands:
-                best = min(cands, key=lambda i: abs(shown[i]["box"][1] - ft["box"][1]) + abs(shown[i]["box"][0] - ft["box"][0]) / 2)
+                best = min(cands, key=lambda i: abs(shown[i]["box"][1] + shift - ft["box"][1]) + abs(shown[i]["box"][0] - ft["box"][0]) / 2)
                 pairs[best] = fi
                 used.add(best)
     if not pairs:
@@ -291,16 +304,17 @@ def score(shown, frame):
     """Mean distance (px) between the frame's texts and the matched shown texts, after lining up the tops."""
     texts = frame["texts"]
     leaves = {i: b for i, b in shown.items() if b["text"]}
+    shift = offset(shown, texts, list(leaves))
     got = []
     for ft in texts:
         c = [b for b in leaves.values() if norm(b["text"]) == norm(ft["text"])]
         if c:
-            b = min(c, key=lambda b: abs(b["box"][1] - ft["box"][1]) + abs(b["box"][0] - ft["box"][0]))
+            b = min(c, key=lambda b: abs(b["box"][1] + shift - ft["box"][1]) + abs(b["box"][0] - ft["box"][0]))
             got.append((ft["box"], b["tbox"] or b["box"]))
     if not got:
         return None
-    first = min(got, key=lambda g: g[0][1])
-    dy0 = first[0][1] - first[1][1]
+    # lined up on the median of the texts found once each side (one wrapped header text used to offset everything)
+    dy0 = shift
     d = [abs(f[0] - s[0]) + abs(f[1] - dy0 - s[1]) for f, s in got]
     return {"matched": len(got), "of": len(texts), "mean": round(sum(d) / len(d), 1), "worst": round(max(d))}
 

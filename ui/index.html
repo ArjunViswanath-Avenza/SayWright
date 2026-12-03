@@ -98,6 +98,8 @@
         <label class="figma-link"><span>Desktop</span><input data-figma="desktop" type="url" placeholder="Link to the desktop frame" autocomplete="off"></label>
         <label class="figma-link"><span>Tablet</span><input data-figma="tablet" type="url" placeholder="Link to the tablet frame" autocomplete="off"></label>
         <label class="figma-link"><span>Mobile</span><input data-figma="mobile" type="url" placeholder="Link to the mobile frame" autocomplete="off"></label>
+        <label class="figma-link" title="One layout: the tablet and mobile frames set breakpoint values on the desktop layout (fewer widgets; a section cannot change places). A page per size: each frame builds its own page, shown only on its size (closest to the frames; the widgets are there once per size)."><span>Sizes</span>
+          <select id="figmaSizes"><option value="autolayout" selected>Figma Auto Layout, exact (trial)</option><option value="exact">A page per size, from positions</option><option value="shared">One layout, adapted per size</option></select></label>
         <div class="figma-actions"><button id="figmaLoad" class="ghost" type="submit">Load links</button>
           <span class="small muted">A size left empty is looked for in the same file.</span></div>
       </form>
@@ -127,6 +129,8 @@
       <div id="agentStatus" class="agent-status small" role="status" aria-live="polite"></div>
       <div id="agentSeen" class="agent-report small" hidden></div>
       <div id="agentReport" class="agent-report small" hidden></div>
+      <div id="agentRegions" class="regions small" hidden></div>
+      <input id="regionFile" type="file" accept="image/png,image/jpeg" hidden>
       <div id="agentBody" hidden>
         <label class="small" for="agentPrompt">Prompt (edit it, then run it again)</label>
         <textarea id="agentPrompt" class="agent-prompt" rows="8" spellcheck="false" wrap="off"></textarea>
@@ -166,7 +170,7 @@
         <button data-w="640" data-bp="b3" title="Visualizer breakpoint b3: widths up to 640 px"><span>Mobile</span><small>640px</small></button>
       </div>
       <span id="bpInfo" class="bp-info"></span>
-      <button id="compareBtn" class="compare-btn" type="button" aria-pressed="false" hidden title="Lay the Figma Desktop frame over the form and drag the line to compare">Compare with Figma</button>
+      <button id="compareBtn" class="compare-btn" type="button" aria-pressed="false" hidden title="Lay the Figma frame for the size shown (Desktop, or Tablet / Mobile after a page-per-size build) over the form and drag the line to compare">Compare with Figma</button>
       <span id="renderInfo" class="muted small"></span>
     </div>
     <div id="stage" class="stage">
@@ -198,10 +202,12 @@
       <button class="tab" data-tab="spec">Spec</button>
       <button class="tab" data-tab="out">Output</button>
       <button class="tab" data-tab="flow" title="How a build goes from the Figma link (or screenshots) to the form, stage by stage">Flow</button>
+      <button class="tab" data-tab="parts" title="Panels the form repeats as Visualizer components or segments; the project's components">Components</button>
     </div>
     <ol id="tree" class="tree" data-pane="tree"></ol>
     <pre id="spec" class="code" data-pane="spec" hidden></pre>
     <div id="flow" class="flow" data-pane="flow" hidden></div>
+    <div id="parts" class="parts" data-pane="parts" hidden></div>
     <div id="out" class="out" data-pane="out" hidden>
       <div class="card">
         <div class="card-h">Visualizer</div>
@@ -346,6 +352,7 @@
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 <script src="/ui/app.js"></script>
 <script src="/ui/flow.js"></script>
+<script src="/ui/parts.js"></script>
 <script src="/ui/home.js"></script>
 </body>
 </html>

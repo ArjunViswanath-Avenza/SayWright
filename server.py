@@ -48,6 +48,7 @@ from voice.export import export  # noqa: E402
 from voice.ops import index as tree_index  # noqa: E402
 from voice.skins import Skins  # noqa: E402
 from vcp.sm_io import read_json, write_json  # noqa: E402
+from vcp.spec import format_spec  # noqa: E402
 
 # SAYWRIGHT_HOME: where data, workspace, work and exports live (default: this folder). A second instance for
 # testing gets its own home so it never touches the running app's session or project.
@@ -65,6 +66,22 @@ EXPORTS = HOME / "exports"
 # other project keeps its own under DATA/projects/<name>-<hash>/ (saved forms, specs, which session logs are its)
 SAVED = DATA / "saved_forms.json"
 REGISTRY = DATA / "workspaces.json"     # {"workspaces": [folder, ...], "current": the project last opened}
+FONTS = HERE / "assets" / "fonts"         # design typefaces Saywright can ship into a project (Inter: from AvenzaApp, OFL)
+
+
+def _project_fonts():
+    """Figma family -> font file name, for the typefaces in assets/fonts ("Inter" -> "Inter-Regular")."""
+    return {f.stem.split("-")[0]: f.stem for f in FONTS.glob("*.ttf")} if FONTS.is_dir() else {}
+
+
+def _install_fonts(project):
+    target = pathlib.Path(project) / "resources" / "fonts" / "Desktop_web"
+    target.mkdir(parents=True, exist_ok=True)
+    for f in FONTS.glob("*.ttf"):
+        if not (target / f.name).exists():
+            shutil.copyfile(f, target / f.name)
+
+
 
 
 def _copy_project(src, dst):
@@ -77,6 +94,7 @@ if not DEFAULT_PROJECT.exists() and SOURCE.exists():
     _copy_project(SOURCE, DEFAULT_PROJECT)
 DATA.mkdir(parents=True, exist_ok=True)
 sys.path.insert(0, str(HERE))
+import parts  # noqa: E402
 from skinmaker import FORM_SKIN, SkinMaker, hex8 as skin_colour, parse as parse_skin, parse_breakpoint, parse_image  # noqa: E402
 TRASH = DATA / "trash"              # deleted forms, so a delete can be undone: <stamp>__<form>/{form.sm, controller, spec}
 
@@ -146,6 +164,12 @@ def _project_info(p=None):
         return {}
 
 
+def _library(p=None):
+    """Components and segment row templates Saywright made for a project (parts.py); the real project gets them on Save."""
+    home = _project_home(p)
+    return parts.Library((DATA if home is None else home) / "library")
+
+
 def _template_roots(p=None):
     """Widget defaults are learned from forms: the project's own, plus the project it was created from."""
     p = pathlib.Path(p or PROJECT)
@@ -200,9 +224,16 @@ def _load_project(path):
     PROJECT = path
     _copy_project(PROJECT, CANVAS_PROJECT)
     catalogue = Catalogue(PROJECT)
+    _library().install(CANVAS_PROJECT)     # Saywright's own components and row templates for this project
+    if (HERE / "assets" / "fonts").is_dir():
+        _install_fonts(CANVAS_PROJECT)     # design typefaces (Inter) for forms built from Figma Auto Layout
+    _library().register(catalogue)
     skins = Skins(catalogue, PROJECT, tmpl_mod.build(_template_roots())[0])
     session_mod.Session.roles = skins.roles
     maker = SkinMaker(PROJECT, CANVAS_PROJECT, DATA / "skins", catalogue, skins, read_json, write_json)   # before replay: logs name skins
+    for dep in (_library().dir / "userwidgets").glob("*/uwDependencies.json"):     # library components' pictures
+        for name in read_json(dep).get("media", []):
+            maker.copy_image(name)
     session = session_mod.Session(catalogue)
     logs = _logs_of(PROJECT)
     if logs:
@@ -211,6 +242,10 @@ def _load_project(path):
         except Exception as e:      # a log that cannot be replayed must never stop the app: start on an empty form
             print(f"Saywright: could not restore {logs[-1].name} ({e}); starting a new form. The log is kept.", flush=True)
             session = session_mod.Session(catalogue)
+    # pictures the replayed form names (Figma icons, cropped images, a component copy's own icon): the canvas copy was
+    # just made from the project, which has them only once the form is saved
+    for name in set(re.findall(r"\b((?:aiv|fig)[0-9a-f]{10}\.png)\b", format_spec(session.root))):
+        maker.copy_image(name)
     _claimed_log["name"] = None
     reg = _registry()
     reg["current"] = str(PROJECT)
@@ -295,6 +330,63 @@ class Renderer:
 
 
 renderer = Renderer()
+
+
+class Measurer:
+    """vision/measure_worker.mjs: one headless Chrome for widget boxes and the quality check. Starting Chrome was most of
+    each measurement (2.3 s, 1.8 of it the start), and a Figma build's fit and checks make 15-25 of them."""
+
+    def __init__(self):
+        self.proc, self.lock, self.seq = None, threading.Lock(), 0
+
+    def _start(self):
+        self.proc = subprocess.Popen(["node", str(HERE / "vision" / "measure_worker.mjs")], stdin=subprocess.PIPE,
+                                     stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True, encoding="utf-8")
+        json.loads(self.proc.stdout.readline())   # {"ready": true}
+
+    def ask(self, req):
+        with self.lock:
+            try:
+                if self.proc is None or self.proc.poll() is not None:
+                    self._start()
+                self.seq += 1
+                self.proc.stdin.write(json.dumps({**req, "id": self.seq}) + "\n")
+                self.proc.stdin.flush()
+                while True:
+                    line = self.proc.stdout.readline()
+                    if not line:
+                        self.proc = None
+                        return None
+                    reply = json.loads(line)
+                    if reply.get("id") == self.seq:
+                        return reply["result"] if reply.get("ok") else None
+            except (OSError, ValueError):
+                self.proc = None
+                return None
+
+
+measurer = Measurer()
+
+
+def _boxes(form, widths):
+    """{width: {id: box...}} of the canvas form (vision/boxes.mjs); widths "768,360". None when it cannot be measured."""
+    ws = [int(w) for w in str(widths).split(",") if w]
+    res = measurer.ask({"op": "boxes", "app": str(CANVAS), "form": form, "widths": ws})
+    if res is not None:
+        return res
+    done = subprocess.run(["node", str(HERE / "vision" / "boxes.mjs"), str(CANVAS), form, ",".join(map(str, ws))],   # the one-shot way
+                          capture_output=True, text=True, encoding="utf-8", timeout=120)
+    return json.loads(done.stdout) if not done.returncode else None
+
+
+def _check(form, out):
+    """The quality check (vision/check.mjs) of the canvas form at 1366/1024/640/360: {"widths": {...}}, or None."""
+    res = measurer.ask({"op": "check", "app": str(CANVAS), "form": form, "out": str(out)})
+    if res is not None:
+        return res
+    done = subprocess.run(["node", str(HERE / "vision" / "check.mjs"), str(CANVAS), form, str(out)],
+                          capture_output=True, text=True, encoding="utf-8", timeout=120)
+    return json.loads(done.stdout) if not done.returncode else None
 canvas = {"version": 0, "ms": None, "error": None, "form": None}
 
 
@@ -370,8 +462,14 @@ async def command(req: Request):
     building = body.get("source") == "image"
     if building and _build_cursor.get("form") == session.root.id:
         session.selected = _build_cursor.get("selected")
+    before = session.root
     try:
-        return await _command(body)
+        res = await _command(body)
+        if not building and res.get("ok") is not False and session.root is not before and session.root.id == before.id:
+            note = _sync_twins(before)
+            if note:
+                res = {**res, "say": f"{res.get('say', '')} {note}".strip(), **_state()}
+        return res
     finally:
         if building:
             _build_cursor.update(form=session.root.id, selected=session.selected)
@@ -398,6 +496,9 @@ async def _command(body):
     asked = parse_skin(text)
     if asked:
         return {**_skin_command(asked, refresh), **_state()}
+    made = _parts_command(text)
+    if made:
+        return {**made, **_state()}
     for answer in (_widget_command(text), _breakpoint_command(text), _form_skin_command(text), _image_command(text),
                    _look_command(text), _align_command(text), _size_command(text)):
         if answer:
@@ -406,6 +507,8 @@ async def _command(body):
             return {**answer, **_state()}
     # the local model only when the user said so: it takes minutes on this laptop's CPU
     result = session.handle(text, source, body.get("stt_ms"), allow_model=bool(body.get("allow_model")))
+    if result.get("ok"):
+        _size_new_components(result.get("ops") or [])
     if result.get("export"):
         result.update(_save())
     if result.get("ok") and refresh:
@@ -723,9 +826,14 @@ async def edit(req: Request):
             label.append(f"rename {wid} to {body['rename']}")
     if not ops:
         return {"say": "Nothing to change.", "ok": False, **_state()}
+    before = session.root
     result = session.edit(ops, "panel: " + "; ".join(label))
     if result["ok"] and note:
         result["say"] += note
+    if result["ok"]:
+        twins = _sync_twins(before)
+        if twins:
+            result["say"] += " " + twins
     if body.get("remove") and result["ok"]:
         session.select(None)
     if result["ok"]:
@@ -769,15 +877,23 @@ def _save():
         return {"say": f"{form_id} already exists in {PROJECT.name} and was not made here, so I won't overwrite it. "
                        f"Start a new form with another name.", "ok": False}
     try:
+        parts_saved = _library().publish(session.root, PROJECT, maker)   # components and row templates the form uses
         info = export(session.root, catalogue, PROJECT, spec_dir=_specs_dir(), template_roots=_template_roots())
     except Exception as e:
         return {"say": f"Save failed: {e}", "ok": False}
     new_skins = maker.publish((_specs_dir() / f"{form_id}.spec").read_text(encoding="utf-8"))
+    # a skin naming a design typeface Saywright ships (Inter): the font file goes into the project with it
+    fonts = set(_project_fonts().values())
+    if fonts and any((read_json(DATA / "skins" / f"{nm}.json").get("desktopweb") or {}).get("font_name") in fonts
+                     for nm in new_skins if (DATA / "skins" / f"{nm}.json").exists()):
+        _install_fonts(PROJECT)
     for f in CACHE_FILES:   # Visualizer rebuilds its caches; stale ones hide new forms
         (PROJECT / f).unlink(missing_ok=True)
     _saved_file().write_text(json.dumps(sorted(saved | {form_id})), encoding="utf-8")
     session.mark_export({"form_dir": info["form_dir"], "widgets": info["widgets"]})
     with_skins = f" and {len(new_skins)} new skin{'s' if len(new_skins) != 1 else ''}" if new_skins else ""
+    if parts_saved:
+        with_skins += f", with {', '.join(x.split('.')[-1] for x in parts_saved)}"
     return {"say": f"Saved {form_id} ({info['widgets']} widgets{with_skins}) to {PROJECT.name}. Open the project in Visualizer to see it.",
             "ok": True, "save_info": info}
 
@@ -1099,12 +1215,14 @@ async def figma_thumb(key: str, id: str):
     return FileResponse(path) if path else JSONResponse({"ok": False}, status_code=404)
 
 
-def _figma_build(links, name):
-    """links: {"desktop"|"tablet"|"mobile": link to a frame}; the frames can come from different files."""
+def _figma_build(links, name, sizes="shared"):
+    """links: {"desktop"|"tablet"|"mobile": link to a frame}; the frames can come from different files.
+    sizes: "shared" (one layout, the narrower frames set its breakpoints) or "exact" (a page per frame, figma.run_sizes)."""
     _build_cursor.clear()        # a new build starts from its own first line, not from the last build's place
     figma = _figma()
     t = time.time()
-    res = figma.run(links, form=_form_words(name) if name else None, project=PROJECT, library=DATA / "skins", cache=FIGMA_CACHE)
+    build = figma.run_sizes if sizes == "exact" and len([v for v in links.values() if v]) > 1 else figma.run
+    res = build(links, form=_form_words(name) if name else None, project=PROJECT, library=DATA / "skins", cache=FIGMA_CACHE)
     words = _form_words(res["form"]) if name else _unused_form_words(_form_words(res["form"]))
     lines = [f"new form called {words}" if l.startswith("new form called ") else l for l in res["lines"]]
     form = "frm" + "".join(w.capitalize() for w in words.split())
@@ -1117,10 +1235,11 @@ def _figma_build(links, name):
         for slot, bp in (("tablet", "b2"), ("mobile", "b3")):
             if links.get(slot) and res["frames"].get(slot):
                 fit_frames[bp] = [figma.parse_link(links[slot])[0], res["frames"][slot]["id"]]
-        _remember_shot(form, res["shot"], res["size"], fit_frames, drawn=res.get("drawn", False))
+        _remember_shot(form, res["shot"], res["size"], fit_frames, drawn=res.get("drawn", False), sizes=res.get("shots"))
     _training({"event": "prompt", "source": "figma", "frames": res["frames"], "observed": res.get("observed"), "form": form,
                "width": res["width"], "mode": "figma", "size": res["size"], "prompt": lines})
     return {"ok": True, "lines": lines, "form": form, "width": res["width"], "mode": "figma", "size": res["size"], "kinds": res["kinds"],
+            "sizes": res.get("sizes", "shared"),
             "seconds": round(time.time() - t, 1), "observed": res.get("observed") or {}, "frames": res["frames"], "stages": res.get("stages") or {},
             "warn": f"{res['missing_images']} icons could not be exported from Figma, so they are empty boxes for now. {res['note']}" if res.get("missing_images") else ""}
 
@@ -1154,7 +1273,7 @@ async def figma_build(req: Request):
         return {"ok": False, "say": "Give at least one Figma frame."}
     name = str(body.get("name") or "")
     try:
-        return await run_in_threadpool(_figma_build, links, name)
+        return await run_in_threadpool(_figma_build, links, name, "exact" if body.get("sizes") == "exact" else "shared")
     except figma.FigmaError as e:
         return {"ok": False, "say": str(e)}
     except Exception as e:     # a converter failure: report it, never stop the backend
@@ -1172,9 +1291,10 @@ def _shots():
         return {}
 
 
-def _remember_shot(form, path, size, frames=None, drawn=False):
+def _remember_shot(form, path, size, frames=None, drawn=False, sizes=None):
     shots = _shots()
-    shots[form] = {"path": str(path), "size": size, "frames": frames or {}, "drawn": drawn}
+    shots[form] = {"path": str(path), "size": size, "frames": frames or {}, "drawn": drawn,
+                   "sizes": {bp: {**v, "path": str(v["path"])} for bp, v in (sizes or {}).items()}}
     SHOTS_FILE.parent.mkdir(parents=True, exist_ok=True)
     SHOTS_FILE.write_text(json.dumps(shots, indent=1), encoding="utf-8")
 
@@ -1186,12 +1306,17 @@ def compare_info(form: str = ""):
     if not got or not pathlib.Path(got["path"]).exists():
         return {"ok": False}
     # drawn: Figma would not export the frame, so the picture is drawn from its layers (no icons unless exported before)
-    return {"ok": True, "form": form or session.root.id, "size": got["size"], "drawn": bool(got.get("drawn"))}
+    # sizes: the tablet / mobile frames' pictures of a page-per-size build, compared at the frame's own width
+    sizes = {bp: {"size": v["size"], "drawn": bool(v.get("drawn"))} for bp, v in (got.get("sizes") or {}).items()
+             if bp != "desktop" and pathlib.Path(v["path"]).exists()}
+    return {"ok": True, "form": form or session.root.id, "size": got["size"], "drawn": bool(got.get("drawn")), "sizes": sizes}
 
 
 @app.get("/api/compare/image")
-def compare_image(form: str):
+def compare_image(form: str, size: str = "desktop"):
     got = _shots().get(form)
+    if got and size != "desktop":
+        got = (got.get("sizes") or {}).get(size)
     if not got or not pathlib.Path(got["path"]).exists():
         return JSONResponse({"ok": False}, status_code=404)
     return FileResponse(got["path"], media_type="image/png")
@@ -1234,8 +1359,7 @@ def _fit_to_frames(form):
     report, changed = {}, 0
 
     def measure(only=None):
-        done = subprocess.run(["node", str(HERE / "vision" / "boxes.mjs"), str(CANVAS), form, only or widths], capture_output=True, text=True, encoding="utf-8", timeout=120)
-        return json.loads(done.stdout) if not done.returncode else None
+        return _boxes(form, only or widths)
 
     def offscreen(boxes, bp, w):
         """Widgets past the right edge at the frame width, and for mobile on a small phone too."""
@@ -1259,7 +1383,13 @@ def _fit_to_frames(form):
                     steps += 1
                     _refresh_canvas()
                     boxes = measure(mine)
+        last = before
         for attempt in range(5):
+            # close enough already: each pass is a redraw and a measure, and five passes took a phone page from 2.2 to
+            # 1.3 px. (Not "stop when a pass hardly helped": a first pass can overshoot, 6.8 -> 15.9 px, and the next
+            # ones bring it to 1.5.)
+            if last and last["mean"] <= 2.0 and last["worst"] <= 6:
+                break
             ops, rep = fit.corrections(tree_index(session.root), session.root, boxes[str(w)], fr, bp, w, boxes.get("360") if bp == "b3" else None)
             report[bp]["last"] = rep
             if not ops:
@@ -1273,6 +1403,7 @@ def _fit_to_frames(form):
             boxes = measure(mine)
             if boxes is None:
                 break
+            last = fit.score(boxes[str(w)], fr)
         after = fit.score(boxes[str(w)], fr) if boxes else None
         # kept only when it clearly lands: at least halves the distance (or ends within 8 px) and pushes nothing off screen
         worse = not after or not before or after["mean"] > max(8.0, before["mean"] * 0.5) or offscreen(boxes, bp, w) > off0
@@ -1283,6 +1414,7 @@ def _fit_to_frames(form):
             report[bp]["kept"] = False
         else:
             report[bp]["kept"] = bool(steps)
+            report[bp]["steps"] = steps
             changed += steps
         report[bp]["after"] = after
     report["changed"] = changed
@@ -1405,10 +1537,9 @@ def _visualizer_heights(form):
     if not cands:
         return []
     widths = sorted({1366} | {w for n, bps in cands for bp in bps for w in BP_RANGE.get(bp, ())})
-    done = subprocess.run(["node", str(HERE / "vision" / "boxes.mjs"), str(CANVAS), form, ",".join(map(str, widths))], capture_output=True, text=True, encoding="utf-8", timeout=120)
-    if done.returncode:
+    boxes = _boxes(form, ",".join(map(str, widths)))
+    if boxes is None:
         return []
-    boxes = json.loads(done.stdout)
     ops, said = [], []
 
     def content(n, w):
@@ -1450,10 +1581,10 @@ def _quality():
     prefix = {"1366": "", "1024": "b2.", "640": "b3.", "360": "b3."}
     grown = 0
     for attempt in range(4):       # look, grow any panel something spills out of, look again
-        done = subprocess.run(["node", str(HERE / "vision" / "check.mjs"), str(CANVAS), form, str(out)], capture_output=True, text=True, encoding="utf-8", timeout=120)
-        if done.returncode:
+        res = _check(form, out)
+        if res is None:
             return {"ok": False, "say": "The quality check could not run."}
-        widths = json.loads(done.stdout)["widths"]
+        widths = res["widths"]
         ops = {}
         known = tree_index(session.root)
         for w, r in widths.items():
@@ -1464,6 +1595,11 @@ def _quality():
         # cards side by side at one height stay at one height: a grown card takes its row's same-height neighbours along
         for (wid, key), h in list(ops.items()):
             node, parent = known[wid]
+            # side by side only: rows stacked one under another are not cards in a row (one wrapped address had grown
+            # every row of a summary card, 16 px each)
+            bpk = key[:-1]       # "" | "b2." | "b3."
+            if not parent or (parent.attrs.get(bpk + "layout") or parent.attrs.get("layout")) != "horizontal":
+                continue
             for sib in (parent.children if parent else []):
                 if sib.id != wid and sib.attrs.get(key) == node.attrs.get(key) and node.attrs.get(key):
                     ops[(sib.id, key)] = max(ops.get((sib.id, key), 0), h)
@@ -1478,18 +1614,55 @@ def _quality():
     except Exception as e:      # noqa: BLE001  (the fit is an extra: the check still runs)
         fitted = {"error": f"{type(e).__name__}: {e}"}
     if fitted and fitted.get("changed"):     # look again at the fitted form, so the report is about what is there now
-        done = subprocess.run(["node", str(HERE / "vision" / "check.mjs"), str(CANVAS), form, str(out)], capture_output=True, text=True, encoding="utf-8", timeout=120)
-        if not done.returncode:
+        res = _check(form, out)
+        if res is not None:
             problems = lambda ws: sum(len(r["clipped"]) + len(r["overlaps"]) + len(r["offscreen"]) + len(r["spills"]) + len(r.get("covered", [])) + (1 if r["overflow"] else 0) for r in ws.values())  # noqa: E731
-            again = json.loads(done.stdout)["widths"]
+            again = res["widths"]
             if problems(again) > problems(widths):
-                # closer to the frames but broken somewhere they do not show: the form as it was before the fit
-                for _ in range(fitted["changed"]):
-                    session.undo()
-                _refresh_canvas()
-                subprocess.run(["node", str(HERE / "vision" / "check.mjs"), str(CANVAS), form, str(out)], capture_output=True, text=True, encoding="utf-8", timeout=120)
-                fitted["undone"] = f"{problems(again)} problems after the fit against {problems(widths)} before"
-                fitted["changed"] = 0
+                # closer to the frames but broken somewhere they do not show: undo the fit of the breakpoint whose widths
+                # got worse (and any fitted after it: undo is a stack), keep the other (one bad phone value had thrown
+                # away a good tablet fit too)
+                widths_of = {"b2": {"1024"}, "b3": {"640", "360"}}
+                worse = {bp for bp, ws in widths_of.items() if problems({w: r for w, r in again.items() if w in ws}) > problems({w: r for w, r in widths.items() if w in ws})}
+                applied = [bp for bp in fitted if bp in widths_of and isinstance(fitted[bp], dict) and fitted[bp].get("kept")]
+                if not worse or problems({w: r for w, r in again.items() if w not in set().union(*widths_of.values())}) > problems({w: r for w, r in widths.items() if w not in set().union(*widths_of.values())}):
+                    worse = set(applied)        # worse on desktop (or no telling): all of it goes
+                undo = []
+                for bp in reversed(applied):
+                    if worse <= set(undo):
+                        break
+                    undo.append(bp)
+                said, res = [], None
+                for i, bp in enumerate(undo):
+                    steps = fitted[bp].get("steps", 0)
+                    if len(undo) == 1:
+                        # one breakpoint: step back a pass at a time (newest first) and keep the passes that were fine; a
+                        # check is ~2 s now that Chrome stays open
+                        taken = 0
+                        while taken < steps:
+                            session.undo()
+                            taken += 1
+                            _refresh_canvas()
+                            res = _check(form, out)
+                            if res is None or problems(res["widths"]) <= problems(widths):
+                                break
+                    else:
+                        for _ in range(steps):
+                            session.undo()
+                        taken = steps
+                    fitted["changed"] -= taken
+                    fitted[bp]["steps"] = steps - taken
+                    fitted[bp]["kept"] = steps - taken > 0
+                    said.append(f"{bp} {taken} of {steps} passes")
+                if res is None or len(undo) > 1:
+                    _refresh_canvas()
+                    res = _check(form, out)
+                fitted["undone"] = f"{problems(again)} problems after the fit against {problems(widths)} before: undid {', '.join(said)}"
+                # what the fit broke, so the next fix can aim at it
+                fitted["undone_why"] = {w: {k: v for k, v in r.items() if isinstance(v, list) and v and k != "visible"}
+                                        for w, r in again.items() if w in set().union(*(widths_of[b] for b in undo if b in widths_of))}
+                if res is not None and fitted["changed"]:
+                    widths = res["widths"]
             else:
                 widths = again
     # last: heights Visualizer keeps when it saves the form (it drops autogrow from fixed-height desktop flexes)
@@ -1500,9 +1673,9 @@ def _quality():
         heights = [f"{type(e).__name__}: {e}"]
     if heights:
         fitted = {**(fitted or {}), "heights": heights}
-        done = subprocess.run(["node", str(HERE / "vision" / "check.mjs"), str(CANVAS), form, str(out)], capture_output=True, text=True, encoding="utf-8", timeout=120)
-        if not done.returncode:
-            widths = json.loads(done.stdout)["widths"]
+        res = _check(form, out)
+        if res is not None:
+            widths = res["widths"]
     t_final = time.time()
     report = {"ok": True, "form": form, "widths": {}, "grown": grown, "fitted": fitted,
               "timings": {"check": round((t_fit - t_check) * 1000), "fit": round((t_heights - t_fit) * 1000),
@@ -1904,6 +2077,470 @@ async def project_preview(req: Request):
     if not reply.get("ok"):
         return {"ok": False, "say": f"Could not draw {form}: {str(reply.get('error', ''))[:200]}"}
     return {"ok": True, "url": f"/preview/{key}/index.html#/{form}", "ms": round((time.time() - t) * 1000)}
+
+
+# ---------- Figma Auto Layout, one to one (vision/autolayout.py; trial 2026-12-02) ----------
+def _figma_autolayout(links, name):
+    figma = _figma()
+    import autolayout
+    import agent
+    from drawframe import draw
+    _build_cursor.clear()
+    t0 = time.time()
+    client = figma.Client(FIGMA_CACHE)
+    frames, key = [], None
+    for size in ("desktop", "tablet", "mobile"):
+        if not links.get(size):
+            continue
+        k, node = figma.parse_link(links[size])
+        found = figma.frames_in(client.node(k, node, False))
+        if not found:
+            return {"ok": False, "say": f"The {size} link is not a frame."}
+        frames.append((size, found[0]))
+        key = key or k
+    if not frames:
+        return {"ok": False, "say": "Give at least one Figma frame."}
+    t_read = time.time()
+    images_dir = DATA / "images"
+    images_dir.mkdir(parents=True, exist_ok=True)
+    # a dry pass to know which layers are pictures, one Figma export call for those not on disk yet, then the build
+    decisions = _region_decisions()
+    _root, dry = autolayout.build(frames, key, lambda wt, look: "x", set(), "frmDry", decisions=decisions)
+    want = {nid: nm for nid, nm in dry["icons"].items() if not (images_dir / nm).exists()}
+    # complex regions shown as a picture: an illustration is Figma's own picture of it (exact, in the same export call);
+    # a background is the decoration alone, drawn here from its layers (Figma cannot export a frame without its content)
+    pictures = {}
+    for reg in dry["regions"]:
+        if reg["decision"] != "image":
+            continue
+        nm = f"fig{hashlib.sha1(f'{key}:{reg['id']}:{reg['kind']}:region'.encode()).hexdigest()[:10]}.png"
+        pictures[reg["id"]] = nm
+        if reg["kind"] == "illustration" and not (images_dir / nm).exists():
+            want[reg["id"]] = nm
+    note = ""
+    if want:
+        try:
+            client.render(key, sorted(want), images_dir, scale=2, names=want, exact=True)
+        except figma.FigmaError as e:
+            note = str(e)
+    # what Figma did not give is drawn from its layers, under its own name: Figma's exact picture replaces a drawn
+    # illustration on a later build, once Figma answers again
+    drawn_names = set()
+    for reg in dry["regions"]:
+        nm = pictures.get(reg["id"])
+        if nm and reg["kind"] == "illustration" and not (images_dir / nm).exists():
+            nm = pictures[reg["id"]] = nm[:-4] + "d.png"
+        if nm and (reg["kind"] == "background" or nm.endswith("d.png")):
+            drawn_names.add(nm)
+    _draw_regions(frames, dry["regions"], pictures, dry["icons"], images_dir)
+    images = {f.name for f in images_dir.glob("fig*.png")}
+    pictures = {nid: nm for nid, nm in pictures.items() if (images_dir / nm).exists()}
+    fonts = _project_fonts()
+    words = _form_words(name) if name else _unused_form_words(_form_words(agent.form_name(figma.screen_name(frames[0][1].get("name", "")), [])))
+    form = "frm" + "".join(w.capitalize() for w in words.split())
+    created = []
+
+    def skin(wtype, look):
+        nm, new = maker.create({"wType": wtype, **look})
+        if new:
+            created.append(nm)
+        return nm
+
+    root, rep = autolayout.build(frames, key, skin, images, form, fonts, pictures, decisions)
+    for nm in rep["icons"].values():
+        if nm in images:
+            maker.copy_image(nm)
+    for reg in rep["regions"]:
+        if reg.get("picture"):
+            maker.copy_image(reg["picture"])
+        reg["drawn"] = reg.get("picture") in drawn_names
+    if fonts:
+        _install_fonts(CANVAS_PROJECT)
+    errors = session._errors(root)
+    if errors:
+        return {"ok": False, "say": "The converted form did not pass the checks: " + "; ".join(errors[:3])}
+    session.start(form, root)
+    session._log({"event": "start", "spec": format_spec(root), "source": "figma-autolayout", "frames": {s: f["id"] for s, f in frames}})
+    _refresh_canvas()
+    # the frames' pictures, for Compare with Figma (desktop, and each size); no fit: the layout is the design's own
+    shots = {}
+    for size, frame in frames:
+        shot = FIGMA_CACHE / "frames" / f"fig{hashlib.sha1(f'{key}:{frame['id']}:1'.encode()).hexdigest()[:10]}.png"
+        drawn = False
+        if not shot.exists():
+            sketch = shot.with_name(shot.stem + "-drawn.png")
+            if not sketch.exists():
+                try:
+                    draw(frame, {}, sketch)
+                except Exception:      # noqa: BLE001  (no picture: Compare is left out for that size)
+                    continue
+            shot, drawn = sketch, True
+        cut = rep["sizes"][size].get("cut") or 0
+        if cut:
+            from PIL import Image
+            app_shot = shot.with_name(shot.stem + "-app.png")
+            im = Image.open(shot)
+            im.crop((0, round(cut), im.width, im.height)).save(app_shot)
+            shot = app_shot
+        b = frame["absoluteBoundingBox"]
+        shots[size] = {"path": str(shot), "size": [round(b["width"]), round(b["height"] - cut)], "drawn": drawn}
+    first = frames[0][0]
+    if first == "desktop" and "desktop" in shots:
+        _remember_shot(form, shots["desktop"]["path"], shots["desktop"]["size"], {}, drawn=shots["desktop"]["drawn"], sizes=shots)
+        _last_image.update(path=shots["desktop"]["path"], width=1366, form=form)
+    counts = rep["sizes"]
+    total = {k: sum(c.get(k, 0) for c in counts.values()) for k in ("containers", "auto", "free", "labels", "buttons", "inputs", "images")}
+    missing = sum(1 for nm in rep["icons"].values() if nm not in images)
+    _training({"event": "prompt", "source": "figma-autolayout", "form": form, "frames": {s: f["id"] for s, f in frames}, "counts": counts})
+    say = (f"Built {form} from the Figma Auto Layout in {time.time() - t0:.1f} s: {', '.join(f'{s} page' for s, _f in frames)}; "
+           f"{total['containers']} containers ({total['auto']} Auto Layout, {total['free']} free), {total['labels']} labels, "
+           f"{total['buttons']} buttons, {total['inputs']} inputs, {total['images']} pictures, {len(created)} new skins.")
+    if rep["regions"]:
+        pics = sum(1 for r in rep["regions"] if r["decision"] != "widgets")
+        say += f" {len(rep['regions'])} part{'s' if len(rep['regions']) != 1 else ''} too complex for Visualizer to draw: {pics} shown as a picture."
+    return {"ok": True, "say": say, "form": form, "seconds": round(time.time() - t0, 1), "counts": counts, "total": total, "regions": rep["regions"],
+            "notes": rep["notes"][:12], "skins": len(created), "missing_images": missing,
+            "warn": (f"{missing} icons are empty boxes: Figma would not export them. {note}" if missing else ""),
+            "stages": {"read": {"ms": round((t_read - t0) * 1000), "layers": {}, "icons": len(rep["icons"]) - missing, "missing_icons": missing,
+                                "note": note, "cached": not note},
+                       "plan": {"ms": round((time.time() - t_read) * 1000), "lines": 0, "breakpoints": [s for s, _f in frames if s != "desktop"],
+                                "autolayout": total}},
+            "frames": {s: {"id": f["id"], "name": f.get("name", ""), "w": round(f["absoluteBoundingBox"]["width"])} for s, f in frames},
+            **_state()}
+
+
+REGIONS_FILE = DATA / "figma_regions.json"     # complex Figma region id -> "image" | "widgets" | "upload:<file>"
+
+
+def _region_decisions():
+    try:
+        return json.loads(REGIONS_FILE.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+
+
+def _draw_regions(frames, regions, pictures, icons, images_dir):
+    """Draw the region pictures Figma did not give: a background's decoration (its own fill and the shapes behind the
+    content), or an illustration while Figma's export is limited. -> ids drawn here (not Figma's own picture)."""
+    _figma()
+    from drawframe import draw
+    figma = _figma()
+    nodes = {}
+    for _size, frame in frames:
+        for n in figma.descend(frame):
+            nodes[n.get("id")] = n
+    pics = {nid: str(images_dir / nm) for nid, nm in icons.items() if (images_dir / nm).exists()}
+    drawn = set()
+    for reg in regions:
+        nm = pictures.get(reg["id"])
+        n = nodes.get(reg["id"])
+        if not nm or not n or (images_dir / nm).exists():
+            continue
+        if reg["kind"] == "background":
+            keep = set(reg["decor"])
+            n = {**n, "children": [k for k in n.get("children") or [] if k.get("id") in keep]}
+        try:
+            if draw(n, pics, images_dir / nm, scale=2):
+                drawn.add(reg["id"])
+        except Exception as e:      # noqa: BLE001  (no picture: the part is built as widgets)
+            print(f"Could not draw {reg['name']}: {e}", flush=True)
+    return drawn
+
+
+@app.post("/api/figma/region")
+async def figma_region(req: Request):
+    """{"id": Figma node id, "decision": "image" | "widgets"} -> remembered for the next build of that frame."""
+    body = await req.json()
+    nid, decision = str(body.get("id") or ""), body.get("decision")
+    if not re.fullmatch(r"[0-9]+:[0-9]+(?:;[0-9:]+)*", nid) or decision not in ("image", "widgets"):
+        return {"ok": False, "say": "Pick a part and a choice."}
+    d = _region_decisions()
+    d[nid] = decision
+    REGIONS_FILE.write_text(json.dumps(d, indent=1), encoding="utf-8")
+    return {"ok": True}
+
+
+@app.post("/api/figma/region-upload")
+async def figma_region_upload(req: Request, id: str):
+    """Raw image bytes for a complex part: it becomes that part's picture (PNG), from the next build on."""
+    if not re.fullmatch(r"[0-9]+:[0-9]+(?:;[0-9:]+)*", id):
+        return {"ok": False, "say": "Not a Figma part."}
+    raw = await req.body()
+    import io
+    from PIL import Image
+    try:
+        im = Image.open(io.BytesIO(raw))
+        im.load()
+    except Exception:      # noqa: BLE001
+        return {"ok": False, "say": "That file is not an image Saywright can read (PNG or JPEG)."}
+    nm = f"up{hashlib.sha1(raw).hexdigest()[:10]}.png"
+    (DATA / "images").mkdir(parents=True, exist_ok=True)
+    im.convert("RGBA").save(DATA / "images" / nm)
+    d = _region_decisions()
+    d[id] = f"upload:{nm}"
+    REGIONS_FILE.write_text(json.dumps(d, indent=1), encoding="utf-8")
+    return {"ok": True, "picture": nm, "size": list(im.size)}
+
+
+@app.get("/api/figma/region-picture")
+def figma_region_picture(name: str):
+    if not re.fullmatch(r"(?:fig|up)[0-9a-f]{10}d?\.png", name) or not (DATA / "images" / name).exists():
+        return JSONResponse({"ok": False}, status_code=404)
+    return FileResponse(DATA / "images" / name, media_type="image/png")
+
+
+@app.post("/api/figma/autolayout")
+async def figma_autolayout(req: Request):
+    """{"links": {"desktop"|"tablet"|"mobile": frame link}, "name"?} -> the form, built from the frames' Auto Layout."""
+    figma = _figma()
+    body = await req.json()
+    links = {}
+    for bp, link in (body.get("links") or {}).items():
+        if bp in SLOTS and link:
+            try:
+                key, node = figma.parse_link(str(link))
+            except figma.FigmaError as e:
+                return {"ok": False, "say": f"{bp.title()}: {e}"}
+            links[bp] = _figma_link(key, node)
+    try:
+        return await run_in_threadpool(_figma_autolayout, links, str(body.get("name") or ""))
+    except figma.FigmaError as e:
+        return {"ok": False, "say": str(e)}
+    except Exception as e:     # noqa: BLE001  (a converter failure: report it, never stop the backend)
+        import traceback
+        traceback.print_exc()
+        return {"ok": False, "say": f"Could not build from Figma: {type(e).__name__}: {e}"}
+
+
+# ---------- a page per size (figma.run_sizes): the same words on every size ----------
+SIZE_PAGES = ("flxPage", "flxPageTab", "flxPageMob")
+
+
+def _page_of(idx, wid):
+    """The size page (flxPage / flxPageTab / flxPageMob) a widget is on, or None."""
+    while wid in idx:
+        node, parent = idx[wid]
+        if parent is None:
+            return None
+        if parent.id == "flxMain":
+            return wid if wid in SIZE_PAGES else None
+        wid = parent.id
+    return None
+
+
+def _sync_twins(before):
+    """A form built with a page per size has each widget once per page. Words changed on one page (the text of a label,
+    button or link, a text box's placeholder) go to the same widget on the other pages: the same type with the same old
+    words, the k-th such on its page. Sizes, skins and places stay per page. -> what was said, or ""."""
+    after = tree_index(session.root)
+    if not any(p in after for p in SIZE_PAGES[1:]):
+        return ""
+    old = tree_index(before)
+
+    def walk(n):
+        yield n
+        for c in n.children:
+            yield from walk(c)
+
+    ops, sizes = [], set()
+    for wid, (node, _p) in after.items():
+        if wid not in old:
+            continue
+        was = old[wid][0]
+        page = _page_of(after, wid)
+        if not page:
+            continue
+        for key in ("text", "placeholder"):
+            then, now = was.attrs.get(key), node.attrs.get(key)
+            if not isinstance(then, str) or then == now or now is None:
+                continue
+            mine = [n.id for n in walk(old[page][0]) if n.type == node.type and n.attrs.get(key) == then]
+            if wid not in mine:
+                continue
+            k = mine.index(wid)
+            for other in SIZE_PAGES:
+                if other == page or other not in old:
+                    continue
+                twins = [n.id for n in walk(old[other][0]) if n.type == node.type and n.attrs.get(key) == then]
+                if k < len(twins) and twins[k] in after and after[twins[k]][0].attrs.get(key) == then:
+                    ops.append({"op": "set", "id": twins[k], "attrs": {key: now}})
+                    sizes.add({"flxPage": "desktop", "flxPageTab": "tablet", "flxPageMob": "phone"}[other])
+    if not ops:
+        return ""
+    result = session.edit(ops, f"panel: the same words on the other sizes ({len(ops)})")
+    if result.get("ok") is False:
+        return ""
+    _refresh_canvas()
+    return f"Also changed on the {' and '.join(sorted(sizes))} page{'s' if len(sizes) > 1 else ''} (Undo twice to take both back)."
+
+
+# ---------- components and segments (parts.py) ----------
+def _measure():
+    """Every widget's box on the canvas at desktop and at both ends of tablet and mobile."""
+    widths = sorted({1366} | {w for r in BP_RANGE.values() for w in r})
+    res = _boxes(session.root.id, ",".join(map(str, widths)))
+    if res is None:
+        raise ValueError("the canvas could not be measured")
+    return res
+
+
+def _parts_state():
+    comps = parts.components(PROJECT, _library(), catalogue)
+    found = parts.scan(session.root, comps)
+    used = {}
+    for n in parts._walk(session.root):
+        if n.type == "component":
+            used[n.attrs.get("ref")] = used.get(n.attrs.get("ref"), 0) + 1
+    lib = _library().meta()
+    listed = [{"folder": f, "name": f.split(".")[-1], "where": c["where"], "widgets": parts.size(c["tree"]) if c["tree"] else 0,
+               "uses": used.get(f, 0), "from": c["meta"].get("from")} for f, c in comps.items()]
+    listed.sort(key=lambda c: (c["where"] != "saywright", c["name"].lower()))
+    tmpls = []
+    for key, t in sorted(catalogue.templates.items()):
+        if not key.startswith("desktop/"):
+            continue
+        file = key.split("/", 1)[1]
+        mine = lib["segments"].get(file)
+        tmpls.append({"file": file, "row": t["root"], "where": "saywright" if mine else "project",
+                      "rows": (mine or {}).get("rows"), "from": (mine or {}).get("from"),
+                      "uses": sum(1 for n in parts._walk(session.root) if n.type == "segment" and n.attrs.get("template") == t["root"])})
+    tmpls.sort(key=lambda t: (t["where"] != "saywright", t["file"].lower()))
+    return {"ok": True, "form": session.root.id, **found, "components": listed, "segments": tmpls}
+
+
+def _parts_edit(ops, label, info, say):
+    result = session.edit(ops, label)
+    if not result.get("ok"):
+        return {"ok": False, "say": result.get("say")}
+    _refresh_canvas()
+    return {"ok": True, "say": say, **info}
+
+
+def _ids_or_selected(ids):
+    ids = [i for i in (ids or []) if i]
+    return ids or ([session.selected] if session.selected else [])
+
+
+def _make_component(name, ids):
+    ids = _ids_or_selected(ids)
+    try:
+        ops, info = parts.make_component(name, ids, session.root, catalogue, _library(), PROJECT, CANVAS_PROJECT,
+                                         tmpl_mod.build(_template_roots())[0], _measure(), BP_RANGE)
+    except (ValueError, KeyError) as e:
+        return {"ok": False, "say": str(e)}
+    session.components = sorted(catalogue.components)
+    n = len(info["instances"])
+    return _parts_edit(ops, f"panel: component {name} from {', '.join(ids)}", info,
+                       f"Made the component {name} ({info['widgets']} widgets) and put it in {n} place{'s' if n != 1 else ''}. "
+                       f"It goes into {PROJECT.name} when you save.")
+
+
+def _use_component(folder, ids):
+    try:
+        ops, info = parts.use_component(folder, ids, session.root, parts.components(PROJECT, _library(), catalogue), _measure(), BP_RANGE)
+    except (ValueError, KeyError) as e:
+        return {"ok": False, "say": str(e)}
+    n = len(info["instances"])
+    return _parts_edit(ops, f"panel: use {folder} for {', '.join(ids)}", info,
+                       f"{folder.split('.')[-1]} now stands in {n} place{'s' if n != 1 else ''}.")
+
+
+def _make_segment(name, ids):
+    try:
+        ops, info = parts.make_segment(name, ids, session.root, catalogue, _library(), CANVAS_PROJECT,
+                                       tmpl_mod.build(_template_roots())[0], _measure(), BP_RANGE, PROJECT)
+    except (ValueError, KeyError) as e:
+        return {"ok": False, "say": str(e)}
+    return _parts_edit(ops, f"panel: segment {name} from {', '.join(ids)}", info,
+                       f"Made the list {info['segment']}: {info['rows']} rows drawn from one row template, {info['template']}. "
+                       f"It goes into {PROJECT.name} when you save.")
+
+
+def _size_new_components(ops):
+    """A component added by voice gets the size it was made at: the project's instance template is 100% x 100%, which in
+    a stacked panel is as tall as the whole screen."""
+    idx = tree_index(session.root)
+    meta = _library().meta()["components"]
+    fix = []
+    for op in ops:
+        if op.get("op") == "add" and op.get("type") == "component":
+            node = idx.get(op.get("id")) or next(((n, p) for n, p in idx.values() if n.type == "component" and n.id == session.last), None)
+            if node and "h" not in node[0].attrs:
+                ref = node[0].attrs.get("ref")
+                fix.append({"op": "set", "id": node[0].id, "attrs": {"w": node[0].attrs.get("w", (meta.get(ref) or {}).get("w", "100%")), "h": (meta.get(ref) or {}).get("h", "100dp")}})
+    if fix:
+        session.edit(fix, "panel: size of the new component")
+
+
+def _insert_component(folder):
+    comps = parts.components(PROJECT, _library(), catalogue)
+    if folder not in comps:
+        return {"ok": False, "say": f"No component {folder}."}
+    parent = ops_default_parent(session.root, session.selected)
+    sel = tree_index(session.root).get(session.selected)
+    after = session.selected if sel and sel[1] is parent else None
+    ops, iid = parts.insert_ops(folder, comps, session.root, parent.id, after)
+    return _parts_edit(ops, f"panel: add component {folder}", {"id": iid}, f"Added {folder.split('.')[-1]} as {iid} in {parent.id}.")
+
+
+from voice.ops import default_parent as ops_default_parent  # noqa: E402
+
+MAKE_PART = re.compile(r"^(?:please\s+)?(?:make|turn|save)\s+(this|it|that|these|[A-Za-z]\w*)\s+(?:(?:in)?to\s+|as\s+)?(?:a\s+|an\s+)?(?:new\s+)?"
+                       r"(component|segment|list)\s*(?:(?:called|named)\s+)?([A-Za-z][A-Za-z0-9 ]*)?\s*$", re.I)
+
+
+def _parts_command(text):
+    """"make this a component called ProductCard", "turn flxRows into a list called Account"."""
+    m = MAKE_PART.match(text.strip())
+    if not m:
+        return None
+    who, kind, name = m.group(1), m.group(2).lower(), (m.group(3) or "").strip()
+    name = "".join(w[:1].upper() + w[1:] for w in name.split()) if name else ""
+    wid = session.selected if who.lower() in ("this", "it", "that", "these") else who
+    if not wid or wid not in tree_index(session.root):
+        return {"ok": False, "path": "parts", "say": "Select the panel first, or name it."}
+    if kind == "component":
+        if not name:
+            name = parts.suggest_name([tree_index(session.root)[wid][0]])
+        group = next((g for g in parts.scan(session.root, {})["groups"] if wid in g["ids"]), None)
+        return {**_make_component(name, group["ids"] if group else [wid]), "path": "parts"}
+    group = next((g for g in parts.scan(session.root, {})["groups"] if wid in g["ids"] or g.get("parent") == wid), None)
+    if not group:
+        return {"ok": False, "path": "parts", "say": f"{wid} is not one of 2 or more panels built the same way, so there is no list to make."}
+    return {**_make_segment(name or group["name"], group["ids"]), "path": "parts"}
+
+
+@app.get("/api/parts")
+def parts_list():
+    """Repeated panels in the open form, look-alikes of existing components, and the project's components and row templates."""
+    return _parts_state()
+
+
+@app.post("/api/parts/component")
+async def parts_component(req: Request):
+    body = await req.json()
+    out = await run_in_threadpool(_make_component, (body.get("name") or "").strip(), body.get("ids"))
+    return {**out, **_state()}
+
+
+@app.post("/api/parts/use")
+async def parts_use(req: Request):
+    body = await req.json()
+    out = await run_in_threadpool(_use_component, body.get("folder"), body.get("ids") or [])
+    return {**out, **_state()}
+
+
+@app.post("/api/parts/segment")
+async def parts_segment(req: Request):
+    body = await req.json()
+    out = await run_in_threadpool(_make_segment, (body.get("name") or "").strip(), body.get("ids") or [])
+    return {**out, **_state()}
+
+
+@app.post("/api/parts/insert")
+async def parts_insert(req: Request):
+    body = await req.json()
+    return {**_insert_component(body.get("folder")), **_state()}
 
 
 if __name__ == "__main__":

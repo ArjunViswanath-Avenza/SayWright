@@ -107,7 +107,9 @@ function flowFromFigma(res, slots) {
   const bps = (p.breakpoints || []).map((b) => b[0].toUpperCase() + b.slice(1));
   flowSet("plan", { status: "done", ms: p.ms, edge: `${(L.panel || 0) + (L.text || 0) + (L.image || 0)} layers`,
     facts: [[k.flex && `${k.flex} containers`, k.label && `${k.label} labels`, k.button && `${k.button} buttons`, k.text && `${k.text} inputs`, k.image && `${k.image} images`].filter(Boolean).join(", "),
-      k.skin ? `${k.skin} new skins` : "", bps.length ? `${bps.join(" and ")} layout from their own frames` : "No tablet or phone frame: those follow the rules",
+      k.skin ? `${k.skin} new skins` : "",
+      p.pages ? `A page per size: ${Object.entries(p.pages).map(([b, n]) => `${b} ${n} lines`).join(", ")}; each page shows only on its own size`
+        : bps.length ? `${bps.join(" and ")} layout from their own frames` : "No tablet or phone frame: those follow the rules",
       observedFacts(res.observed)] });
   flowPrompt(res.lines);
 }

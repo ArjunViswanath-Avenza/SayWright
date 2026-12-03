@@ -47,7 +47,7 @@ function fit() {
 const BP_OF = { 1366: "b1", 1024: "b2", 640: "b3" };
 const BP_LABEL = { b1: "Desktop", b2: "Tablet", b3: "Mobile" };
 const BP_RANGE = { b1: "applies 1025–1366 px", b2: "applies 641–1024 px", b3: "applies up to 640 px" };
-const curBp = () => BP_OF[width];
+const curBp = () => BP_OF[width] || (width > 1024 ? "b1" : width > 640 ? "b2" : "b3");   // any width (Compare uses 768 / 390)
 
 function frameScroll() {
   const doc = frameDoc(), se = doc && doc.scrollingElement;
@@ -841,7 +841,7 @@ function viewCommand(text, source) {
   return res;
 }
 
-async function send(text, source = "typed", sttMs = null, refresh = true, allowModel = false) {
+async function send(text, source = "typed", sttMs = null, refresh = true, allowModel = false, quiet = false) {
   if (!text.trim() || busy) return;
   const view = viewCommand(text, source);
   if (view) return view;
@@ -850,7 +850,8 @@ async function send(text, source = "typed", sttMs = null, refresh = true, allowM
   setMic("busy", "Working…");
   try {
     const res = await api("/api/command", { text, source, stt_ms: sttMs, refresh, allow_model: allowModel });
-    after(res, text, source);
+    if (quiet && res.ok !== false) { state = res; logEntry(text, res, source); }   // a build step between redraws: no tree rebuild
+    else after(res, text, source);
     return res;
   } catch (e) {
     $("heard").textContent = `Error: ${e.message}`;
@@ -864,9 +865,15 @@ async function send(text, source = "typed", sttMs = null, refresh = true, allowM
 // several lines run one after another; returns the lines that did not work. everyN: redraw the canvas only that often
 async function sendLines(text, source = "typed", everyN = 1, onEach = null) {
   const lines = text.split(/\r?\n/).map((l) => l.trim()).filter(Boolean), failed = [];
+  // with everyN > 1 the canvas redraws by time (every 2.5 s), not every N lines: a redraw of a 400-widget form takes
+  // ~1.6 s, and every 12 lines of a 680-line page-per-size build was ~80 s of redrawing
+  let drawn = performance.now();
   for (let i = 0; i < lines.length; i++) {
     if (lines.length > 1) $("micLabel").textContent = `Running ${i + 1} of ${lines.length}…`;
-    const res = await send(lines[i], source, null, (i + 1) % everyN === 0 || i === lines.length - 1);
+    const last = i === lines.length - 1;
+    const redraw = everyN <= 1 || last || performance.now() - drawn >= 2500;
+    const res = await send(lines[i], source, null, redraw, false, !redraw);
+    if (redraw) drawn = performance.now();
     if (!res || res.ok === false) failed.push(lines[i]);
     if (onEach) onEach(i, lines.length, res, lines[i]);
   }
@@ -898,6 +905,7 @@ async function runPrompt(text, label, review = true) {
   if (flow.source === "figma") flowSet("fit", { status: "run" });
   lastBuild.check = await agentCheck();
   flowCheck(lastBuild.check);
+  if (typeof loadParts === "function") loadParts().then(() => { if (!$("parts").hidden) drawParts(); });   // repeats the build made
   if (review) agentReview();     // about a minute on CPU, and the form must not wait for it. Figma text is exact: no review
 }
 
@@ -1006,30 +1014,57 @@ function showBuildCard(b) {
 }
 
 // ---------- compare with Figma: the Desktop frame's picture over the form, a handle to slide between them ----------
-let comparing = false, compareFor = null, compareOk = false;
+let comparing = false, compareFor = null, compareOk = false, compareSizes = {};
 
 async function checkCompare(force) {
   if (!state || (!force && compareFor === state.form)) return;
   compareFor = state.form;
   const r = await api(`/api/compare?form=${encodeURIComponent(state.form)}`).catch(() => ({ ok: false }));
   compareOk = !!r.ok;
+  compareSizes = r.ok ? { desktop: { drawn: r.drawn }, ...(r.sizes || {}) } : {};
   $("compareBtn").hidden = !compareOk;
   if (compareOk) {
-    $("compareImg").src = `/api/compare/image?form=${encodeURIComponent(state.form)}&t=${Date.now()}`;
-    const tag = document.querySelector(".compare-tag.left");
-    tag.textContent = r.drawn ? "Figma (drawn from its layers)" : "Figma";
-    tag.title = r.drawn ? "Figma would not export a picture of the frame right now, so it is drawn from the frame's layers. Icons show only if Figma exported them before." : "";
+    if (comparing) setCompare(true);
+    else $("compareImg").src = `/api/compare/image?form=${encodeURIComponent(state.form)}&t=${Date.now()}`;
   }
   else if (comparing) setCompare(false);
 }
 
+// the canvas at a width of its own (a Figma frame's, while comparing), or back at the size button's
+function canvasWidth(w) {
+  if (width === w) return;
+  width = w;
+  showBp();
+  fit();
+  try { $("frame").contentWindow.dispatchEvent(new Event("resize")); } catch { /* not loaded yet */ }
+  setTimeout(drawRulers, 150);
+}
+
+// Compare at the size shown: the Desktop frame, or (a page-per-size build) the tablet / mobile frame, with the canvas at
+// that frame's own width (768 / 390) so the picture lines up one to one
 function setCompare(on) {
   if (on && !compareOk) { toast("This form was not built from a Figma Desktop frame, so there is nothing to compare with."); return false; }
-  if (on && width !== 1366) document.querySelector('[data-bp="b1"]').click();   // the picture is the Desktop frame
+  const active = document.querySelector("[data-w].on");
+  let which = { b2: "tablet", b3: "mobile" }[active && active.dataset.bp] || "desktop";
+  if (on && !compareSizes[which]) {
+    toast(`No ${which} frame for this form: comparing on Desktop.`);
+    document.querySelector('[data-bp="b1"]').click();
+    return true;
+  }
   comparing = on;
   $("compare").hidden = !on;
   $("compareBtn").setAttribute("aria-pressed", String(on));
-  if (on) { setCompareAt(50); drawRulers(); }
+  if (on) {
+    $("compareImg").src = `/api/compare/image?form=${encodeURIComponent(state.form)}&size=${which}&t=${Date.now()}`;
+    const drawn = (compareSizes[which] || {}).drawn, tag = document.querySelector(".compare-tag.left");
+    tag.textContent = `Figma ${which === "desktop" ? "" : which + " "}${drawn ? "(drawn from its layers)" : ""}`.trim();
+    tag.title = drawn ? "Figma would not export a picture of the frame right now, so it is drawn from the frame's layers. Icons show only if Figma exported them before." : "";
+    canvasWidth(which === "desktop" ? 1366 : compareSizes[which].size[0]);
+    setCompareAt(50);
+    drawRulers();
+  } else if (active) {
+    canvasWidth(+active.dataset.w);
+  }
   return true;
 }
 function setCompareAt(pct) {
@@ -1342,7 +1377,12 @@ async function buildFromFigma() {
   let res;
   try {
     const links = Object.fromEntries(slots.map((s) => [s, `https://www.figma.com/design/${slotFigma[s].key}/f?node-id=${slotFigma[s].id.replace(":", "-")}`]));
-    res = await api("/api/figma/build", { links });
+    if ($("figmaSizes").value === "autolayout") {
+      res = await api("/api/figma/autolayout", { links });
+      res.autolayout = true;
+    } else {
+      res = await api("/api/figma/build", { links, sizes: $("figmaSizes").value });
+    }
   } catch (e) {
     res = { ok: false, say: `Could not read Figma: ${e.message}` };
   } finally {
@@ -1352,6 +1392,7 @@ async function buildFromFigma() {
   }
   if (!res.ok) { agentSay(res.say, true); toast(res.say); flowSet("read", { status: "fail", facts: [res.say] }); return; }
   if (res.warn) toast(res.warn);
+  if (res.autolayout) { await finishAutolayout(res, slots); drawRegions(res.regions || []); return; }
   flowFromFigma(res, slots);
   $("agentBody").hidden = false;
   $("agentPrompt").value = res.lines.join("\n");
@@ -1362,6 +1403,75 @@ async function buildFromFigma() {
   await runPrompt(res.lines.join("\n"), `Read from Figma in ${res.seconds} s (${slotFigma[slots[0]].name}, ${res.width}px): ${what}. `, false);
   refreshStatus();
 }
+
+// a form built straight from the frames' Auto Layout (server: vision/autolayout.py): no prompt to run, the form is there;
+// the quality check still runs (grows anything that spills, heights Visualizer keeps)
+async function finishAutolayout(res, slots) {
+  const t = res.total || {};
+  flowSet("read", { status: "done", ms: res.stages.read.ms, facts: Object.entries(res.frames || {}).map(([s, f]) => `${s}: ${f.name} (${f.w} px)`) });
+  flowSet("plan", { status: "done", ms: res.stages.plan.ms, facts: [`Auto Layout read as drawn: ${t.containers} containers (${t.auto} Auto Layout, ${t.free} free)`,
+    `${t.labels} labels, ${t.buttons} buttons, ${t.inputs} inputs, ${t.images} pictures`, "A page per size, nothing guessed from positions"] });
+  for (const st of ["prompt", "engine", "fit"]) flowSet(st, { status: "skip", facts: ["Not needed: the form is written from the frames directly"] });
+  $("log").replaceChildren();
+  after(res, `Figma Auto Layout: ${slots.map((s) => slotFigma[s].name).join(", ")}`);
+  agentSay(res.say);
+  $("heard").textContent = res.say;
+  state = await api("/api/select", { id: null }); render();
+  lastBuild = { form: state.form, steps: 0, failed: 0, widgets: state.canvas ? state.canvas.widgets : null, skins: res.skins, breakpoints: 0 };
+  flowSet("check", { status: "run" });
+  lastBuild.check = await agentCheck();
+  flowCheck(lastBuild.check);
+  checkCompare(true);
+  if (typeof loadParts === "function") loadParts().then(() => { if (!$("parts").hidden) drawParts(); });
+  refreshStatus();
+}
+
+// ---------- parts of the design too complex for Visualizer: a picture instead (server: autolayout.py regions) ----------
+const REGION_KIND = { illustration: "Shown as one picture", background: "Picture behind its content" };
+let regionUpload = null;
+function drawRegions(regions) {
+  const box = $("agentRegions");
+  box.replaceChildren();
+  box.hidden = !regions.length;
+  if (!regions.length) return;
+  box.append(el("div", "rg-h", `${regions.length} part${regions.length > 1 ? "s" : ""} too complex for Visualizer to draw`),
+    el("div", "muted", "Each is a picture of its drawn size, so the page around it does not move. Change a choice to rebuild."));
+  for (const r of regions) {
+    const card = el("div", "region");
+    if (r.picture) {
+      const img = el("img");
+      img.src = `/api/figma/region-picture?name=${encodeURIComponent(r.picture)}&t=${Date.now()}`;
+      img.alt = r.name;
+      card.append(img);
+    } else card.append(el("div", "rg-none"));
+    const body = el("div");
+    const who = r.texts && r.texts.length ? ` (“${r.texts.slice(0, 2).join("”, “")}”)` : "";
+    body.append(el("div", "rg-title", `${r.size[0].toUpperCase()}${r.size.slice(1)}: ${r.kind === "illustration" ? "illustration" : "background"} ${r.w}×${r.h}${who}`),
+      el("div", "rg-why", `${r.decision === "widgets" ? "Built as widgets" : r.decision.startsWith("upload:") ? "Your picture" : REGION_KIND[r.kind] + (r.drawn ? " (drawn from its layers)" : " (Figma's picture)")}. Why: ${r.reasons.join("; ")}.`));
+    const acts = el("div", "rg-acts");
+    const choice = (label, on, fn, tip) => { const b = el("button", on ? "on" : "", label); b.type = "button"; b.title = tip; b.addEventListener("click", fn); acts.append(b); };
+    choice("Picture", r.decision === "image", () => setRegion(r.id, "image"), "Figma's picture of it (or drawn from its layers)");
+    choice(r.decision.startsWith("upload:") ? "Your picture ✓" : "Upload…", r.decision.startsWith("upload:"), () => { regionUpload = r; $("regionFile").value = ""; $("regionFile").click(); },
+      `A PNG or JPEG of ${r.w}×${r.h} (or ${r.w * 2}×${r.h * 2} for a sharp picture)`);
+    choice("Widgets", r.decision === "widgets", () => setRegion(r.id, "widgets"), "Build it from widgets as drawn (Visualizer cannot draw it exactly)");
+    body.append(acts);
+    card.append(body);
+    box.append(card);
+  }
+}
+async function setRegion(id, decision) {
+  const r = await api("/api/figma/region", { id, decision });
+  if (!r.ok) { toast(r.say); return; }
+  buildFromFigma();
+}
+$("regionFile").addEventListener("change", async () => {
+  const f = $("regionFile").files[0];
+  if (!f || !regionUpload) return;
+  const r = await fetch(`/api/figma/region-upload?id=${encodeURIComponent(regionUpload.id)}`, { method: "POST", body: f }).then((x) => x.json());
+  if (!r.ok) { toast(r.say); return; }
+  toast(`Picture ${r.size[0]}×${r.size[1]} set. Rebuilding…`);
+  buildFromFigma();
+});
 
 async function save() {
   const res = await api("/api/save", {});
@@ -1699,8 +1809,8 @@ document.querySelectorAll("[data-mode]").forEach((b) => b.addEventListener("clic
 }));
 document.querySelectorAll("[data-w]").forEach((b) => b.addEventListener("click", () => {
   width = +b.dataset.w;
-  if (comparing && width !== 1366) setCompare(false);     // the Figma picture is the Desktop frame
   document.querySelectorAll("[data-w]").forEach((x) => x.classList.toggle("on", x === b));
+  if (comparing) setCompare(true);          // that size's frame, when the build has one; else back to Desktop
   showBp();
   fit();
   // the form picks its breakpoint on resize: make sure it hears about the new width straight away
@@ -1733,3 +1843,7 @@ async function refreshStatus() {
   state = await api("/api/state");
   render();
 })();
+
+// the Figma build's size mode is remembered on this machine
+try { const v = localStorage.getItem("saywright.figmaSizes"); if (v) $("figmaSizes").value = v; } catch {}
+$("figmaSizes").addEventListener("change", () => { try { localStorage.setItem("saywright.figmaSizes", $("figmaSizes").value); } catch {} });

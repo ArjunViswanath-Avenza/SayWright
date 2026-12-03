@@ -86,6 +86,9 @@ def clean(spec):
                 raise bad(spec[key])
     if out.get("border"):
         out["border_width"] = max(1, int(spec.get("border_width") or 1))
+    # a picture as the background, stretched to the container (a design Visualizer cannot draw: an illustration, glows)
+    if wtype == "FlexContainer" and isinstance(spec.get("image"), str) and re.fullmatch(r"[a-z0-9_]{1,60}\.png", spec["image"]):
+        out["image"] = spec["image"]
     if spec.get("radius"):
         out["radius"] = max(0, int(spec["radius"]))
     if out.get("shadow"):
@@ -115,12 +118,20 @@ def build(look, sample, kuid):
     """The skin JSON: a real skin of that type (per-platform blocks and all) with the look written over it."""
     s = copy.deepcopy(sample)
     for key in ("background_gradient_top_color", "background_gradient_bottom_color", "background_style", "background_image",
-                "border_radius", "shadow", "isCustomCSSEnabled", "customCSS"):
+                "border_radius", "shadow", "isCustomCSSEnabled", "customCSS", "enable_bg_size", "backgroundSize"):
         s.pop(key, None)
     if isinstance(s.get("desktopweb"), dict):
-        s["desktopweb"].pop("shadow", None)
+        for key in ("shadow", "enable_bg_size", "backgroundSize"):
+            s["desktopweb"].pop(key, None)
     s.update(wType=look["wType"], kuid=kuid, isDefaultSkin=False)
-    if look.get("bg2"):
+    if look.get("image"):
+        # Visualizer's own image skin (AvenzaApp sknTransactionAmountBanner): bg_type image + background_image; the web
+        # build stretches it to the widget: a saved skin says backgroundSize (codegen spaskinmap.json maps it to
+        # enable_bg_size, and the web build's theme.js writes background-size 100% 100%; enable_bg_size in the file is dropped)
+        img = {"bg_type": "image", "background_image": look["image"], "backgroundSize": True}
+        s.update(background_color="ffffff00", **img)
+        s.setdefault("desktopweb", {}).update(img)
+    elif look.get("bg2"):
         s.update(bg_type="ms_gradient", background_style="linear",
                  background_color={"angle": look["angle"], "colors": [look["bg"], look["bg2"]], "cs": [0, 100]})
     else:
@@ -235,7 +246,11 @@ class SkinMaker:
         """Save: copy the library skins this form's Spec names into the real project. -> the names copied."""
         used = sorted(n for n in self.names if re.search(rf"\b{n}\b", spec_text))
         for name in used:
-            self.write_json(self._theme(self.project) / f"{name}.json", self.read_json(self.library / f"{name}.json"))
+            skin = self.read_json(self.library / f"{name}.json")
+            self.write_json(self._theme(self.project) / f"{name}.json", skin)
+            picture = (skin.get("desktopweb") or {}).get("background_image") or skin.get("background_image")
+            if skin.get("bg_type") == "image" and picture:
+                self.copy_image(picture, self.project)     # an image skin's picture goes with it
         for name in set(re.findall(r"\b((?:aiv|fig)[0-9a-f]{10}\.png)\b", spec_text)):     # cropped (aiv) and Figma (fig) images
             self.copy_image(name, self.project)
         return used

@@ -160,7 +160,8 @@ class ResponsivePlanner(FreePlanner):
         """room (dp at this breakpoint's planning width) on the narrowest screen the breakpoint covers."""
         if bp in BP:
             return room * NARROWEST[bp] / BP[bp]
-        return room * NARROWEST["desktop"] / max(1, self.px.W * self.s)
+        # the design's own size: a desktop frame down to 1025, a page drawn from a tablet / phone frame down to 641 / 360
+        return room * NARROWEST[getattr(self, "design", "desktop")] / max(1, self.px.W * self.s)
 
     def has_text(self, it):
         return it.get("type") in ("text", "link", "field") or any(self.has_text(k) for k in (it.get("kids") or []))
@@ -239,21 +240,42 @@ class ResponsivePlanner(FreePlanner):
                 elif parent.get("style"):   # in a card, inside its padding (the same both sides), as the design has it
                     left = max(0, (it["img"][0] - parent["img"][0]) * self.s)
                     want = min(want, max(w, pw - 2 * left))
-                return f"width {self.pct(want, pw)}"
+                else:                       # never past its parent's edge: 100% after a 20dp left ran 20dp off the screen
+                    # and not into the design's right margin (a 3-line paragraph became 2 lines and lifted the fields)
+                    left = max(0, (it["img"][0] - parent["img"][0]) * self.s)
+                    right = max(0, (parent["img"][2] - it["img"][2]) * self.s) if getattr(self, "design", "desktop") != "desktop" else 0
+                    want = min(want, max(self.w(it), pw - left - right))
+                return f"width {self.fit_pct(want, pw)}"
+            if layout == "h" and getattr(self, "design", "desktop") != "desktop" and not it.get("centred") and pw > 0                     and " " in it.get("text", "").strip() and self.w(it) > 100 and not parent.get("hugging")                     and not (parent.get("type") == "panel" and self.h(parent) <= 44):
+                # (words that can wrap, in a row that is not a pill or a cluster sized to its content: "From ID" in its
+                # 63dp badge wrapped and ran over the field; "3.50%" cannot wrap at all)
+                # a page drawn from a tablet / phone frame: a one-line text in a row must still fit on the size's narrowest
+                # screen (Visualizer never wraps a label without a width: it is cut off at 360 px)
+                if self.arial(it) > self.narrow("desktop", w) - 2:
+                    return f"width {self.pct(w, pw)}"
             if layout == "v" and not it.get("centred"):
                 left = max(0, (it["img"][0] - parent["img"][0]) * self.s)
                 room = pw - left - (left if parent.get("style") else 0)
                 if self.arial(it) > self.narrow("desktop", room):
-                    return f"width {self.pct(room, pw)}"
+                    return f"width {self.fit_pct(room, pw)}"
             return "width preferred"
         if t in ("icon", "image", "checkbox"):
             return None
+        if getattr(self, "design", "desktop") != "desktop" and self.button_row(it):
+            # buttons side by side on a page drawn from a tablet / phone frame: the row gets a width and the buttons share
+            # it, or "Learn more" + "Open account" (168dp) leave a 360 px phone
+            return f"width {self.fit_pct(w, pw)}, height preferred"
         if self.hugs(it):
             return "width preferred, height preferred"
         if self.tick_row(it):
             indent = max(0, (it["img"][0] - parent["img"][0]) * self.s)
             return f"width {self.pct(pw - indent - (0 if parent.get('kind') else indent), pw)}, height preferred"
-        grows = kind is not None or t in ("panel", "input", "dropdown") or w > 0.6 * pw
+        if t == "panel" and layout == "h" and not it.get("inner") and self.h(it) <= 8 and getattr(self, "design", "desktop") != "desktop":
+            # a bar in a row (a step's progress segment) on a page drawn from a tablet / phone frame: its share of the row,
+            # so five of them still fit a 360 px phone
+            return f"width {self.pct(w, pw)}, height {round(self.h(it))}dp"
+        small_page = getattr(self, "design", "desktop") != "desktop"
+        grows = kind is not None or t in ("panel", "input", "dropdown") or w > 0.6 * pw             or (small_page and t == "button" and layout == "h" and self.button_row(parent))   # they share their row
         width = f"width {self.pct(w, pw)}" if grows and (w > 90 or kind) else f"width {round(w)}dp"
         if kind in ("v", "h") or (it.get("grouping") and (it.get("inner") or {}).get("kind") == "v"):
             return f"{width}, height preferred"
@@ -262,6 +284,25 @@ class ResponsivePlanner(FreePlanner):
     @staticmethod
     def pct(v, whole):
         return f"{min(100, round(100 * v / whole, 1)):g}%" if whole else "100%"
+
+    def pins_right(self, it):
+        """It holds a part pinned to its right edge (a summary row's value, an Edit link): room added for Arial would move
+        those right (Review & submit: every value and Edit 17 px right of the frame)."""
+        if it.get("kind") == "split":
+            return True
+        return any(self.pins_right(k) for k in (it.get("kids") or [])) or bool(it.get("inner") and self.pins_right(it["inner"]))
+
+    def button_row(self, it):
+        k = it.get("kids") or []
+        return it.get("kind") == "h" and len(k) >= 2 and all(x.get("type") in ("button", "link") for x in k)
+
+    def fit_pct(self, want, pw):
+        """want of pw as a %. On a page drawn from a tablet / phone frame, worked out on that size's narrowest screen,
+        where the dp margins beside it take a bigger share (94.9% beside a 20dp margin ran 1.6 px off a 360 phone)."""
+        if getattr(self, "design", "desktop") == "desktop" or want >= pw:
+            return self.pct(want, pw)
+        n = self.narrow("desktop", pw)
+        return self.pct(max(0.5 * n, n - (pw - want)), n)
 
     def offset_words(self, it, parent, layout, prev):
         x1, y1 = it["img"][0], it["img"][1]
@@ -277,7 +318,12 @@ class ResponsivePlanner(FreePlanner):
             if prev and not parent.get("hugging") and prev.get("type") not in ("image", "icon", "checkbox"):
                 return f"top {top}dp, left {self.pct(max(0, left), self.w(parent))}"
             return f"top {top}dp, left {max(0, round(left))}dp"
-        return f"top {max(0, round((y1 - py1) * self.s))}dp, left {max(0, round((x1 - px1) * self.s))}dp"
+        left = max(0, (x1 - px1) * self.s)
+        if getattr(self, "design", "desktop") != "desktop" and left > 0.4 * self.w(parent) > 0:
+            # free layout on a page drawn from a tablet / phone frame: what sits right of the middle keeps its share of
+            # the width (an icon at 304dp left a 360 px phone)
+            return f"top {max(0, round((y1 - py1) * self.s))}dp, left {self.pct(left, self.w(parent))}"
+        return f"top {max(0, round((y1 - py1) * self.s))}dp, left {round(left)}dp"
 
     def place(self, it, parent, pid, layout, prev):
         """One item into its parent's layout. -> the widget id"""
@@ -347,10 +393,10 @@ class ResponsivePlanner(FreePlanner):
             for a, b in zip(group["kids"], group["kids"][1:]):
                 # room for Arial being wider than the design's font, taken from the gap; not between the rows of a grid,
                 # whose groups are cards that must keep Figma's equal widths and gaps
-                if not self.hugs(a) and (a.get("kind") or self.wraps(a) or a.get("grouping")) and self.has_text(a) and not a.get("grid"):
+                if not self.hugs(a) and (a.get("kind") or self.wraps(a) or a.get("grouping")) and self.has_text(a) and not a.get("grid")                         and not self.pins_right(a):
                     a["extra"] = 0.85 * self.gap_x(a, b)
             last = group["kids"][-1]
-            if not self.hugs(last) and last.get("kind") and self.has_text(last) and owner is not group and not last.get("grid"):
+            if not self.hugs(last) and last.get("kind") and self.has_text(last) and owner is not group and not last.get("grid")                     and not self.pins_right(last):
                 last["extra"] = max(0, (owner["img"][2] - last["img"][2]) * self.s - 6)
         if kind == "split":
             a, b = group["kids"]

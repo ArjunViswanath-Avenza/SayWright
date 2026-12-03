@@ -671,7 +671,10 @@ def _planner_class():
                     ink = t["look"]["ink"]
                     faint = max(ink) - min(ink) < 40 and sum(ink) / 3 > 110
                     left, right = t["img"][0] - p["img"][0], p["img"][2] - t["img"][2]
-                    if left < right and (faint or W.TYPE_WORDS.search(t["text"]) or W.PICK_WORDS.search(t["text"])):
+                    # a placeholder is short and on one line: a two-line sentence in a bordered banner is not an input
+                    # ("You can close this page. We'll email and text you…", Application status on the tablet frame)
+                    one_line = (t["img"][3] - t["img"][1]) < 1.9 * max(1, (t.get("look") or {}).get("px") or 14)
+                    if left < right and one_line and len(t["text"]) <= 48 and (faint or W.TYPE_WORDS.search(t["text"]) or W.PICK_WORDS.search(t["text"])):
                         kind = W.field_kind("", t["text"], chevron(p, t["img"][2]))
                         t.update(type="field", field_kind=kind, caption="", hint=True)
             # code boxes: four or more equal squares in a row, each with at most a digit
@@ -897,6 +900,21 @@ def run(links, form=None, project=None, library=None, cache=None, refresh=False)
             if not drawn:
                 Image.new("RGB", (round(layers.W), round(layers.H)), (fill_of(frame) or {}).get("rgb") or (255, 255, 255)).save(sketch)
             shot = sketch
+    if order[0] != "desktop":
+        # a phone frame draws the phone's own status bar (9:41, signal, battery) and home indicator: the phone draws
+        # those itself, so the page starts under them. The frame picture is cut the same way (Compare, pixel match).
+        cut = trim_phone_chrome(layers)
+        if cut:
+            from PIL import Image
+            trimmed = shot.with_name(shot.stem + "-app.png")
+            im = Image.open(shot)
+            im.crop((0, round(cut), im.width, im.height)).save(trimmed)
+            shot = trimmed
+            exports = {}
+            for it in layers.items:
+                nid = layers.images.get(id(it))
+                if nid and nid in got:
+                    exports[tuple(it["img"])] = got[nid].name
     t_read = time.time()       # the Figma reader is done: layers, icons, the frame picture
     views = {}
     for bp in order[1:]:
@@ -910,6 +928,7 @@ def run(links, form=None, project=None, library=None, cache=None, refresh=False)
     Planner = _planner_class()
     texts = [{"text": t["text"], "box": t["img"]} for t in layers.items if t["type"] == "text"]
     planner = Planner(layers, shot, form or agent.form_name(frame.get("name", ""), texts), exports, project or agent.DEFAULT_PROJECT, library, views=views)
+    planner.design = order[0]          # the frame's own size: what its widths must still fit at their narrowest
     prompt = planner.script()
     missing = sum(1 for it in layers.items if it["type"] == "image" and tuple(it["img"]) not in exports)
     kinds_read = {}
@@ -923,6 +942,117 @@ def run(links, form=None, project=None, library=None, cache=None, refresh=False)
             "missing_images": missing, "note": note,
             "kinds": agent._kinds(prompt), "observed": planner.observed, "shot": str(shot), "drawn": drawn, "stages": stages, "mode": "figma",
             "frames": {bp: {"id": f["id"], "name": f.get("name", ""), "w": round(f["absoluteBoundingBox"]["width"])} for bp, (_, f) in nodes.items()}}
+
+
+def trim_phone_chrome(layers):
+    """Drop a phone frame's status bar (a clock like 9:41 in the top 60 px, and what shares that band) and home indicator
+    (a thin bar at the very bottom); move everything else up by the bar's height. -> px cut from the top (0: none)."""
+    clock = [it for it in layers.items if it["type"] == "text" and re.fullmatch(r"\d{1,2}:\d\d", it["text"].strip()) and it["img"][3] < 60]
+    if not clock:
+        return 0
+    bars = [it["img"][3] for it in layers.items if it["type"] == "panel" and it["img"][1] <= 0 and it["img"][3] <= 60]
+    top = max(bars or [clock[0]["img"][3] + 10])
+    H = layers.H
+    keep = []
+    for it in layers.items:
+        b = it["img"]
+        if b[3] <= top + 1 or (b[3] - b[1] <= 6 and b[1] > H - 20):
+            continue
+        it["img"] = [b[0], max(0.0, b[1] - top), b[2], b[3] - top]
+        keep.append(it)
+    layers.items = keep
+    layers.shapes = [[s[0], s[1] - top, s[2], s[3] - top] for s in layers.shapes if s[3] > top + 1]
+    layers.H = H - top
+    return top
+
+
+SIZE_BP = {"tablet": "tablet", "mobile": "mobile"}
+SUFFIX = {"tablet": "Tab", "mobile": "Mob"}
+ADDED = re.compile(r"^add (?:a |an )?(?:[a-z ]+? called |image )([A-Za-z]\w*)")
+
+
+def run_sizes(links, form=None, project=None, library=None, cache=None, refresh=False):
+    """Exact per size: every frame builds its own page from its own layers, at its own size, and each page shows only on
+    its breakpoint. One shared layout cannot put a section in another order on a phone (Visualizer has no per-breakpoint
+    order), and the Welcome frames do exactly that; a page per size can. The cost: the page's widgets once per size.
+    -> what run() returns, for the widest frame, with the pages' lines merged."""
+    order = [bp for bp in ("desktop", "tablet", "mobile") if links.get(bp)]
+    if not order:
+        raise FigmaError("Give at least one Figma frame link.")
+    t0 = time.time()
+    runs = {bp: run({bp: links[bp]}, form=form, project=project, library=library, cache=cache, refresh=refresh) for bp in order}
+    first = runs[order[0]]
+    form_name = first["form"]
+    sizes = ("desktop", "tablet", "mobile")
+    covers = {}             # a page covers its own size and the narrower ones down to the next page
+    for i, bp in enumerate(order):
+        end = sizes.index(order[i + 1]) if i + 1 < len(order) else len(sizes)
+        covers[bp] = sizes[sizes.index(bp):end]
+    merged, taken, tops = [], set(), {}
+    for i, bp in enumerate(order):
+        own_lines = runs[bp]["lines"]
+        keep_on = set(covers[bp][1:])       # sizes nobody drew: this page's own rules for them still apply
+        lines = []
+        for l in own_lines:
+            m = re.match(r"on (tablet|mobile)\b", l)
+            if m and m.group(1) not in keep_on:
+                continue                          # a rule for a size this page is not shown at (or is designed for)
+            if i and l.startswith(("new form called", "make flxMain", "set form skin")):
+                continue
+            lines.append(l)
+        if i:
+            mine = {m.group(1) for l in lines for m in [ADDED.match(l)] if m}
+            ren = {}
+            for x in sorted(mine):
+                new, n = x + SUFFIX[bp], 2
+                while new in taken or new in mine:
+                    new, n = f"{x}{SUFFIX[bp]}{n}", n + 1
+                ren[x] = new
+            if ren:
+                rx = re.compile(r"\b(" + "|".join(map(re.escape, sorted(ren, key=len, reverse=True))) + r")\b")
+                # ids only outside quoted words: a label's text is never renamed
+                lines = [re.sub(r'("[^"]*")|' + rx.pattern, lambda m: m.group(1) or ren[m.group(2)], l) for l in lines]
+            lines = ["select flxMain"] + lines
+        cur, top = "flxMain", []
+        for l in lines:
+            if l.startswith("select "):
+                cur = l.split()[1]
+                continue
+            m = ADDED.match(l)
+            if m:
+                if cur == "flxMain":
+                    top.append(m.group(1))
+                if l.startswith("add a flex") or l.startswith("add a scroll"):
+                    cur = m.group(1)
+        taken |= {m.group(1) for l in lines for m in [ADDED.match(l)] if m}
+        tops[bp] = top
+        merged += lines
+    # each page on the sizes it covers only
+    for bp in order:
+        shown = covers[bp]
+        for wid in tops[bp]:
+            if bp != "desktop":
+                merged += [f"select {wid}", "hide it"]
+            for b in ("tablet", "mobile"):
+                if b in shown and bp != "desktop":
+                    merged.append(f"on {b}, {wid}: visible true")
+                elif b not in shown and bp == "desktop":
+                    merged.append(f"on {b}, {wid}: visible false")
+    res = dict(first)
+    res["lines"] = merged
+    res["form"] = form_name
+    res["frames"] = {bp: runs[bp]["frames"][bp] for bp in order}
+    res["missing_images"] = sum(r["missing_images"] for r in runs.values())
+    res["kinds"] = __import__("agent")._kinds(merged)
+    res["sizes"] = "exact"
+    # each frame's picture, for Compare with Figma at that size (the canvas is set to the frame's own width)
+    res["shots"] = {bp: {"path": runs[bp]["shot"], "size": runs[bp]["size"], "drawn": runs[bp].get("drawn", False)} for bp in order}
+    res["stages"] = {"read": {**first["stages"]["read"], "ms": sum(r["stages"]["read"]["ms"] for r in runs.values())},
+                     "plan": {"ms": sum(r["stages"]["plan"]["ms"] for r in runs.values()), "lines": len(merged),
+                              "breakpoints": [b for b in order if b != "desktop"], "pages": {b: len(runs[b]["lines"]) for b in order}}}
+    res["observed"] = {}
+    res["seconds"] = round(time.time() - t0, 1)
+    return res
 
 
 class _Size:

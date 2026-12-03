@@ -12,16 +12,14 @@
 // Live Preview: its theme.css can differ (see knowledge/VISUALIZER.md).
 import fs from "node:fs";
 import path from "node:path";
-import { pathToFileURL } from "node:url";
+import { pathToFileURL, fileURLToPath } from "node:url";
 
-const here = path.dirname(new URL(import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, "$1"));
-const { default: puppeteer } = await import(pathToFileURL(path.join(here, "..", "..", "viz2react", "node_modules", "puppeteer-core", "lib", "esm", "puppeteer", "puppeteer-core.js")).href);
+const here = path.dirname(fileURLToPath(import.meta.url));
+// one Chrome for many checks: measure_worker.mjs passes its own page (starting Chrome was most of each call)
+import { launch, settle } from "./boxes.mjs";
 
 // 360: a small phone. Visualizer's mobile values hold from 640 px down, and a label without a width never wraps there
-const [appDir, form, outDir, widthsArg = "1366,1024,640,360"] = process.argv.slice(2);
-fs.mkdirSync(outDir, { recursive: true });
-const browser = await puppeteer.launch({ executablePath: "C:/Program Files/Google/Chrome/Application/chrome.exe", headless: true, args: ["--allow-file-access-from-files"] });
-const page = await browser.newPage();
+export const WIDTHS = [1366, 1024, 640, 360];
 
 function lint() {
   const VW = document.documentElement.clientWidth;
@@ -95,24 +93,44 @@ function lint() {
     }
   }
   out.overflow = Math.max(0, document.documentElement.scrollWidth - VW);
+  out.shownIds = [...document.querySelectorAll("[data-viz]")].filter((e) => { const r = e.getBoundingClientRect(); return r.width >= 1 && r.height >= 1 && seen(getComputedStyle(e)); }).map((e) => e.getAttribute("data-viz"));
   return out;
 }
 
+export async function check(page, appDir, form, outDir, widths = WIDTHS) {
+fs.mkdirSync(outDir, { recursive: true });
 const report = {};
-for (const width of widthsArg.split(",").map(Number)) {
+for (const width of widths) {
   await page.setViewport({ width, height: 2200 });
   await page.goto("about:blank");
   await page.goto(pathToFileURL(path.join(path.resolve(appDir), "index.html")).href + "#/" + form, { waitUntil: "load" });
-  await new Promise((r) => setTimeout(r, 700));
+  await settle(page);
   const result = await page.evaluate(lint);
   await page.setViewport({ width, height: Math.max(600, Math.min(2200, result.height + 24)) });
   await new Promise((r) => setTimeout(r, 150));
   await page.screenshot({ path: path.join(outDir, `${form}-${width}.png`) });
+  result.coveredAll = [...result.covered];
   report[width] = result;
 }
-await browser.close();
-// covering the widest screen already has is the design's own (a chip on a card); only new covering is a problem
-const widest = Math.max(...Object.keys(report).map(Number));
-const designed = new Set(report[widest] ? report[widest].covered : []);
-for (const [w, r] of Object.entries(report)) r.covered = +w === widest ? [] : r.covered.filter((c) => !designed.has(c));
-console.log(JSON.stringify({ widths: report }));
+// covering is the design's own (a chip on a card) when it is there the first, widest, time both widgets show: on the
+// widest screen for most forms, on its own size for a page built from a tablet or phone frame (figma.run_sizes)
+const ws = Object.keys(report).map(Number).sort((a, b) => b - a);
+const shown = Object.fromEntries(ws.map((w) => [w, new Set(report[w].shownIds || [])]));
+for (const [i, w] of ws.entries()) {
+  report[w].covered = report[w].covered.filter((c) => {
+    const [a, , b] = c.split(" ");
+    const wider = ws.slice(0, i).filter((x) => shown[x].has(a) && shown[x].has(b));
+    return wider.length > 0 && !wider.every((x) => report[x].coveredAll.includes(c));
+  });
+}
+for (const r of Object.values(report)) { delete r.shownIds; delete r.coveredAll; }
+return { widths: report };
+}
+
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  const [appDir, form, outDir, widthsArg] = process.argv.slice(2);
+  const browser = await launch();
+  const res = await check(await browser.newPage(), appDir, form, outDir, widthsArg ? widthsArg.split(",").map(Number) : WIDTHS);
+  await browser.close();
+  console.log(JSON.stringify(res));
+}

@@ -70,6 +70,9 @@ def _node(n, parent_box, pics):
           f"width:{b['width']:.1f}px", f"height:{b['height']:.1f}px"]
     if n.get("opacity", 1) < 1:
         st.append(f"opacity:{n['opacity']:.3f}")
+    blur = [e for e in n.get("effects") or [] if e.get("visible", True) and e.get("type") == "LAYER_BLUR"]
+    if blur:
+        st.append(f"filter:blur({blur[0].get('radius', 0) / 2:.1f}px)")     # Figma's blur radius is about twice CSS's
     if _radius(n):
         st.append(f"border-radius:{_radius(n)}")
     shadows = []
@@ -123,13 +126,14 @@ def page(frame, pics):
             "div>span{display:block}</style><body>%s</body>" % (round(b["width"]), round(b["height"]), root))
 
 
-def draw(frame, pics, out_png):
-    """Render the page in headless Chrome at the frame's size. -> True when the picture was written."""
+def draw(frame, pics, out_png, scale=1):
+    """Render the page in headless Chrome at the frame's size (scale 2: twice the pixels, for a sharp picture in a
+    form). -> True when the picture was written."""
     out_png = pathlib.Path(out_png)
     html_path = out_png.with_suffix(".html")
     html_path.write_text(page(frame, pics), encoding="utf-8")
     b = frame["absoluteBoundingBox"]
-    done = subprocess.run(["node", str(HERE / "shot.mjs"), str(html_path), str(out_png), str(round(b["width"])), str(round(b["height"]))],
+    done = subprocess.run(["node", str(HERE / "shot.mjs"), str(html_path), str(out_png), str(round(b["width"])), str(round(b["height"])), str(scale)],
                           capture_output=True, text=True, encoding="utf-8", timeout=120)
     return done.returncode == 0 and out_png.exists()
 
