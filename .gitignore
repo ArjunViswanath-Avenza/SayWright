@@ -10,7 +10,17 @@ exports/
 __pycache__/
 *.pyc
 
-# per-user run data (session logs, uploads, deleted items)
+# per-user run data (session logs, uploads, deleted items, this machine's workspace list and per-project state,
+# Figma part choices, image-agent build logs)
 data/sessions/
 data/images/
 data/trash/
+data/specs/
+data/workspaces.json
+data/projects/
+data/figma_regions.json
+data/training/
+
+# Figma token: kept outside the repo (~/.saywright/figma_token.txt); never commit one
+figma_token.txt
+.env

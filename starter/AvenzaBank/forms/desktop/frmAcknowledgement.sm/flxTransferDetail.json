@@ -1,0 +1,101 @@
+{
+    "DNDConfig": null,
+    "_height_": {
+        "type": "ref",
+        "value": "preferred"
+    },
+    "_left_": {
+        "type": "string",
+        "value": "0dp"
+    },
+    "_margin_": [
+        0,
+        0,
+        0,
+        0
+    ],
+    "_orientation_": 6,
+    "_padding_": [
+        0,
+        0,
+        0,
+        0
+    ],
+    "_percent_": true,
+    "_skin_": "sa0010b315b34201824b944816f0034b",
+    "_top_": {
+        "type": "string",
+        "value": "225dp"
+    },
+    "_width_": {
+        "type": "string",
+        "value": "50%"
+    },
+    "allboxes": [],
+    "autogrowmode": 0,
+    "canUpdateUI": true,
+    "centerx": {
+        "type": "string",
+        "value": "50%"
+    },
+    "children": [
+        "flxTransfer"
+    ],
+    "clipbounds": false,
+    "containerweight": 100,
+    "enablescrolling": true,
+    "id": "flxTransferDetail",
+    "info": null,
+    "iscustomlayout": false,
+    "isvisible": true,
+    "kuid": "a723f28b894944549e11c4b6bb98570d",
+    "layouttype": 4,
+    "name": "kony.ui.FlexContainer",
+    "parent": "flxParent",
+    "pf": "frmAcknowledgement",
+    "responsiveData": {
+        "b1": {
+            "height": {
+                "type": "string",
+                "value": "620px"
+            }
+        },
+        "b2": {
+            "height": {
+                "type": "string",
+                "value": "620px"
+            },
+            "width": {
+                "type": "string",
+                "value": "65.43%"
+            }
+        },
+        "b3": {
+            "centerX": {
+                "type": "string",
+                "value": "50%"
+            },
+            "height": {
+                "type": "string",
+                "value": "510px"
+            },
+            "skin": "sa5ecb9419d34124afc660a0b77f0e08",
+            "top": {
+                "type": "string",
+                "value": "40px"
+            },
+            "width": {
+                "type": "string",
+                "value": "85%"
+            }
+        }
+    },
+    "retaincontentalignment": false,
+    "retainflexpositionproperties": false,
+    "retainflowhorizontalalignment": false,
+    "snapgridsize": 10,
+    "snaptogrid": true,
+    "wType": "FlexContainer",
+    "widgetalignment": 1,
+    "zindex": 1
+}

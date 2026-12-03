@@ -6,7 +6,9 @@ against the frames like figma_sizes.py, plus the quality check. No server, no Fi
 import hashlib, json, os, pathlib, shutil, subprocess, sys, time
 
 SW = pathlib.Path(__file__).resolve().parents[2]
-sys.path[:0] = [str(SW / "vision"), str(SW), str(SW.parent / "visualizer-voice")]
+sys.path[:0] = [str(SW / "vision"), str(SW)]
+from deps import dep  # noqa: E402
+sys.path.insert(0, str(dep("visualizer-voice")))
 import voice  # noqa: E402,F401  (puts visualizer-copilot on sys.path)
 import figma, fit, autolayout  # noqa: E402
 from vcp.catalogue import Catalogue  # noqa: E402
@@ -19,7 +21,7 @@ from skinmaker import SkinMaker  # noqa: E402
 
 HOME = pathlib.Path(os.environ["SAYWRIGHT_HOME"])
 VIZ_HOME = pathlib.Path(os.environ.get("VIZ_HOME", "C:/Program Files/Visualizer"))
-VIZ_BUNDLES = pathlib.Path(os.environ.get("VIZ_BUNDLES", str(SW.parent / "visualizer-copilot" / "work" / "viz-ws" / "bundles")))
+VIZ_BUNDLES = pathlib.Path(os.environ.get("VIZ_BUNDLES", str(dep("visualizer-copilot") / "work" / "viz-ws" / "bundles")))
 KEY = "J8he6B5PNIVKtlBEPk0NWZ"
 DESK = [f"{190 + i}:2" for i in range(12)]
 TAB = [f"{204 + i}:2" for i in range(12)]
@@ -104,7 +106,7 @@ def main():
                 print(n, "runtime errors", vz["errors"][:3])
         else:
             app = out / "app"
-            r = subprocess.run(["node", str(SW.parent / "viz2react" / "src" / "cli.js"), str(proj), str(app), "--forms", form], capture_output=True, text=True, encoding="utf-8")
+            r = subprocess.run(["node", str(dep("viz2react") / "src" / "cli.js"), str(proj), str(app), "--forms", form], capture_output=True, text=True, encoding="utf-8")
             if r.returncode:
                 print(n, "render failed", r.stderr[-500:]); continue
             b = subprocess.run(["node", str(SW / "vision" / "boxes.mjs"), str(app), form, ",".join(map(str, widths + [360]))], capture_output=True, text=True, encoding="utf-8")

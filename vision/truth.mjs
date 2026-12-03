@@ -9,12 +9,12 @@ import fs from "node:fs";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 
-const here = path.dirname(new URL(import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, "$1"));
-const { default: puppeteer } = await import(pathToFileURL(path.join(here, "..", "..", "viz2react", "node_modules", "puppeteer-core", "lib", "esm", "puppeteer", "puppeteer-core.js")).href);
+import { chromePath, puppeteer as loadPuppeteer } from "../paths.mjs";
+const puppeteer = await loadPuppeteer();
 
 const [appDir, formsArg, outDir, widthsArg = "1366", heightArg = "900"] = process.argv.slice(2);
 fs.mkdirSync(outDir, { recursive: true });
-const browser = await puppeteer.launch({ executablePath: "C:/Program Files/Google/Chrome/Application/chrome.exe", headless: true, args: ["--allow-file-access-from-files"] });
+const browser = await puppeteer.launch({ executablePath: chromePath(), headless: true, args: ["--allow-file-access-from-files"] });
 const page = await browser.newPage();
 
 function collect() {

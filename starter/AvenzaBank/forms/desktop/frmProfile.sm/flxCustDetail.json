@@ -1,0 +1,117 @@
+{
+    "DNDConfig": null,
+    "_height_": {
+        "type": "string",
+        "value": "460dp"
+    },
+    "_left_": {
+        "type": "string",
+        "value": "5.50%"
+    },
+    "_margin_": [
+        0,
+        0,
+        0,
+        0
+    ],
+    "_orientation_": 6,
+    "_padding_": [
+        0,
+        0,
+        0,
+        0
+    ],
+    "_percent_": true,
+    "_skin_": "s0476a2dbda8422593024a9df7917965",
+    "_top_": {
+        "type": "string",
+        "value": "20dp"
+    },
+    "_width_": {
+        "type": "string",
+        "value": "29.30%"
+    },
+    "allboxes": [],
+    "canUpdateUI": true,
+    "centerx": {
+        "type": "number",
+        "value": ""
+    },
+    "children": [
+        "flxMF",
+        "flxCustName",
+        "flxLine6",
+        "flxCustId",
+        "flxBranch",
+        "flxKYC"
+    ],
+    "clipbounds": false,
+    "containerweight": 100,
+    "enablescrolling": true,
+    "id": "flxCustDetail",
+    "info": null,
+    "iscustomlayout": false,
+    "isvisible": true,
+    "kuid": "f0d0add5080c49ebaf42bf0a8f0e99eb",
+    "layouttype": 4,
+    "name": "kony.ui.FlexContainer",
+    "parent": "flxInfo",
+    "pf": "frmProfile",
+    "responsiveData": {
+        "b1": {
+            "height": {
+                "type": "string",
+                "value": "408dp"
+            },
+            "left": {
+                "type": "string",
+                "value": "4%"
+            },
+            "width": {
+                "type": "string",
+                "value": "30%"
+            }
+        },
+        "b2": {
+            "height": {
+                "type": "string",
+                "value": "400dp"
+            },
+            "width": {
+                "type": "string",
+                "value": "30%"
+            }
+        },
+        "b3": {
+            "centerX": {
+                "type": "string",
+                "value": "50%"
+            },
+            "height": {
+                "type": "string",
+                "value": "156dp"
+            },
+            "isVisible": true,
+            "left": {
+                "type": "string",
+                "value": "6.10%"
+            },
+            "top": {
+                "type": "string",
+                "value": "450dp"
+            },
+            "width": {
+                "type": "string",
+                "value": "89.20%"
+            }
+        }
+    },
+    "retaincontentalignment": false,
+    "retainflexpositionproperties": false,
+    "retainflowhorizontalalignment": false,
+    "snapgridsize": 10,
+    "snaptogrid": true,
+    "wType": "FlexContainer",
+    "widgetalignment": 1,
+    "zindex": 1
+}

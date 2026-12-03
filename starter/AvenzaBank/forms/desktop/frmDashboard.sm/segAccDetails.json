@@ -1,0 +1,548 @@
+{
+    "@class": "com.kony.gen.viz.model.container.KVizSegment2",
+    "DNDConfig": null,
+    "_data_": [
+        {
+            "imgHome": {
+                "@class": "com.viz.ide.model.segment.ImageSegmentData",
+                "src": "home_icon_silhouette.png"
+            },
+            "imgNext": {
+                "@class": "com.viz.ide.model.segment.ImageSegmentData",
+                "src": "right__1_.png"
+            },
+            "lblAccNo": {
+                "@class": "com.viz.ide.model.segment.SimpleTextSegmentData",
+                "text": "123456XXXX"
+            },
+            "lblPriSav": {
+                "@class": "com.viz.ide.model.segment.SimpleTextSegmentData",
+                "text": "Primary Savings"
+            },
+            "lblSavAmt": {
+                "@class": "com.viz.ide.model.segment.SimpleTextSegmentData",
+                "text": "$12,450.75"
+            },
+            "lblSavingsAcc": {
+                "@class": "com.viz.ide.model.segment.SimpleTextSegmentData",
+                "text": "Saving Account"
+            }
+        },
+        {
+            "imgHome": {
+                "@class": "com.viz.ide.model.segment.ImageSegmentData",
+                "src": "home_icon_silhouette.png"
+            },
+            "imgNext": {
+                "@class": "com.viz.ide.model.segment.ImageSegmentData",
+                "src": "right__1_.png"
+            },
+            "lblAccNo": {
+                "@class": "com.viz.ide.model.segment.SimpleTextSegmentData",
+                "text": "778812XXXX"
+            },
+            "lblPriSav": {
+                "@class": "com.viz.ide.model.segment.SimpleTextSegmentData",
+                "text": "Business Current"
+            },
+            "lblSavAmt": {
+                "@class": "com.viz.ide.model.segment.SimpleTextSegmentData",
+                "text": "$48,210.00"
+            },
+            "lblSavingsAcc": {
+                "@class": "com.viz.ide.model.segment.SimpleTextSegmentData",
+                "text": "Current ACcount"
+            }
+        },
+        {
+            "imgHome": {
+                "@class": "com.viz.ide.model.segment.ImageSegmentData",
+                "src": "home_icon_silhouette.png"
+            },
+            "imgNext": {
+                "@class": "com.viz.ide.model.segment.ImageSegmentData",
+                "src": "right__1_.png"
+            },
+            "lblAccNo": {
+                "@class": "com.viz.ide.model.segment.SimpleTextSegmentData",
+                "text": "990045XXXX"
+            },
+            "lblPriSav": {
+                "@class": "com.viz.ide.model.segment.SimpleTextSegmentData",
+                "text": "Payroll"
+            },
+            "lblSavAmt": {
+                "@class": "com.viz.ide.model.segment.SimpleTextSegmentData",
+                "text": "$6,320.40"
+            },
+            "lblSavingsAcc": {
+                "@class": "com.viz.ide.model.segment.SimpleTextSegmentData",
+                "text": "Salary Account"
+            }
+        },
+        {
+            "imgHome": {
+                "@class": "com.viz.ide.model.segment.ImageSegmentData",
+                "src": "home_icon_silhouette.png"
+            },
+            "imgNext": {
+                "@class": "com.viz.ide.model.segment.ImageSegmentData",
+                "src": "right__1_.png"
+            },
+            "lblAccNo": {
+                "@class": "com.viz.ide.model.segment.SimpleTextSegmentData",
+                "text": "556677XXXX"
+            },
+            "lblPriSav": {
+                "@class": "com.viz.ide.model.segment.SimpleTextSegmentData",
+                "text": "FD 2026"
+            },
+            "lblSavAmt": {
+                "@class": "com.viz.ide.model.segment.SimpleTextSegmentData",
+                "text": "$100,000.00"
+            },
+            "lblSavingsAcc": {
+                "@class": "com.viz.ide.model.segment.SimpleTextSegmentData",
+                "text": "Fixed Deposit"
+            }
+        },
+        {
+            "imgHome": {
+                "@class": "com.viz.ide.model.segment.ImageSegmentData",
+                "src": "home_icon_silhouette.png"
+            },
+            "imgNext": {
+                "@class": "com.viz.ide.model.segment.ImageSegmentData",
+                "src": "right__1_.png"
+            },
+            "lblAccNo": {
+                "@class": "com.viz.ide.model.segment.SimpleTextSegmentData",
+                "text": "889900XXXX"
+            },
+            "lblPriSav": {
+                "@class": "com.viz.ide.model.segment.SimpleTextSegmentData",
+                "text": "Platinum card"
+            },
+            "lblSavAmt": {
+                "@class": "com.viz.ide.model.segment.SimpleTextSegmentData",
+                "text": "-$2,310.65"
+            },
+            "lblSavingsAcc": {
+                "@class": "com.viz.ide.model.segment.SimpleTextSegmentData",
+                "text": "Credit Card"
+            }
+        }
+    ],
+    "_height_": {
+        "type": "string",
+        "value": "410dp"
+    },
+    "_indicator_": "none",
+    "_left_": {
+        "type": "string",
+        "value": "0dp"
+    },
+    "_margin_": [
+        0,
+        0,
+        0,
+        0
+    ],
+    "_orientation_": 2,
+    "_padding_": [
+        0,
+        0,
+        0,
+        0
+    ],
+    "_top_": {
+        "type": "string",
+        "value": "10dp"
+    },
+    "_width_": {
+        "type": "string",
+        "value": "100.17%"
+    },
+    "autogrowmode": 0,
+    "canUpdateUI": true,
+    "containerweight": 100,
+    "counter": "04",
+    "focusedindex": null,
+    "focuseditem": null,
+    "groupcells": false,
+    "hasSections": false,
+    "id": "segAccDetails",
+    "info": null,
+    "ipad": {
+        "psp": {
+            "indicator": "rowselect"
+        }
+    },
+    "iphone": {
+        "psp": {
+            "indicator": "rowselect"
+        }
+    },
+    "iscustomlayout": false,
+    "isvisible": true,
+    "kuid": "fb12f1c9ec4a4aeca521584b7c76cee8",
+    "masterdata": {},
+    "name": "kony.ui.SegmentedUI2",
+    "needpageindicator": true,
+    "pageoffdotimage": "pageoffdot.png",
+    "pageondotimage": "pageondot.png",
+    "paginationconfig": {
+        "position": "bottom"
+    },
+    "parent": "flxAccSegment",
+    "pf": "frmDashboard",
+    "responsiveData": {
+        "b1": {},
+        "b2": {
+            "data": [
+                {
+                    "imgHome": {
+                        "@class": "com.viz.ide.model.segment.ImageSegmentData",
+                        "src": "home_icon_silhouette.png"
+                    },
+                    "imgNext": {
+                        "@class": "com.viz.ide.model.segment.ImageSegmentData",
+                        "src": "right__1_.png"
+                    },
+                    "lblACtAmt": {
+                        "@class": "com.viz.ide.model.segment.SimpleTextSegmentData",
+                        "text": "$12,450.75"
+                    },
+                    "lblPrimSavings": {
+                        "@class": "com.viz.ide.model.segment.SimpleTextSegmentData",
+                        "text": "Primary Savings"
+                    },
+                    "lblSavAcc": {
+                        "@class": "com.viz.ide.model.segment.SimpleTextSegmentData",
+                        "text": "Savings Account "
+                    },
+                    "lblSavAmt": {
+                        "@class": "com.viz.ide.model.segment.SimpleTextSegmentData",
+                        "text": "123456XXXX"
+                    }
+                },
+                {
+                    "imgHome": {
+                        "@class": "com.viz.ide.model.segment.ImageSegmentData",
+                        "src": "home_icon_silhouette.png"
+                    },
+                    "imgNext": {
+                        "@class": "com.viz.ide.model.segment.ImageSegmentData",
+                        "src": "right__1_.png"
+                    },
+                    "lblACtAmt": {
+                        "@class": "com.viz.ide.model.segment.SimpleTextSegmentData",
+                        "text": "$12,450.75"
+                    },
+                    "lblPrimSavings": {
+                        "@class": "com.viz.ide.model.segment.SimpleTextSegmentData",
+                        "text": "Business Current"
+                    },
+                    "lblSavAcc": {
+                        "@class": "com.viz.ide.model.segment.SimpleTextSegmentData",
+                        "text": "Current Account "
+                    },
+                    "lblSavAmt": {
+                        "@class": "com.viz.ide.model.segment.SimpleTextSegmentData",
+                        "text": "778812XXXX"
+                    }
+                },
+                {
+                    "imgHome": {
+                        "@class": "com.viz.ide.model.segment.ImageSegmentData",
+                        "src": "home_icon_silhouette.png"
+                    },
+                    "imgNext": {
+                        "@class": "com.viz.ide.model.segment.ImageSegmentData",
+                        "src": "right__1_.png"
+                    },
+                    "lblACtAmt": {
+                        "@class": "com.viz.ide.model.segment.SimpleTextSegmentData",
+                        "text": "$12,450.75"
+                    },
+                    "lblPrimSavings": {
+                        "@class": "com.viz.ide.model.segment.SimpleTextSegmentData",
+                        "text": "Payroll"
+                    },
+                    "lblSavAcc": {
+                        "@class": "com.viz.ide.model.segment.SimpleTextSegmentData",
+                        "text": "Salary Account "
+                    },
+                    "lblSavAmt": {
+                        "@class": "com.viz.ide.model.segment.SimpleTextSegmentData",
+                        "text": "990045XXXX"
+                    }
+                },
+                {
+                    "imgHome": {
+                        "@class": "com.viz.ide.model.segment.ImageSegmentData",
+                        "src": "home_icon_silhouette.png"
+                    },
+                    "imgNext": {
+                        "@class": "com.viz.ide.model.segment.ImageSegmentData",
+                        "src": "right__1_.png"
+                    },
+                    "lblACtAmt": {
+                        "@class": "com.viz.ide.model.segment.SimpleTextSegmentData",
+                        "text": "$12,450.75"
+                    },
+                    "lblPrimSavings": {
+                        "@class": "com.viz.ide.model.segment.SimpleTextSegmentData",
+                        "text": "Fd 2026"
+                    },
+                    "lblSavAcc": {
+                        "@class": "com.viz.ide.model.segment.SimpleTextSegmentData",
+                        "text": "Fixed Deposit"
+                    },
+                    "lblSavAmt": {
+                        "@class": "com.viz.ide.model.segment.SimpleTextSegmentData",
+                        "text": "556677XXXX"
+                    }
+                },
+                {
+                    "imgHome": {
+                        "@class": "com.viz.ide.model.segment.ImageSegmentData",
+                        "src": "home_icon_silhouette.png"
+                    },
+                    "imgNext": {
+                        "@class": "com.viz.ide.model.segment.ImageSegmentData",
+                        "src": "right__1_.png"
+                    },
+                    "lblACtAmt": {
+                        "@class": "com.viz.ide.model.segment.SimpleTextSegmentData",
+                        "text": "$12,450.75"
+                    },
+                    "lblPrimSavings": {
+                        "@class": "com.viz.ide.model.segment.SimpleTextSegmentData",
+                        "text": "Platinum Card"
+                    },
+                    "lblSavAcc": {
+                        "@class": "com.viz.ide.model.segment.SimpleTextSegmentData",
+                        "text": "Credit Card"
+                    },
+                    "lblSavAmt": {
+                        "@class": "com.viz.ide.model.segment.SimpleTextSegmentData",
+                        "text": "889900XXXX"
+                    }
+                }
+            ],
+            "isVisible": true,
+            "rowTemplate": "j97adace75e440a6bde4e1de431d1bc4",
+            "sectionHeaderTemplate": null,
+            "widgetDataMap": {
+                "flxAccInfo": "flxAccInfo",
+                "flxAmt": "flxAmt",
+                "flxBg": "flxBg",
+                "flxHome": "flxHome",
+                "flxHomeBg": "flxHomeBg",
+                "flxNext": "flxNext",
+                "imgHome": "imgHome",
+                "imgNext": "imgNext",
+                "lblACtAmt": "lblACtAmt",
+                "lblPrimSavings": "lblPrimSavings",
+                "lblSavAcc": "lblSavAcc",
+                "lblSavAmt": "lblSavAmt"
+            }
+        },
+        "b3": {
+            "data": [
+                {
+                    "imgHome": {
+                        "@class": "com.viz.ide.model.segment.ImageSegmentData",
+                        "src": "home_icon_silhouette.png"
+                    },
+                    "imgNext": {
+                        "@class": "com.viz.ide.model.segment.ImageSegmentData",
+                        "src": "right__1_.png"
+                    },
+                    "lblACtAmt": {
+                        "@class": "com.viz.ide.model.segment.SimpleTextSegmentData",
+                        "text": "$12,450.75"
+                    },
+                    "lblPrimSavings": {
+                        "@class": "com.viz.ide.model.segment.SimpleTextSegmentData",
+                        "text": "Primary Savings"
+                    },
+                    "lblSavAcc": {
+                        "@class": "com.viz.ide.model.segment.SimpleTextSegmentData",
+                        "text": "Savings Account "
+                    },
+                    "lblSavAmt": {
+                        "@class": "com.viz.ide.model.segment.SimpleTextSegmentData",
+                        "text": "123456XXXX"
+                    }
+                },
+                {
+                    "imgHome": {
+                        "@class": "com.viz.ide.model.segment.ImageSegmentData",
+                        "src": "home_icon_silhouette.png"
+                    },
+                    "imgNext": {
+                        "@class": "com.viz.ide.model.segment.ImageSegmentData",
+                        "src": "right__1_.png"
+                    },
+                    "lblACtAmt": {
+                        "@class": "com.viz.ide.model.segment.SimpleTextSegmentData",
+                        "text": "$12,450.75"
+                    },
+                    "lblPrimSavings": {
+                        "@class": "com.viz.ide.model.segment.SimpleTextSegmentData",
+                        "text": "Primary Savings"
+                    },
+                    "lblSavAcc": {
+                        "@class": "com.viz.ide.model.segment.SimpleTextSegmentData",
+                        "text": "Savings Account "
+                    },
+                    "lblSavAmt": {
+                        "@class": "com.viz.ide.model.segment.SimpleTextSegmentData",
+                        "text": "123456XXXX"
+                    }
+                },
+                {
+                    "imgHome": {
+                        "@class": "com.viz.ide.model.segment.ImageSegmentData",
+                        "src": "home_icon_silhouette.png"
+                    },
+                    "imgNext": {
+                        "@class": "com.viz.ide.model.segment.ImageSegmentData",
+                        "src": "right__1_.png"
+                    },
+                    "lblACtAmt": {
+                        "@class": "com.viz.ide.model.segment.SimpleTextSegmentData",
+                        "text": "$12,450.75"
+                    },
+                    "lblPrimSavings": {
+                        "@class": "com.viz.ide.model.segment.SimpleTextSegmentData",
+                        "text": "Primary Savings"
+                    },
+                    "lblSavAcc": {
+                        "@class": "com.viz.ide.model.segment.SimpleTextSegmentData",
+                        "text": "Savings Account "
+                    },
+                    "lblSavAmt": {
+                        "@class": "com.viz.ide.model.segment.SimpleTextSegmentData",
+                        "text": "123456XXXX"
+                    }
+                },
+                {
+                    "imgHome": {
+                        "@class": "com.viz.ide.model.segment.ImageSegmentData",
+                        "src": "home_icon_silhouette.png"
+                    },
+                    "imgNext": {
+                        "@class": "com.viz.ide.model.segment.ImageSegmentData",
+                        "src": "right__1_.png"
+                    },
+                    "lblACtAmt": {
+                        "@class": "com.viz.ide.model.segment.SimpleTextSegmentData",
+                        "text": "$12,450.75"
+                    },
+                    "lblPrimSavings": {
+                        "@class": "com.viz.ide.model.segment.SimpleTextSegmentData",
+                        "text": "Primary Savings"
+                    },
+                    "lblSavAcc": {
+                        "@class": "com.viz.ide.model.segment.SimpleTextSegmentData",
+                        "text": "Savings Account "
+                    },
+                    "lblSavAmt": {
+                        "@class": "com.viz.ide.model.segment.SimpleTextSegmentData",
+                        "text": "123456XXXX"
+                    }
+                },
+                {
+                    "imgHome": {
+                        "@class": "com.viz.ide.model.segment.ImageSegmentData",
+                        "src": "home_icon_silhouette.png"
+                    },
+                    "imgNext": {
+                        "@class": "com.viz.ide.model.segment.ImageSegmentData",
+                        "src": "right__1_.png"
+                    },
+                    "lblACtAmt": {
+                        "@class": "com.viz.ide.model.segment.SimpleTextSegmentData",
+                        "text": "$12,450.75"
+                    },
+                    "lblPrimSavings": {
+                        "@class": "com.viz.ide.model.segment.SimpleTextSegmentData",
+                        "text": "Primary Savings"
+                    },
+                    "lblSavAcc": {
+                        "@class": "com.viz.ide.model.segment.SimpleTextSegmentData",
+                        "text": "Savings Account "
+                    },
+                    "lblSavAmt": {
+                        "@class": "com.viz.ide.model.segment.SimpleTextSegmentData",
+                        "text": "123456XXXX"
+                    }
+                }
+            ],
+            "isVisible": true,
+            "rowTemplate": "j97adace75e440a6bde4e1de431d1bc4",
+            "sectionHeaderTemplate": null,
+            "widgetDataMap": {
+                "flxAccInfo": "flxAccInfo",
+                "flxAmt": "flxAmt",
+                "flxBg": "flxBg",
+                "flxHome": "flxHome",
+                "flxHomeBg": "flxHomeBg",
+                "flxNext": "flxNext",
+                "imgHome": "imgHome",
+                "imgNext": "imgNext",
+                "lblACtAmt": "lblACtAmt",
+                "lblPrimSavings": "lblPrimSavings",
+                "lblSavAcc": "lblSavAcc",
+                "lblSavAmt": "lblSavAmt"
+            }
+        }
+    },
+    "retaincontentalignment": false,
+    "retainflexpositionproperties": false,
+    "retainselection": false,
+    "rowTemplateId": "a54818537e804237b9d05c1ca6ea6b59",
+    "rowcounter": 4,
+    "rowexpandable": false,
+    "rowfocusskin": "sc7da77af15d4865a7cf0b102f8741b7",
+    "rowskin": "s88fa22c4eff483da91fc5db02653a09",
+    "rowtemplate": "flxrow1",
+    "screenlevelwidget": false,
+    "seccounter": 0,
+    "sectionHeaderTemplateId": null,
+    "sectionheaderskin": "s63dc8dc6e5b409da85639798de83543",
+    "sectionheadertemplate": null,
+    "selectedRows": null,
+    "selectedState": false,
+    "selectedindex": null,
+    "selectedindices": null,
+    "selecteditems": null,
+    "selectedsectionindex": 0,
+    "selectionbehavior": "default",
+    "separatorcolor": "aaaaaa00",
+    "separatorrequired": true,
+    "separatorthickness": 1,
+    "showscrollbars": false,
+    "viewtype": "tableview",
+    "vizProps": {},
+    "wType": "Segment",
+    "widgetalignment": 5,
+    "widgetdatamap": {
+        "flxAccInfo": "flxAccInfo",
+        "flxAmt": "flxAmt",
+        "flxBg": "flxBg",
+        "flxHome": "flxHome",
+        "flxNext": "flxNext",
+        "flxrow1": "flxrow1",
+        "imgHome": "imgHome",
+        "imgNext": "imgNext",
+        "lblAccNo": "lblAccNo",
+        "lblPriSav": "lblPriSav",
+        "lblSavAmt": "lblSavAmt",
+        "lblSavingsAcc": "lblSavingsAcc"
+    },
+    "zindex": 1
+}

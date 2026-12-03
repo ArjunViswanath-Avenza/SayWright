@@ -1,0 +1,19 @@
+{
+    "FP": {
+        "iphone": false,
+        "android": false,
+        "ipad": false,
+        "tabrcandroid": false,
+        "desktopweb": false
+    },
+    "general": {
+        "codeEditor": {},
+        "proxyConfig": {},
+        "remoteMACConfig": {},
+        "testRecorder": {
+            "port": 9111
+        },
+        "AllowLockManagementSettings": false
+    },
+    "build": {}
+}

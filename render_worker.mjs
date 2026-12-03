@@ -5,8 +5,8 @@ import readline from "node:readline";
 import { pathToFileURL } from "node:url";
 import path from "node:path";
 
-const here = path.dirname(new URL(import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, "$1"));
-const { convert } = await import(pathToFileURL(path.join(here, "..", "viz2react", "src", "convert.js")).href);
+import { VIZ2REACT } from "./paths.mjs";
+const { convert } = await import(pathToFileURL(path.join(VIZ2REACT, "src", "convert.js")).href);
 
 const rl = readline.createInterface({ input: process.stdin });
 let queue = Promise.resolve();

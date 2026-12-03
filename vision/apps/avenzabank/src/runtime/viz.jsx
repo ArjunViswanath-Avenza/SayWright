@@ -352,7 +352,7 @@ export function FormHost({ formId, context, navKey, View }) {
   }, [formId]);
   const formModel = fm.models.get(formId);
   // breakpoint overrides whenever the app is responsive (projectProperties enableResponsive) and the form has
-  // breakpoints. globalRespDesignEnabled false means the form uses its own breakpoints (KBZ frmLogin: b1-b4 with
+  // breakpoints. globalRespDesignEnabled false means the form uses its own breakpoints (a client frmLogin: b1-b4 with
   // b4 = 768), not that responsive design is off: frmLogin's desktop layout is in responsiveData.b1.
   const bp = app.responsive !== false && formModel.breakpointInfo ? bpKeyOf(formModel.breakpointInfo, width) : null;
   const value = {

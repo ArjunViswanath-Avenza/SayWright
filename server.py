@@ -27,8 +27,10 @@ import time
 import urllib.request
 
 HERE = pathlib.Path(__file__).resolve().parent
-VOICE = HERE.parent / "visualizer-voice"
-VIZ2REACT = HERE.parent / "viz2react"
+sys.path.insert(0, str(HERE))
+from deps import dep  # noqa: E402  (beside this folder when developed here, lib/ in a clone)
+VOICE = dep("visualizer-voice")
+VIZ2REACT = dep("viz2react")
 sys.path.insert(0, str(VOICE))
 
 import uvicorn  # noqa: E402
@@ -259,7 +261,7 @@ if os.environ.get("SAYWRIGHT_PROJECT") or not _complete(_start):
 if not _complete(_start):
     # e.g. a temp folder cleaned out under a test instance: forms/ left, themes gone -> every skin "does not exist"
     raise SystemExit(f"{_start} is not a complete Visualizer project (no projectProperties.json or themes/). "
-                     f"Restore it, or point SAYWRIGHT_PROJECT at a project.")
+                     f"Restore it, point SAYWRIGHT_PROJECT at a project, or on a new machine run setup.ps1 (it copies starter/AvenzaBank).")
 _load_project(_start)
 
 

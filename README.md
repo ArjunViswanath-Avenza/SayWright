@@ -4,6 +4,8 @@ A desktop app that builds Temenos Quantum Visualizer forms from speech. You talk
 
 ## Run
 
+**New machine?** Follow [SETUP.md](SETUP.md): clone, run `setup.ps1`, start.
+
 Double-click `Saywright.cmd`, or:
 
 ```bash

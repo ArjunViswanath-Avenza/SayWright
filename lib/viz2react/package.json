@@ -1,0 +1,14 @@
+{
+  "name": "viz2react",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Temenos Quantum Visualizer project -> React app converter (spike)",
+  "dependencies": {
+    "esbuild": "0.23.1",
+    "puppeteer-core": "23.3.0",
+    "react": "18.3.1",
+    "react-dom": "18.3.1",
+    "react-router-dom": "6.26.2"
+  }
+}

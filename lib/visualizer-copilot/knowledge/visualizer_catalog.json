@@ -1,0 +1,8552 @@
+{
+ "visualizer": "25.0.9",
+ "sources": [
+  "codegen/lib/bucketmap.json",
+  "codegen/lib/values_conv_map.js",
+  "codegen/lib/key_conv_map.js",
+  "project forms: AvenzaBank"
+ ],
+ "enums": {
+  "layouttype": {
+   "0": "constants.CONTAINER_LAYOUT_BOX",
+   "1": "constants.CONTAINER_LAYOUT_GRID",
+   "2": "kony.flex.FREE_FORM",
+   "3": "kony.flex.FLOW_HORIZONTAL",
+   "4": "kony.flex.FLOW_VERTICAL",
+   "5": "kony.flex.RESPONSIVE_GRID"
+  },
+  "contentalignment": {
+   "1": "constants.CONTENT_ALIGN_TOP_LEFT",
+   "2": "constants.CONTENT_ALIGN_TOP_CENTER",
+   "3": "constants.CONTENT_ALIGN_TOP_RIGHT",
+   "4": "constants.CONTENT_ALIGN_MIDDLE_LEFT",
+   "5": "constants.CONTENT_ALIGN_CENTER",
+   "6": "constants.CONTENT_ALIGN_MIDDLE_RIGHT",
+   "7": "constants.CONTENT_ALIGN_BOTTOM_LEFT",
+   "8": "constants.CONTENT_ALIGN_BOTTOM_CENTER",
+   "9": "constants.CONTENT_ALIGN_BOTTOM_RIGHT"
+  },
+  "autogrowmode": {
+   "0": "kony.flex.AUTOGROW_NONE",
+   "1": "kony.flex.AUTOGROW_HEIGHT"
+  },
+  "imagescalemode": {
+   "0": "constants.IMAGE_SCALE_MODE_FIT_TO_DIMENSIONS",
+   "1": "constants.IMAGE_SCALE_MODE_MAINTAIN_ASPECT_RATIO",
+   "2": "constants.IMAGE_SCALE_MODE_CROP"
+  },
+  "masterType": {
+   "0": "constants.MASTER_TYPE_DEFAULT",
+   "1": "constants.MASTER_TYPE_USERWIDGET"
+  }
+ },
+ "spec_attrs": {
+  "form": [
+   "layout",
+   "skin",
+   "pad",
+   "padpx",
+   "web",
+   "title",
+   "a11y",
+   "scroll",
+   "titleskin",
+   "visible",
+   "margin",
+   "breakpoints",
+   "viz"
+  ],
+  "flex": [
+   "layout",
+   "w",
+   "h",
+   "top",
+   "left",
+   "right",
+   "bottom",
+   "cx",
+   "cy",
+   "minw",
+   "minh",
+   "maxw",
+   "maxh",
+   "skin",
+   "fskin",
+   "visible",
+   "autogrow",
+   "clip",
+   "z",
+   "pad",
+   "padpx",
+   "web",
+   "a11y",
+   "respcfg",
+   "margin",
+   "scroll"
+  ],
+  "scrollflex": [
+   "layout",
+   "w",
+   "h",
+   "top",
+   "left",
+   "right",
+   "bottom",
+   "cx",
+   "cy",
+   "minw",
+   "minh",
+   "maxw",
+   "maxh",
+   "skin",
+   "fskin",
+   "visible",
+   "autogrow",
+   "clip",
+   "z",
+   "pad",
+   "padpx",
+   "web",
+   "a11y",
+   "scroll",
+   "margin"
+  ],
+  "label": [
+   "w",
+   "h",
+   "top",
+   "left",
+   "right",
+   "bottom",
+   "cx",
+   "cy",
+   "minw",
+   "minh",
+   "maxw",
+   "maxh",
+   "text",
+   "skin",
+   "visible",
+   "align",
+   "z",
+   "pad",
+   "padpx",
+   "web",
+   "a11y",
+   "tip",
+   "wrap",
+   "margin",
+   "i18n",
+   "xi18n"
+  ],
+  "richtext": [
+   "w",
+   "h",
+   "top",
+   "left",
+   "right",
+   "bottom",
+   "cx",
+   "cy",
+   "minw",
+   "minh",
+   "maxw",
+   "maxh",
+   "text",
+   "skin",
+   "visible",
+   "align",
+   "z",
+   "pad",
+   "padpx",
+   "web",
+   "a11y",
+   "i18n",
+   "xi18n",
+   "tip"
+  ],
+  "button": [
+   "w",
+   "h",
+   "top",
+   "left",
+   "right",
+   "bottom",
+   "cx",
+   "cy",
+   "minw",
+   "minh",
+   "maxw",
+   "maxh",
+   "text",
+   "skin",
+   "fskin",
+   "visible",
+   "align",
+   "z",
+   "pad",
+   "padpx",
+   "web",
+   "a11y",
+   "margin",
+   "i18n",
+   "xi18n",
+   "tip"
+  ],
+  "image": [
+   "w",
+   "h",
+   "top",
+   "left",
+   "right",
+   "bottom",
+   "cx",
+   "cy",
+   "minw",
+   "minh",
+   "maxw",
+   "maxh",
+   "src",
+   "skin",
+   "visible",
+   "z",
+   "pad",
+   "padpx",
+   "web",
+   "scale",
+   "a11y",
+   "loadimg",
+   "margin"
+  ],
+  "textbox": [
+   "w",
+   "h",
+   "top",
+   "left",
+   "right",
+   "bottom",
+   "cx",
+   "cy",
+   "minw",
+   "minh",
+   "maxw",
+   "maxh",
+   "text",
+   "placeholder",
+   "skin",
+   "fskin",
+   "visible",
+   "align",
+   "z",
+   "pad",
+   "padpx",
+   "web",
+   "secure",
+   "maxlen",
+   "a11y",
+   "tip",
+   "pskin",
+   "margin",
+   "kbd",
+   "i18n",
+   "xi18n",
+   "pi18n"
+  ],
+  "textarea": [
+   "w",
+   "h",
+   "top",
+   "left",
+   "right",
+   "bottom",
+   "cx",
+   "cy",
+   "minw",
+   "minh",
+   "maxw",
+   "maxh",
+   "text",
+   "placeholder",
+   "skin",
+   "fskin",
+   "visible",
+   "align",
+   "z",
+   "pad",
+   "padpx",
+   "web",
+   "maxlen",
+   "a11y",
+   "i18n",
+   "xi18n",
+   "tip",
+   "pi18n",
+   "pskin"
+  ],
+  "listbox": [
+   "w",
+   "h",
+   "top",
+   "left",
+   "right",
+   "bottom",
+   "cx",
+   "cy",
+   "minw",
+   "minh",
+   "maxw",
+   "maxh",
+   "skin",
+   "fskin",
+   "selected",
+   "visible",
+   "align",
+   "z",
+   "pad",
+   "padpx",
+   "web",
+   "items",
+   "a11y",
+   "placeholder",
+   "dropimg",
+   "margin",
+   "pi18n",
+   "pskin"
+  ],
+  "calendar": [
+   "w",
+   "h",
+   "top",
+   "left",
+   "right",
+   "bottom",
+   "cx",
+   "cy",
+   "minw",
+   "minh",
+   "maxw",
+   "maxh",
+   "placeholder",
+   "skin",
+   "fskin",
+   "visible",
+   "align",
+   "z",
+   "pad",
+   "padpx",
+   "web",
+   "a11y",
+   "margin",
+   "pi18n",
+   "pskin"
+  ],
+  "segment": [
+   "layout",
+   "w",
+   "h",
+   "top",
+   "left",
+   "right",
+   "bottom",
+   "cx",
+   "cy",
+   "minw",
+   "minh",
+   "maxw",
+   "maxh",
+   "rowskin",
+   "rowfskin",
+   "hdrskin",
+   "visible",
+   "autogrow",
+   "z",
+   "pad",
+   "padpx",
+   "web",
+   "template",
+   "header",
+   "datamap",
+   "sep",
+   "sepcolor",
+   "septhick",
+   "a11y",
+   "margin",
+   "items",
+   "viz"
+  ],
+  "component": [
+   "ref",
+   "master",
+   "data",
+   "w",
+   "h",
+   "top",
+   "left",
+   "right",
+   "bottom",
+   "cx",
+   "cy",
+   "minw",
+   "minh",
+   "maxw",
+   "maxh",
+   "skin",
+   "visible",
+   "layout",
+   "autogrow",
+   "clip",
+   "z",
+   "a11y"
+  ]
+ },
+ "widgets": {
+  "Button": {
+   "runtime_class": "Button",
+   "spec_type": "button",
+   "count": 15,
+   "runtime_properties": 50,
+   "properties": {
+    "@class": {
+     "runtime": null,
+     "dataType": null,
+     "default": null,
+     "enum": null,
+     "spec": null,
+     "used": 15,
+     "common_values": [
+      [
+       "\"com.kony.gen.viz.model.component.KVizButton\"",
+       15
+      ]
+     ]
+    },
+    "DNDConfig": {
+     "runtime": null,
+     "dataType": null,
+     "default": null,
+     "enum": null,
+     "spec": null,
+     "used": 15,
+     "common_values": [
+      [
+       "null",
+       15
+      ]
+     ]
+    },
+    "_height_": {
+     "runtime": "height",
+     "dataType": "string",
+     "default": null,
+     "enum": null,
+     "spec": "h",
+     "used": 15,
+     "common_values": [
+      [
+       "{\"type\": \"string\", \"value\": \"50dp\"}",
+       7
+      ],
+      [
+       "{\"type\": \"string\", \"value\": \"60dp\"}",
+       4
+      ],
+      [
+       "{\"type\": \"string\", \"value\": \"100%\"}",
+       3
+      ]
+     ]
+    },
+    "_left_": {
+     "runtime": "left",
+     "dataType": "string",
+     "default": null,
+     "enum": null,
+     "spec": "left",
+     "used": 14,
+     "common_values": [
+      [
+       "{\"type\": \"string\", \"value\": \"0dp\"}",
+       7
+      ],
+      [
+       "{\"type\": \"number\", \"value\": \"\"}",
+       2
+      ],
+      [
+       "{\"type\": \"string\", \"value\": \"53dp\"}",
+       1
+      ]
+     ]
+    },
+    "_margin_": {
+     "runtime": null,
+     "dataType": null,
+     "default": null,
+     "enum": null,
+     "spec": "margin",
+     "used": 15,
+     "common_values": [
+      [
+       "[6, 6, 6, 6]",
+       15
+      ]
+     ]
+    },
+    "_padding_": {
+     "runtime": "padding",
+     "dataType": "object",
+     "default": null,
+     "enum": null,
+     "spec": "pad",
+     "used": 15,
+     "common_values": [
+      [
+       "[0, 0, 0, 0]",
+       15
+      ]
+     ]
+    },
+    "_right_": {
+     "runtime": "right",
+     "dataType": "string",
+     "default": null,
+     "enum": null,
+     "spec": "right",
+     "used": 5,
+     "common_values": [
+      [
+       "{\"type\": \"string\", \"value\": \"0\"}",
+       1
+      ],
+      [
+       "{\"type\": \"string\", \"value\": \"30dp\"}",
+       1
+      ],
+      [
+       "{\"type\": \"number\", \"value\": \"\"}",
+       1
+      ]
+     ]
+    },
+    "_skin_": {
+     "runtime": "skin",
+     "dataType": "string",
+     "default": null,
+     "enum": null,
+     "spec": "skin",
+     "used": 15,
+     "common_values": [
+      [
+       "\"s100c6d0bc2f41a0b209a9e7a947df0d\"",
+       5
+      ],
+      [
+       "\"s01575501bae4b55b991c903e35395e4\"",
+       2
+      ],
+      [
+       "\"sb52da56f1d346c89ce95ad187c57d56\"",
+       2
+      ]
+     ]
+    },
+    "_text_": {
+     "runtime": "text",
+     "dataType": "string",
+     "default": null,
+     "enum": null,
+     "spec": "text",
+     "used": 15,
+     "common_values": [
+      [
+       "\"Button\"",
+       4
+      ],
+      [
+       "\"Replace\"",
+       2
+      ],
+      [
+       "\"Another transfer\"",
+       1
+      ]
+     ]
+    },
+    "_top_": {
+     "runtime": "top",
+     "dataType": "string",
+     "default": null,
+     "enum": null,
+     "spec": "top",
+     "used": 15,
+     "common_values": [
+      [
+       "{\"type\": \"string\", \"value\": \"0dp\"}",
+       5
+      ],
+      [
+       "{\"type\": \"string\", \"value\": \"20dp\"}",
+       3
+      ],
+      [
+       "{\"type\": \"string\", \"value\": \"16dp\"}",
+       1
+      ]
+     ]
+    },
+    "_width_": {
+     "runtime": "width",
+     "dataType": "string",
+     "default": null,
+     "enum": null,
+     "spec": "w",
+     "used": 15,
+     "common_values": [
+      [
+       "{\"type\": \"string\", \"value\": \"300dp\"}",
+       4
+      ],
+      [
+       "{\"type\": \"string\", \"value\": \"100%\"}",
+       4
+      ],
+      [
+       "{\"type\": \"string\", \"value\": \"250dp\"}",
+       1
+      ]
+     ]
+    },
+    "canUpdateUI": {
+     "runtime": null,
+     "dataType": null,
+     "default": null,
+     "enum": null,
+     "spec": null,
+     "used": 15,
+     "common_values": [
+      [
+       "true",
+       15
+      ]
+     ]
+    },
+    "centerx": {
+     "runtime": "centerX",
+     "dataType": "string",
+     "default": null,
+     "enum": null,
+     "spec": "cx",
+     "used": 4,
+     "common_values": [
+      [
+       "{\"type\": \"number\", \"value\": \"\"}",
+       3
+      ],
+      [
+       "{\"type\": \"string\", \"value\": \"50%\"}",
+       1
+      ]
+     ]
+    },
+    "centery": {
+     "runtime": "centerY",
+     "dataType": "string",
+     "default": null,
+     "enum": null,
+     "spec": "cy",
+     "used": 5,
+     "common_values": [
+      [
+       "{\"type\": \"string\", \"value\": \"50%\"}",
+       3
+      ],
+      [
+       "{\"type\": \"number\", \"value\": \"\"}",
+       2
+      ]
+     ]
+    },
+    "containerweight": {
+     "runtime": null,
+     "dataType": null,
+     "default": null,
+     "enum": null,
+     "spec": null,
+     "used": 15,
+     "common_values": [
+      [
+       "100",
+       15
+      ]
+     ]
+    },
+    "contentalignment": {
+     "runtime": "contentAlignment",
+     "dataType": "ref",
+     "default": "constants.CONTENT_ALIGN_CENTER",
+     "enum": {
+      "1": "constants.CONTENT_ALIGN_TOP_LEFT",
+      "2": "constants.CONTENT_ALIGN_TOP_CENTER",
+      "3": "constants.CONTENT_ALIGN_TOP_RIGHT",
+      "4": "constants.CONTENT_ALIGN_MIDDLE_LEFT",
+      "5": "constants.CONTENT_ALIGN_CENTER",
+      "6": "constants.CONTENT_ALIGN_MIDDLE_RIGHT",
+      "7": "constants.CONTENT_ALIGN_BOTTOM_LEFT",
+      "8": "constants.CONTENT_ALIGN_BOTTOM_CENTER",
+      "9": "constants.CONTENT_ALIGN_BOTTOM_RIGHT"
+     },
+     "spec": "align",
+     "used": 15,
+     "common_values": [
+      [
+       "5",
+       15
+      ]
+     ]
+    },
+    "displaytext": {
+     "runtime": "displayText",
+     "dataType": "boolean",
+     "default": "true",
+     "enum": null,
+     "spec": null,
+     "used": 15,
+     "common_values": [
+      [
+       "true",
+       15
+      ]
+     ]
+    },
+    "focusskin": {
+     "runtime": "focusSkin",
+     "dataType": "string",
+     "default": null,
+     "enum": null,
+     "spec": "fskin",
+     "used": 15,
+     "common_values": [
+      [
+       "\"sebb8da9cae845b7937327af2fecec1c\"",
+       8
+      ],
+      [
+       "\"sc51d83a01164428b124a1dbbdcf494b\"",
+       5
+      ],
+      [
+       "\"s48281d315f04a599f1dddee5db55c69\"",
+       2
+      ]
+     ]
+    },
+    "id": {
+     "runtime": "id",
+     "dataType": "string",
+     "default": null,
+     "enum": null,
+     "spec": null,
+     "used": 15,
+     "common_values": [
+      [
+       "\"btnBack\"",
+       2
+      ],
+      [
+       "\"btnContinue\"",
+       2
+      ],
+      [
+       "\"btnAnotherTransfer\"",
+       1
+      ]
+     ]
+    },
+    "info": {
+     "runtime": null,
+     "dataType": null,
+     "default": null,
+     "enum": null,
+     "spec": null,
+     "used": 15,
+     "common_values": [
+      [
+       "null",
+       15
+      ]
+     ]
+    },
+    "iscustomlayout": {
+     "runtime": null,
+     "dataType": null,
+     "default": null,
+     "enum": null,
+     "spec": null,
+     "used": 15,
+     "common_values": [
+      [
+       "false",
+       15
+      ]
+     ]
+    },
+    "isvisible": {
+     "runtime": "isVisible",
+     "dataType": "boolean",
+     "default": null,
+     "enum": null,
+     "spec": "visible",
+     "used": 15,
+     "common_values": [
+      [
+       "true",
+       15
+      ]
+     ]
+    },
+    "kuid": {
+     "runtime": null,
+     "dataType": null,
+     "default": null,
+     "enum": null,
+     "spec": null,
+     "used": 15,
+     "common_values": [
+      [
+       "\"fcee9bb49406409cb528278c0fd216fa\"",
+       1
+      ],
+      [
+       "\"ac7a3665a77c4f70b62b78e1438c932f\"",
+       1
+      ],
+      [
+       "\"i5d616814542440591370e147c15560b\"",
+       1
+      ]
+     ]
+    },
+    "name": {
+     "runtime": null,
+     "dataType": null,
+     "default": null,
+     "enum": null,
+     "spec": null,
+     "used": 15,
+     "common_values": [
+      [
+       "\"kony.ui.Button\"",
+       15
+      ]
+     ]
+    },
+    "parent": {
+     "runtime": null,
+     "dataType": null,
+     "default": null,
+     "enum": null,
+     "spec": null,
+     "used": 15,
+     "common_values": [
+      [
+       "\"flxButton\"",
+       4
+      ],
+      [
+       "\"flxButtons\"",
+       2
+      ],
+      [
+       "\"flxContinueback\"",
+       2
+      ]
+     ]
+    },
+    "pf": {
+     "runtime": null,
+     "dataType": null,
+     "default": null,
+     "enum": null,
+     "spec": null,
+     "used": 15,
+     "common_values": [
+      [
+       "\"frmIdentitydocuments\"",
+       5
+      ],
+      [
+       "\"frmAcknowledgement\"",
+       4
+      ],
+      [
+       "\"frmPersonalDetails\"",
+       2
+      ]
+     ]
+    },
+    "responsiveData": {
+     "runtime": null,
+     "dataType": null,
+     "default": null,
+     "enum": null,
+     "spec": null,
+     "used": 11,
+     "common_values": [
+      [
+       "{\"b1\": {\"centerY\": {\"type\": \"string\", \"value\": \"50%\"}, \"width\": {\"type\": \"str...",
+       1
+      ],
+      [
+       "{\"b3\": {\"left\": {\"type\": \"string\", \"value\": \"0dp\"}, \"skin\": \"s100c6d0bc2f41a0...",
+       1
+      ],
+      [
+       "{\"b1\": {\"centerY\": {\"type\": \"string\", \"value\": \"50%\"}, \"width\": {\"type\": \"str...",
+       1
+      ]
+     ]
+    },
+    "retaincontentalignment": {
+     "runtime": "retainContentAlignment",
+     "dataType": "boolean",
+     "default": null,
+     "enum": null,
+     "spec": null,
+     "used": 15,
+     "common_values": [
+      [
+       "false",
+       15
+      ]
+     ]
+    },
+    "retainflexpositionproperties": {
+     "runtime": "retainFlexPositionProperties",
+     "dataType": "boolean",
+     "default": null,
+     "enum": null,
+     "spec": null,
+     "used": 15,
+     "common_values": [
+      [
+       "false",
+       15
+      ]
+     ]
+    },
+    "wType": {
+     "runtime": null,
+     "dataType": null,
+     "default": null,
+     "enum": null,
+     "spec": null,
+     "used": 15,
+     "common_values": [
+      [
+       "\"Button\"",
+       15
+      ]
+     ]
+    },
+    "zindex": {
+     "runtime": "zIndex",
+     "dataType": "number",
+     "default": null,
+     "enum": null,
+     "spec": "z",
+     "used": 15,
+     "common_values": [
+      [
+       "1",
+       15
+      ]
+     ]
+    }
+   }
+  },
+  "Calendar": {
+   "runtime_class": "Calendar",
+   "spec_type": "calendar",
+   "count": 1,
+   "runtime_properties": 64,
+   "properties": {
+    "@class": {
+     "runtime": null,
+     "dataType": null,
+     "default": null,
+     "enum": null,
+     "spec": null,
+     "used": 1,
+     "common_values": [
+      [
+       "\"com.kony.gen.viz.model.component.KVizDateField\"",
+       1
+      ]
+     ]
+    },
+    "DNDConfig": {
+     "runtime": null,
+     "dataType": null,
+     "default": null,
+     "enum": null,
+     "spec": null,
+     "used": 1,
+     "common_values": [
+      [
+       "null",
+       1
+      ]
+     ]
+    },
+    "Image": {
+     "runtime": null,
+     "dataType": null,
+     "default": null,
+     "enum": null,
+     "spec": null,
+     "used": 1,
+     "common_values": [
+      [
+       "\"calbtn.png\"",
+       1
+      ]
+     ]
+    },
+    "__id": {
+     "runtime": "id",
+     "dataType": "string",
+     "default": null,
+     "enum": null,
+     "spec": null,
+     "used": 1,
+     "common_values": [
+      [
+       "\"frmPersonalDetails_Calendar0f12875d05ef941\"",
+       1
+      ]
+     ]
+    },
+    "__input": {
+     "runtime": null,
+     "dataType": null,
+     "default": null,
+     "enum": null,
+     "spec": null,
+     "used": 1,
+     "common_values": [
+      [
+       "\"Calendar0f12875d05ef941\"",
+       1
+      ]
+     ]
+    },
+    "_data_": {
+     "runtime": null,
+     "dataType": null,
+     "default": null,
+     "enum": null,
+     "spec": null,
+     "used": 1,
+     "common_values": [
+      [
+       "null",
+       1
+      ]
+     ]
+    },
+    "_date_": {
+     "runtime": null,
+     "dataType": null,
+     "default": null,
+     "enum": null,
+     "spec": null,
+     "used": 1,
+     "common_values": [
+      [
+       "\"13/10/2026\"",
+       1
+      ]
+     ]
+    },
+    "_height_": {
+     "runtime": "height",
+     "dataType": "string",
+     "default": null,
+     "enum": null,
+     "spec": "h",
+     "used": 1,
+     "common_values": [
+      [
+       "{\"type\": \"string\", \"value\": \"60dp\"}",
+       1
+      ]
+     ]
+    },
+    "_left_": {
+     "runtime": "left",
+     "dataType": "string",
+     "default": null,
+     "enum": null,
+     "spec": "left",
+     "used": 1,
+     "common_values": [
+      [
+       "{\"type\": \"string\", \"value\": \"0dp\"}",
+       1
+      ]
+     ]
+    },
+    "_margin_": {
+     "runtime": null,
+     "dataType": null,
+     "default": null,
+     "enum": null,
+     "spec": "margin",
+     "used": 1,
+     "common_values": [
+      [
+       "[0, 0, 0, 0]",
+       1
+      ]
+     ]
+    },
+    "_padding_": {
+     "runtime": "padding",
+     "dataType": "object",
+     "default": null,
+     "enum": null,
+     "spec": "pad",
+     "used": 1,
+     "common_values": [
+      [
+       "[0, 0, 0, 0]",
+       1
+      ]
+     ]
+    },
+    "_placeholder_": {
+     "runtime": "placeholder",
+     "dataType": "string",
+     "default": null,
+     "enum": null,
+     "spec": "placeholder",
+     "used": 1,
+     "common_values": [
+      [
+       "\"\"",
+       1
+      ]
+     ]
+    },
+    "_skin_": {
+     "runtime": "skin",
+     "dataType": "string",
+     "default": null,
+     "enum": null,
+     "spec": "skin",
+     "used": 1,
+     "common_values": [
+      [
+       "\"sd728793f0d2459d8c74bfac2bd17400\"",
+       1
+      ]
+     ]
+    },
+    "_top_": {
+     "runtime": "top",
+     "dataType": "string",
+     "default": null,
+     "enum": null,
+     "spec": "top",
+     "used": 1,
+     "common_values": [
+      [
+       "{\"type\": \"string\", \"value\": \"35dp\"}",
+       1
+      ]
+     ]
+    },
+    "_width_": {
+     "runtime": "width",
+     "dataType": "string",
+     "default": null,
+     "enum": null,
+     "spec": "w",
+     "used": 1,
+     "common_values": [
+      [
+       "{\"type\": \"string\", \"value\": \"100%\"}",
+       1
+      ]
+     ]
+    },
+    "advview": {
+     "runtime": null,
+     "dataType": null,
+     "default": null,
+     "enum": null,
+     "spec": null,
+     "used": 1,
+     "common_values": [
+      [
+       "\"default\"",
+       1
+      ]
+     ]
+    },
+    "calendaricon": {
+     "runtime": "calendarIcon",
+     "dataType": "string",
+     "default": null,
+     "enum": null,
+     "spec": null,
+     "used": 1,
+     "common_values": [
+      [
+       "\"calbtn.png\"",
+       1
+      ]
+     ]
+    },
+    "canUpdateUI": {
+     "runtime": null,
+     "dataType": null,
+     "default": null,
+     "enum": null,
+     "spec": null,
+     "used": 1,
+     "common_values": [
+      [
+       "true",
+       1
+      ]
+     ]
+    },
+    "containerweight": {
+     "runtime": null,
+     "dataType": null,
+     "default": null,
+     "enum": null,
+     "spec": null,
+     "used": 1,
+     "common_values": [
+      [
+       "100",
+       1
+      ]
+     ]
+    },
+    "contentalignment": {
+     "runtime": "contentAlignment",
+     "dataType": "ref",
+     "default": "constants.CONTENT_ALIGN_MIDDLE_LEFT",
+     "enum": {
+      "1": "constants.CONTENT_ALIGN_TOP_LEFT",
+      "2": "constants.CONTENT_ALIGN_TOP_CENTER",
+      "3": "constants.CONTENT_ALIGN_TOP_RIGHT",
+      "4": "constants.CONTENT_ALIGN_MIDDLE_LEFT",
+      "5": "constants.CONTENT_ALIGN_CENTER",
+      "6": "constants.CONTENT_ALIGN_MIDDLE_RIGHT",
+      "7": "constants.CONTENT_ALIGN_BOTTOM_LEFT",
+      "8": "constants.CONTENT_ALIGN_BOTTOM_CENTER",
+      "9": "constants.CONTENT_ALIGN_BOTTOM_RIGHT"
+     },
+     "spec": "align",
+     "used": 1,
+     "common_values": [
+      [
+       "5",
+       1
+      ]
+     ]
+    },
+    "datecomponents": {
+     "runtime": "dateComponents",
+     "dataType": "object",
+     "default": null,
+     "enum": null,
+     "spec": null,
+     "used": 1,
+     "common_values": [
+      [
+       "[13, 10, 2026, 0, 0, 0]",
+       1
+      ]
+     ]
+    },
+    "dateeditable": {
+     "runtime": null,
+     "dataType": null,
+     "default": null,
+     "enum": null,
+     "spec": null,
+     "used": 1,
+     "common_values": [
+      [
+       "true",
+       1
+      ]
+     ]
+    },
+    "dateformat": {
+     "runtime": "dateFormat",
+     "dataType": "string",
+     "default": null,
+     "enum": null,
+     "spec": null,
+     "used": 1,
+     "common_values": [
+      [
+       "\"dd/MM/yyyy\"",
+       1
+      ]
+     ]
+    },
+    "datesGroup": {
+     "runtime": null,
+     "dataType": null,
+     "default": null,
+     "enum": null,
+     "spec": null,
+     "used": 1,
+     "common_values": [
+      [
+       "[]",
+       1
+      ]
+     ]
+    },
+    "datesState": {
+     "runtime": null,
+     "dataType": null,
+     "default": null,
+     "enum": null,
+     "spec": null,
+     "used": 1,
+     "common_values": [
+      [
+       "0",
+       1
+      ]
+     ]
+    },
+    "day": {
+     "runtime": "day",
+     "dataType": "number",
+     "default": null,
+     "enum": null,
+     "spec": null,
+     "used": 1,
+     "common_values": [
+      [
+       "13",
+       1
+      ]
+     ]
+    },
+    "daytextalignmentincell": {
+     "runtime": null,
+     "dataType": null,
+     "default": null,
+     "enum": {
+      "1": "constants.CONTENT_ALIGN_TOP_LEFT",
+      "2": "constants.CONTENT_ALIGN_TOP_CENTER",
+      "3": "constants.CONTENT_ALIGN_TOP_RIGHT",
+      "4": "constants.CONTENT_ALIGN_MIDDLE_LEFT",
+      "5": "constants.CONTENT_ALIGN_CENTER",
+      "6": "constants.CONTENT_ALIGN_MIDDLE_RIGHT",
+      "7": "constants.CONTENT_ALIGN_BOTTOM_LEFT",
+      "8": "constants.CONTENT_ALIGN_BOTTOM_CENTER",
+      "9": "constants.CONTENT_ALIGN_BOTTOM_RIGHT"
+     },
+     "spec": null,
+     "used": 1,
+     "common_values": [
+      [
+       "5",
+       1
+      ]
+     ]
+    },
+    "displayedMonths": {
+     "runtime": null,
+     "dataType": null,
+     "default": null,
+     "enum": null,
+     "spec": null,
+     "used": 1,
+     "common_values": [
+      [
+       "[10, 2026]",
+       1
+      ]
+     ]
+    },
+    "entereddate": {
+     "runtime": null,
+     "dataType": null,
+     "default": null,
+     "enum": null,
+     "spec": null,
+     "used": 1,
+     "common_values": [
+      [
+       "[13, 10, 2026, 0, 0, 0]",
+       1
+      ]
+     ]
+    },
+    "format": {
+     "runtime": null,
+     "dataType": null,
+     "default": null,
+     "enum": null,
+     "spec": null,
+     "used": 1,
+     "common_values": [
+      [
+       "\"dd/MM/yyyy\"",
+       1
+      ]
+     ]
+    },
+    "formatteddate": {
+     "runtime": "formattedDate",
+     "dataType": "string",
+     "default": null,
+     "enum": null,
+     "spec": null,
+     "used": 1,
+     "common_values": [
+      [
+       "\"13/10/2026\"",
+       1
+      ]
+     ]
+    },
+    "hidedaysheader": {
+     "runtime": null,
+     "dataType": null,
+     "default": null,
+     "enum": null,
+     "spec": null,
+     "used": 1,
+     "common_values": [
+      [
+       "false",
+       1
+      ]
+     ]
+    },
+    "hidemonthsheader": {
+     "runtime": null,
+     "dataType": null,
+     "default": null,
+     "enum": null,
+     "spec": null,
+     "used": 1,
+     "common_values": [
+      [
+       "false",
+       1
+      ]
+     ]
+    },
+    "hour": {
+     "runtime": "hour",
+     "dataType": "number",
+     "default": null,
+     "enum": null,
+     "spec": null,
+     "used": 1,
+     "common_values": [
+      [
+       "0",
+       1
+      ]
+     ]
+    },
+    "id": {
+     "runtime": "id",
+     "dataType": "string",
+     "default": null,
+     "enum": null,
+     "spec": null,
+     "used": 1,
+     "common_values": [
+      [
+       "\"calDOB\"",
+       1
+      ]
+     ]
+    },
+    "info": {
+     "runtime": null,
+     "dataType": null,
+     "default": null,
+     "enum": null,
+     "spec": null,
+     "used": 1,
+     "common_values": [
+      [
+       "null",
+       1
+      ]
+     ]
+    },
+    "iscustomlayout": {
+     "runtime": null,
+     "dataType": null,
+     "default": null,
+     "enum": null,
+     "spec": null,
+     "used": 1,
+     "common_values": [
+      [
+       "false",
+       1
+      ]
+     ]
+    },
+    "isvisible": {
+     "runtime": "isVisible",
+     "dataType": "boolean",
+     "default": "true",
+     "enum": null,
+     "spec": "visible",
+     "used": 1,
+     "common_values": [
+      [
+       "true",
+       1
+      ]
+     ]
+    },
+    "kuid": {
+     "runtime": null,
+     "dataType": null,
+     "default": null,
+     "enum": null,
+     "spec": null,
+     "used": 1,
+     "common_values": [
+      [
+       "\"b0575dafc5c74c8e89d3b48afec4ace5\"",
+       1
+      ]
+     ]
+    },
+    "minutes": {
+     "runtime": "minutes",
+     "dataType": "number",
+     "default": null,
+     "enum": null,
+     "spec": null,
+     "used": 1,
+     "common_values": [
+      [
+       "0",
+       1
+      ]
+     ]
+    },
+    "month": {
+     "runtime": "month",
+     "dataType": "number",
+     "default": null,
+     "enum": null,
+     "spec": null,
+     "used": 1,
+     "common_values": [
+      [
+       "10",
+       1
+      ]
+     ]
+    },
+    "monthsinrow": {
+     "runtime": null,
+     "dataType": null,
+     "default": null,
+     "enum": null,
+     "spec": null,
+     "used": 1,
+     "common_values": [
+      [
+       "3",
+       1
+      ]
+     ]
+    },
+    "name": {
+     "runtime": null,
+     "dataType": null,
+     "default": null,
+     "enum": null,
+     "spec": null,
+     "used": 1,
+     "common_values": [
+      [
+       "\"kony.ui.Calendar\"",
+       1
+      ]
+     ]
+    },
+    "navigatorAlert": {
+     "runtime": null,
+     "dataType": null,
+     "default": null,
+     "enum": null,
+     "spec": null,
+     "used": 1,
+     "common_values": [
+      [
+       "\"Invalid Selection\"",
+       1
+      ]
+     ]
+    },
+    "noofmonths": {
+     "runtime": null,
+     "dataType": null,
+     "default": null,
+     "enum": null,
+     "spec": null,
+     "used": 1,
+     "common_values": [
+      [
+       "1",
+       1
+      ]
+     ]
+    },
+    "pagedate": {
+     "runtime": null,
+     "dataType": null,
+     "default": null,
+     "enum": null,
+     "spec": null,
+     "used": 1,
+     "common_values": [
+      [
+       "\"/2026\"",
+       1
+      ]
+     ]
+    },
+    "parent": {
+     "runtime": null,
+     "dataType": null,
+     "default": null,
+     "enum": null,
+     "spec": null,
+     "used": 1,
+     "common_values": [
+      [
+       "\"flxDOB\"",
+       1
+      ]
+     ]
+    },
+    "pf": {
+     "runtime": null,
+     "dataType": null,
+     "default": null,
+     "enum": null,
+     "spec": null,
+     "used": 1,
+     "common_values": [
+      [
+       "\"frmPersonalDetails\"",
+       1
+      ]
+     ]
+    },
+    "popupHeight": {
+     "runtime": null,
+     "dataType": null,
+     "default": null,
+     "enum": null,
+     "spec": null,
+     "used": 1,
+     "common_values": [
+      [
+       "\"auto\"",
+       1
+      ]
+     ]
+    },
+    "popupWidth": {
+     "runtime": null,
+     "dataType": null,
+     "default": null,
+     "enum": null,
+     "spec": null,
+     "used": 1,
+     "common_values": [
+      [
+       "\"auto\"",
+       1
+      ]
+     ]
+    },
+    "retaincontentalignment": {
+     "runtime": "retainContentAlignment",
+     "dataType": "boolean",
+     "default": null,
+     "enum": null,
+     "spec": null,
+     "used": 1,
+     "common_values": [
+      [
+       "false",
+       1
+      ]
+     ]
+    },
+    "retainflexpositionproperties": {
+     "runtime": "retainFlexPositionProperties",
+     "dataType": "boolean",
+     "default": null,
+     "enum": null,
+     "spec": null,
+     "used": 1,
+     "common_values": [
+      [
+       "false",
+       1
+      ]
+     ]
+    },
+    "seconds": {
+     "runtime": "seconds",
+     "dataType": "number",
+     "default": null,
+     "enum": null,
+     "spec": null,
+     "used": 1,
+     "common_values": [
+      [
+       "0",
+       1
+      ]
+     ]
+    },
+    "selectdate": {
+     "runtime": null,
+     "dataType": null,
+     "default": null,
+     "enum": null,
+     "spec": null,
+     "used": 1,
+     "common_values": [
+      [
+       "\"//2026\"",
+       1
+      ]
+     ]
+    },
+    "startDay": {
+     "runtime": null,
+     "dataType": null,
+     "default": null,
+     "enum": null,
+     "spec": null,
+     "used": 1,
+     "common_values": [
+      [
+       "0",
+       1
+      ]
+     ]
+    },
+    "viewtype": {
+     "runtime": "viewType",
+     "dataType": "ref",
+     "default": "constants.CALENDAR_VIEW_TYPE_DEFAULT",
+     "enum": {
+      "default": "constants.CALENDAR_VIEW_TYPE_DEFAULT",
+      "popup": "constants.CALENDAR_VIEW_TYPE_GRID_POPUP",
+      "onscreen": "constants.CALENDAR_VIEW_TYPE_GRID_ONSCREEN",
+      "inline": "constants.CALENDAR_VIEW_TYPE_LISTBOXES_ONSCREEN",
+      "wheelpopup": "constants.CALENDAR_VIEW_TYPE_WHEEL_POPUP",
+      "metro": "constants.CALENDAR_VIEW_TYPE_METRO",
+      "wheelonscreen": "constants.CALENDAR_VIEW_TYPE_WHEEL_ONSCREEN"
+     },
+     "spec": null,
+     "used": 1,
+     "common_values": [
+      [
+       "\"default\"",
+       1
+      ]
+     ]
+    },
+    "wType": {
+     "runtime": null,
+     "dataType": null,
+     "default": null,
+     "enum": null,
+     "spec": null,
+     "used": 1,
+     "common_values": [
+      [
+       "\"Calendar\"",
+       1
+      ]
+     ]
+    },
+    "widgetalignment": {
+     "runtime": null,
+     "dataType": null,
+     "default": null,
+     "enum": null,
+     "spec": null,
+     "used": 1,
+     "common_values": [
+      [
+       "5",
+       1
+      ]
+     ]
+    },
+    "widths": {
+     "runtime": null,
+     "dataType": null,
+     "default": null,
+     "enum": null,
+     "spec": null,
+     "used": 1,
+     "common_values": [
+      [
+       "[\"14.2857%;\", \"14.2857%;\", \"14.2857%;\", \"14.2857%;\", \"14.2857%;\", \"14.2857%;\"...",
+       1
+      ]
+     ]
+    },
+    "year": {
+     "runtime": "year",
+     "dataType": "number",
+     "default": null,
+     "enum": null,
+     "spec": null,
+     "used": 1,
+     "common_values": [
+      [
+       "2026",
+       1
+      ]
+     ]
+    },
+    "zindex": {
+     "runtime": "zIndex",
+     "dataType": "number",
+     "default": null,
+     "enum": null,
+     "spec": "z",
+     "used": 1,
+     "common_values": [
+      [
+       "1",
+       1
+      ]
+     ]
+    }
+   }
+  },
+  "FlexContainer": {
+   "runtime_class": "FlexContainer",
+   "spec_type": "flex",
+   "count": 142,
+   "runtime_properties": 70,
+   "properties": {
+    "DNDConfig": {
+     "runtime": null,
+     "dataType": null,
+     "default": null,
+     "enum": null,
+     "spec": null,
+     "used": 142,
+     "common_values": [
+      [
+       "null",
+       142
+      ]
+     ]
+    },
+    "_bottom_": {
+     "runtime": "bottom",
+     "dataType": "string",
+     "default": null,
+     "enum": null,
+     "spec": "bottom",
+     "used": 5,
+     "common_values": [
+      [
+       "{\"type\": \"string\", \"value\": \"0dp\"}",
+       2
+      ],
+      [
+       "{\"type\": \"number\", \"value\": \"\"}",
+       1
+      ],
+      [
+       "{\"type\": \"string\", \"value\": \"25dp\"}",
+       1
+      ]
+     ]
+    },
+    "_height_": {
+     "runtime": "height",
+     "dataType": "string",
+     "default": null,
+     "enum": null,
+     "spec": "h",
+     "used": 142,
+     "common_values": [
+      [
+       "{\"type\": \"string\", \"value\": \"220dp\"}",
+       14
+      ],
+      [
+       "{\"type\": \"string\", \"value\": \"80dp\"}",
+       12
+      ],
+      [
+       "{\"type\": \"string\", \"value\": \"100dp\"}",
+       11
+      ]
+     ]
+    },
+    "_left_": {
+     "runtime": "left",
+     "dataType": "string",
+     "default": null,
+     "enum": null,
+     "spec": "left",
+     "used": 136,
+     "common_values": [
+      [
+       "{\"type\": \"string\", \"value\": \"0dp\"}",
+       60
+      ],
+      [
+       "{\"type\": \"string\", \"value\": \"45dp\"}",
+       8
+      ],
+      [
+       "{\"type\": \"string\", \"value\": \"24dp\"}",
+       6
+      ]
+     ]
+    },
+    "_margin_": {
+     "runtime": null,
+     "dataType": null,
+     "default": null,
+     "enum": null,
+     "spec": "margin",
+     "used": 142,
+     "common_values": [
+      [
+       "[0, 0, 0, 0]",
+       142
+      ]
+     ]
+    },
+    "_orientation_": {
+     "runtime": null,
+     "dataType": null,
+     "default": null,
+     "enum": null,
+     "spec": null,
+     "used": 142,
+     "common_values": [
+      [
+       "6",
+       142
+      ]
+     ]
+    },
+    "_padding_": {
+     "runtime": "padding",
+     "dataType": "object",
+     "default": null,
+     "enum": null,
+     "spec": "pad",
+     "used": 142,
+     "common_values": [
+      [
+       "[0, 0, 0, 0]",
+       142
+      ]
+     ]
+    },
+    "_percent_": {
+     "runtime": null,
+     "dataType": null,
+     "default": null,
+     "enum": null,
+     "spec": null,
+     "used": 142,
+     "common_values": [
+      [
+       "true",
+       142
+      ]
+     ]
+    },
+    "_right_": {
+     "runtime": "right",
+     "dataType": "string",
+     "default": null,
+     "enum": null,
+     "spec": "right",
+     "used": 16,
+     "common_values": [
+      [
+       "{\"type\": \"number\", \"value\": \"\"}",
+       6
+      ],
+      [
+       "{\"type\": \"string\", \"value\": \"0\"}",
+       4
+      ],
+      [
+       "{\"type\": \"string\", \"value\": \"0dp\"}",
+       2
+      ]
+     ]
+    },
+    "_skin_": {
+     "runtime": "skin",
+     "dataType": "string",
+     "default": null,
+     "enum": null,
+     "spec": "skin",
+     "used": 142,
+     "common_values": [
+      [
+       "\"se2378f36ddf49cbb6fc2b9329ed14a5\"",
+       66
+      ],
+      [
+       "\"s1e8c158e45a4a859817d34685dccf5e\"",
+       9
+      ],
+      [
+       "\"s8e1bf97b36c425ba35106913974a1a1\"",
+       4
+      ]
+     ]
+    },
+    "_top_": {
+     "runtime": "top",
+     "dataType": "string",
+     "default": null,
+     "enum": null,
+     "spec": "top",
+     "used": 138,
+     "common_values": [
+      [
+       "{\"type\": \"string\", \"value\": \"0dp\"}",
+       44
+      ],
+      [
+       "{\"type\": \"string\", \"value\": \"40dp\"}",
+       10
+      ],
+      [
+       "{\"type\": \"string\", \"value\": \"22dp\"}",
+       7
+      ]
+     ]
+    },
+    "_width_": {
+     "runtime": "width",
+     "dataType": "string",
+     "default": null,
+     "enum": null,
+     "spec": "w",
+     "used": 142,
+     "common_values": [
+      [
+       "{\"type\": \"string\", \"value\": \"100%\"}",
+       48
+      ],
+      [
+       "{\"type\": \"string\", \"value\": \"90%\"}",
+       20
+      ],
+      [
+       "{\"type\": \"string\", \"value\": \"95%\"}",
+       7
+      ]
+     ]
+    },
+    "allboxes": {
+     "runtime": null,
+     "dataType": null,
+     "default": null,
+     "enum": null,
+     "spec": null,
+     "used": 142,
+     "common_values": [
+      [
+       "[]",
+       142
+      ]
+     ]
+    },
+    "autogrowmode": {
+     "runtime": "autogrowMode",
+     "dataType": "ref",
+     "default": null,
+     "enum": {
+      "0": "kony.flex.AUTOGROW_NONE",
+      "1": "kony.flex.AUTOGROW_HEIGHT"
+     },
+     "spec": "autogrow",
+     "used": 85,
+     "common_values": [
+      [
+       "0",
+       79
+      ],
+      [
+       "1",
+       6
+      ]
+     ]
+    },
+    "canUpdateUI": {
+     "runtime": null,
+     "dataType": null,
+     "default": null,
+     "enum": null,
+     "spec": null,
+     "used": 142,
+     "common_values": [
+      [
+       "true",
+       142
+      ]
+     ]
+    },
+    "centerx": {
+     "runtime": "centerX",
+     "dataType": "string",
+     "default": null,
+     "enum": null,
+     "spec": "cx",
+     "used": 85,
+     "common_values": [
+      [
+       "{\"type\": \"string\", \"value\": \"50%\"}",
+       41
+      ],
+      [
+       "{\"type\": \"number\", \"value\": \"\"}",
+       33
+      ],
+      [
+       "{\"type\": \"string\", \"value\": \"51.79%\"}",
+       6
+      ]
+     ]
+    },
+    "centery": {
+     "runtime": "centerY",
+     "dataType": "string",
+     "default": null,
+     "enum": null,
+     "spec": "cy",
+     "used": 19,
+     "common_values": [
+      [
+       "{\"type\": \"number\", \"value\": \"\"}",
+       13
+      ],
+      [
+       "{\"type\": \"string\", \"value\": \"50%\"}",
+       6
+      ]
+     ]
+    },
+    "children": {
+     "runtime": null,
+     "dataType": null,
+     "default": null,
+     "enum": null,
+     "spec": null,
+     "used": 142,
+     "common_values": [
+      [
+       "[]",
+       15
+      ],
+      [
+       "[\"imgTick\"]",
+       4
+      ],
+      [
+       "[\"DashboardHeader\"]",
+       2
+      ]
+     ]
+    },
+    "clipbounds": {
+     "runtime": "clipBounds",
+     "dataType": "boolean",
+     "default": "true",
+     "enum": null,
+     "spec": "clip",
+     "used": 142,
+     "common_values": [
+      [
+       "false",
+       142
+      ]
+     ]
+    },
+    "containerweight": {
+     "runtime": null,
+     "dataType": null,
+     "default": null,
+     "enum": null,
+     "spec": null,
+     "used": 142,
+     "common_values": [
+      [
+       "100",
+       142
+      ]
+     ]
+    },
+    "enablescrolling": {
+     "runtime": null,
+     "dataType": null,
+     "default": null,
+     "enum": null,
+     "spec": "scroll",
+     "used": 142,
+     "common_values": [
+      [
+       "true",
+       142
+      ]
+     ]
+    },
+    "id": {
+     "runtime": "id",
+     "dataType": "string",
+     "default": null,
+     "enum": null,
+     "spec": null,
+     "used": 142,
+     "common_values": [
+      [
+       "\"flxHeader\"",
+       6
+      ],
+      [
+       "\"flxParent\"",
+       4
+      ],
+      [
+       "\"flxFlow\"",
+       3
+      ]
+     ]
+    },
+    "info": {
+     "runtime": null,
+     "dataType": null,
+     "default": null,
+     "enum": null,
+     "spec": null,
+     "used": 142,
+     "common_values": [
+      [
+       "null",
+       142
+      ]
+     ]
+    },
+    "iscustomlayout": {
+     "runtime": null,
+     "dataType": null,
+     "default": null,
+     "enum": null,
+     "spec": null,
+     "used": 142,
+     "common_values": [
+      [
+       "false",
+       142
+      ]
+     ]
+    },
+    "isvisible": {
+     "runtime": "isVisible",
+     "dataType": "boolean",
+     "default": "true",
+     "enum": null,
+     "spec": "visible",
+     "used": 142,
+     "common_values": [
+      [
+       "true",
+       142
+      ]
+     ]
+    },
+    "kuid": {
+     "runtime": null,
+     "dataType": null,
+     "default": null,
+     "enum": null,
+     "spec": null,
+     "used": 142,
+     "common_values": [
+      [
+       "\"d564db602acd47dca69af09806ade02d\"",
+       1
+      ],
+      [
+       "\"h661a28c8ce547debd93b600eec0991c\"",
+       1
+      ],
+      [
+       "\"c09bb4c784ec42c4882d21c7e4298ce8\"",
+       1
+      ]
+     ]
+    },
+    "layouttype": {
+     "runtime": "layoutType",
+     "dataType": "ref",
+     "default": null,
+     "enum": {
+      "0": "constants.CONTAINER_LAYOUT_BOX",
+      "1": "constants.CONTAINER_LAYOUT_GRID",
+      "2": "kony.flex.FREE_FORM",
+      "3": "kony.flex.FLOW_HORIZONTAL",
+      "4": "kony.flex.FLOW_VERTICAL",
+      "5": "kony.flex.RESPONSIVE_GRID"
+     },
+     "spec": "layout",
+     "used": 142,
+     "common_values": [
+      [
+       "2",
+       114
+      ],
+      [
+       "4",
+       21
+      ],
+      [
+       "3",
+       7
+      ]
+     ]
+    },
+    "name": {
+     "runtime": null,
+     "dataType": null,
+     "default": null,
+     "enum": null,
+     "spec": null,
+     "used": 142,
+     "common_values": [
+      [
+       "\"kony.ui.FlexContainer\"",
+       142
+      ]
+     ]
+    },
+    "parent": {
+     "runtime": null,
+     "dataType": null,
+     "default": null,
+     "enum": null,
+     "spec": null,
+     "used": 142,
+     "common_values": [
+      [
+       "\"flxParent\"",
+       16
+      ],
+      [
+       "\"flxDetailsbg\"",
+       13
+      ],
+      [
+       "\"flxDetails\"",
+       10
+      ]
+     ]
+    },
+    "pf": {
+     "runtime": null,
+     "dataType": null,
+     "default": null,
+     "enum": null,
+     "spec": null,
+     "used": 142,
+     "common_values": [
+      [
+       "\"frmProfile\"",
+       29
+      ],
+      [
+       "\"frmOpenAccount\"",
+       22
+      ],
+      [
+       "\"frmAcknowledgement\"",
+       19
+      ]
+     ]
+    },
+    "responsiveData": {
+     "runtime": null,
+     "dataType": null,
+     "default": null,
+     "enum": null,
+     "spec": null,
+     "used": 112,
+     "common_values": [
+      [
+       "{\"b2\": {\"width\": {\"type\": \"string\", \"value\": \"85%\"}}, \"b3\": {\"width\": {\"type\"...",
+       5
+      ],
+      [
+       "{\"b3\": {\"centerY\": {\"type\": \"string\", \"value\": \"\"}, \"top\": {\"type\": \"string\",...",
+       5
+      ],
+      [
+       "{\"b3\": {\"isVisible\": false}}",
+       3
+      ]
+     ]
+    },
+    "retaincontentalignment": {
+     "runtime": "retainContentAlignment",
+     "dataType": "boolean",
+     "default": null,
+     "enum": null,
+     "spec": null,
+     "used": 142,
+     "common_values": [
+      [
+       "false",
+       142
+      ]
+     ]
+    },
+    "retainflexpositionproperties": {
+     "runtime": "retainFlexPositionProperties",
+     "dataType": "boolean",
+     "default": null,
+     "enum": null,
+     "spec": null,
+     "used": 142,
+     "common_values": [
+      [
+       "false",
+       142
+      ]
+     ]
+    },
+    "retainflowhorizontalalignment": {
+     "runtime": "retainFlowHorizontalAlignment",
+     "dataType": "boolean",
+     "default": null,
+     "enum": null,
+     "spec": null,
+     "used": 142,
+     "common_values": [
+      [
+       "false",
+       142
+      ]
+     ]
+    },
+    "snapgridsize": {
+     "runtime": null,
+     "dataType": null,
+     "default": null,
+     "enum": null,
+     "spec": null,
+     "used": 142,
+     "common_values": [
+      [
+       "10",
+       142
+      ]
+     ]
+    },
+    "snaptogrid": {
+     "runtime": null,
+     "dataType": null,
+     "default": null,
+     "enum": null,
+     "spec": null,
+     "used": 142,
+     "common_values": [
+      [
+       "true",
+       142
+      ]
+     ]
+    },
+    "wType": {
+     "runtime": null,
+     "dataType": null,
+     "default": null,
+     "enum": null,
+     "spec": null,
+     "used": 142,
+     "common_values": [
+      [
+       "\"FlexContainer\"",
+       142
+      ]
+     ]
+    },
+    "widgetalignment": {
+     "runtime": null,
+     "dataType": null,
+     "default": null,
+     "enum": null,
+     "spec": null,
+     "used": 142,
+     "common_values": [
+      [
+       "1",
+       142
+      ]
+     ]
+    },
+    "zindex": {
+     "runtime": "zIndex",
+     "dataType": "number",
+     "default": null,
+     "enum": null,
+     "spec": "z",
+     "used": 142,
+     "common_values": [
+      [
+       "1",
+       142
+      ]
+     ]
+    }
+   }
+  },
+  "FlexScrollContainer": {
+   "runtime_class": "FlexScrollContainer",
+   "spec_type": "scrollflex",
+   "count": 2,
+   "runtime_properties": 77,
+   "properties": {
+    "DNDConfig": {
+     "runtime": null,
+     "dataType": null,
+     "default": null,
+     "enum": null,
+     "spec": null,
+     "used": 2,
+     "common_values": [
+      [
+       "null",
+       2
+      ]
+     ]
+    },
+    "_bottom_": {
+     "runtime": "bottom",
+     "dataType": "string",
+     "default": null,
+     "enum": null,
+     "spec": "bottom",
+     "used": 2,
+     "common_values": [
+      [
+       "{\"type\": \"number\", \"value\": \"\"}",
+       2
+      ]
+     ]
+    },
+    "_height_": {
+     "runtime": "height",
+     "dataType": "string",
+     "default": null,
+     "enum": null,
+     "spec": "h",
+     "used": 2,
+     "common_values": [
+      [
+       "{\"type\": \"ref\", \"value\": \"preferred\"}",
+       1
+      ],
+      [
+       "{\"type\": \"string\", \"value\": \"1000dp\"}",
+       1
+      ]
+     ]
+    },
+    "_left_": {
+     "runtime": "left",
+     "dataType": "string",
+     "default": null,
+     "enum": null,
+     "spec": "left",
+     "used": 2,
+     "common_values": [
+      [
+       "{\"type\": \"string\", \"value\": \"0dp\"}",
+       1
+      ],
+      [
+       "{\"type\": \"string\", \"value\": \"300dp\"}",
+       1
+      ]
+     ]
+    },
+    "_margin_": {
+     "runtime": null,
+     "dataType": null,
+     "default": null,
+     "enum": null,
+     "spec": "margin",
+     "used": 2,
+     "common_values": [
+      [
+       "[0, 0, 0, 0]",
+       2
+      ]
+     ]
+    },
+    "_orientation_": {
+     "runtime": null,
+     "dataType": null,
+     "default": null,
+     "enum": null,
+     "spec": null,
+     "used": 2,
+     "common_values": [
+      [
+       "6",
+       2
+      ]
+     ]
+    },
+    "_padding_": {
+     "runtime": "padding",
+     "dataType": "object",
+     "default": null,
+     "enum": null,
+     "spec": "pad",
+     "used": 2,
+     "common_values": [
+      [
+       "[0, 0, 0, 0]",
+       2
+      ]
+     ]
+    },
+    "_percent_": {
+     "runtime": null,
+     "dataType": null,
+     "default": null,
+     "enum": null,
+     "spec": null,
+     "used": 2,
+     "common_values": [
+      [
+       "true",
+       2
+      ]
+     ]
+    },
+    "_skin_": {
+     "runtime": "skin",
+     "dataType": "string",
+     "default": null,
+     "enum": null,
+     "spec": "skin",
+     "used": 2,
+     "common_values": [
+      [
+       "\"s8e1bf97b36c425ba35106913974a1a1\"",
+       1
+      ],
+      [
+       "\"s5b6cf9ad9b041a8a878c32694be9a5d\"",
+       1
+      ]
+     ]
+    },
+    "_top_": {
+     "runtime": "top",
+     "dataType": "string",
+     "default": null,
+     "enum": null,
+     "spec": "top",
+     "used": 2,
+     "common_values": [
+      [
+       "{\"type\": \"string\", \"value\": \"0dp\"}",
+       1
+      ],
+      [
+       "{\"type\": \"string\", \"value\": \"5dp\"}",
+       1
+      ]
+     ]
+    },
+    "_width_": {
+     "runtime": "width",
+     "dataType": "string",
+     "default": null,
+     "enum": null,
+     "spec": "w",
+     "used": 2,
+     "common_values": [
+      [
+       "{\"type\": \"string\", \"value\": \"100%\"}",
+       1
+      ],
+      [
+       "{\"type\": \"string\", \"value\": \"530px\"}",
+       1
+      ]
+     ]
+    },
+    "allboxes": {
+     "runtime": null,
+     "dataType": null,
+     "default": null,
+     "enum": null,
+     "spec": null,
+     "used": 2,
+     "common_values": [
+      [
+       "[]",
+       2
+      ]
+     ]
+    },
+    "allowhorizontalbounce": {
+     "runtime": "allowHorizontalBounce",
+     "dataType": "boolean",
+     "default": null,
+     "enum": null,
+     "spec": null,
+     "used": 2,
+     "common_values": [
+      [
+       "false",
+       2
+      ]
+     ]
+    },
+    "allowverticalbounce": {
+     "runtime": "allowVerticalBounce",
+     "dataType": "boolean",
+     "default": null,
+     "enum": null,
+     "spec": null,
+     "used": 2,
+     "common_values": [
+      [
+       "true",
+       2
+      ]
+     ]
+    },
+    "bounces": {
+     "runtime": "bounces",
+     "dataType": "boolean",
+     "default": null,
+     "enum": null,
+     "spec": null,
+     "used": 2,
+     "common_values": [
+      [
+       "true",
+       2
+      ]
+     ]
+    },
+    "canUpdateUI": {
+     "runtime": null,
+     "dataType": null,
+     "default": null,
+     "enum": null,
+     "spec": null,
+     "used": 2,
+     "common_values": [
+      [
+       "true",
+       2
+      ]
+     ]
+    },
+    "centerx": {
+     "runtime": "centerX",
+     "dataType": "string",
+     "default": null,
+     "enum": null,
+     "spec": "cx",
+     "used": 1,
+     "common_values": [
+      [
+       "{\"type\": \"string\", \"value\": \"50%\"}",
+       1
+      ]
+     ]
+    },
+    "children": {
+     "runtime": null,
+     "dataType": null,
+     "default": null,
+     "enum": null,
+     "spec": null,
+     "used": 2,
+     "common_values": [
+      [
+       "[\"flxHeader1\", \"flxHeader2\", \"flxTextbg\", \"flxDetailsbg\"]",
+       1
+      ],
+      [
+       "[\"flxDtlrow1\", \"flxDtlrow2\", \"flxDtlrow3\", \"flxDtlrow4\", \"flxrow5\", \"flxConti...",
+       1
+      ]
+     ]
+    },
+    "clipbounds": {
+     "runtime": "clipBounds",
+     "dataType": "boolean",
+     "default": null,
+     "enum": null,
+     "spec": "clip",
+     "used": 2,
+     "common_values": [
+      [
+       "false",
+       2
+      ]
+     ]
+    },
+    "containerweight": {
+     "runtime": null,
+     "dataType": null,
+     "default": null,
+     "enum": null,
+     "spec": null,
+     "used": 2,
+     "common_values": [
+      [
+       "100",
+       2
+      ]
+     ]
+    },
+    "decelerat": {
+     "runtime": null,
+     "dataType": null,
+     "default": null,
+     "enum": null,
+     "spec": null,
+     "used": 2,
+     "common_values": [
+      [
+       "false",
+       2
+      ]
+     ]
+    },
+    "dragg": {
+     "runtime": null,
+     "dataType": null,
+     "default": null,
+     "enum": null,
+     "spec": null,
+     "used": 2,
+     "common_values": [
+      [
+       "false",
+       2
+      ]
+     ]
+    },
+    "enablescrolling": {
+     "runtime": "enableScrolling",
+     "dataType": "boolean",
+     "default": null,
+     "enum": null,
+     "spec": "scroll",
+     "used": 2,
+     "common_values": [
+      [
+       "true",
+       2
+      ]
+     ]
+    },
+    "horizontalscrollindicator": {
+     "runtime": "horizontalScrollIndicator",
+     "dataType": "boolean",
+     "default": null,
+     "enum": null,
+     "spec": null,
+     "used": 2,
+     "common_values": [
+      [
+       "true",
+       2
+      ]
+     ]
+    },
+    "id": {
+     "runtime": "id",
+     "dataType": "string",
+     "default": null,
+     "enum": null,
+     "spec": null,
+     "used": 2,
+     "common_values": [
+      [
+       "\"flxBg\"",
+       1
+      ],
+      [
+       "\"flxDetailsbg\"",
+       1
+      ]
+     ]
+    },
+    "info": {
+     "runtime": null,
+     "dataType": null,
+     "default": null,
+     "enum": null,
+     "spec": null,
+     "used": 2,
+     "common_values": [
+      [
+       "null",
+       2
+      ]
+     ]
+    },
+    "iscustomlayout": {
+     "runtime": null,
+     "dataType": null,
+     "default": null,
+     "enum": null,
+     "spec": null,
+     "used": 2,
+     "common_values": [
+      [
+       "false",
+       2
+      ]
+     ]
+    },
+    "isvisible": {
+     "runtime": "isVisible",
+     "dataType": "boolean",
+     "default": "true",
+     "enum": null,
+     "spec": "visible",
+     "used": 2,
+     "common_values": [
+      [
+       "true",
+       2
+      ]
+     ]
+    },
+    "kuid": {
+     "runtime": null,
+     "dataType": null,
+     "default": null,
+     "enum": null,
+     "spec": null,
+     "used": 2,
+     "common_values": [
+      [
+       "\"cb1577553d6d42518bf555a8732b2029\"",
+       1
+      ],
+      [
+       "\"h5fa8229ec07408f92fb5f2702822f07\"",
+       1
+      ]
+     ]
+    },
+    "layouttype": {
+     "runtime": "layoutType",
+     "dataType": "ref",
+     "default": null,
+     "enum": {
+      "0": "constants.CONTAINER_LAYOUT_BOX",
+      "1": "constants.CONTAINER_LAYOUT_GRID",
+      "2": "kony.flex.FREE_FORM",
+      "3": "kony.flex.FLOW_HORIZONTAL",
+      "4": "kony.flex.FLOW_VERTICAL",
+      "5": "kony.flex.RESPONSIVE_GRID"
+     },
+     "spec": "layout",
+     "used": 2,
+     "common_values": [
+      [
+       "4",
+       2
+      ]
+     ]
+    },
+    "name": {
+     "runtime": null,
+     "dataType": null,
+     "default": null,
+     "enum": null,
+     "spec": null,
+     "used": 2,
+     "common_values": [
+      [
+       "\"kony.ui.FlexScrollContainer\"",
+       2
+      ]
+     ]
+    },
+    "pagingenabled": {
+     "runtime": "pagingEnabled",
+     "dataType": "boolean",
+     "default": null,
+     "enum": null,
+     "spec": null,
+     "used": 2,
+     "common_values": [
+      [
+       "false",
+       2
+      ]
+     ]
+    },
+    "parent": {
+     "runtime": null,
+     "dataType": null,
+     "default": null,
+     "enum": null,
+     "spec": null,
+     "used": 2,
+     "common_values": [
+      [
+       "\"frmIdentity\"",
+       1
+      ],
+      [
+       "\"flxBg\"",
+       1
+      ]
+     ]
+    },
+    "pf": {
+     "runtime": null,
+     "dataType": null,
+     "default": null,
+     "enum": null,
+     "spec": null,
+     "used": 2,
+     "common_values": [
+      [
+       "\"frmIdentity\"",
+       1
+      ],
+      [
+       "\"frmIdentitydocuments\"",
+       1
+      ]
+     ]
+    },
+    "responsiveData": {
+     "runtime": null,
+     "dataType": null,
+     "default": null,
+     "enum": null,
+     "spec": null,
+     "used": 2,
+     "common_values": [
+      [
+       "{\"b1\": {\"skin\": \"se13a48586784bed82e34e51ade27e47\"}, \"b2\": {}, \"b3\": {\"bottom...",
+       1
+      ],
+      [
+       "{\"b1\": {\"centerX\": {\"type\": \"string\", \"value\": \"50.00%\"}, \"left\": {\"type\": \"s...",
+       1
+      ]
+     ]
+    },
+    "retaincontentalignment": {
+     "runtime": "retainContentAlignment",
+     "dataType": "boolean",
+     "default": null,
+     "enum": null,
+     "spec": null,
+     "used": 2,
+     "common_values": [
+      [
+       "false",
+       2
+      ]
+     ]
+    },
+    "retainflexpositionproperties": {
+     "runtime": "retainFlexPositionProperties",
+     "dataType": "boolean",
+     "default": null,
+     "enum": null,
+     "spec": null,
+     "used": 2,
+     "common_values": [
+      [
+       "false",
+       2
+      ]
+     ]
+    },
+    "retainflowhorizontalalignment": {
+     "runtime": "retainFlowHorizontalAlignment",
+     "dataType": "boolean",
+     "default": null,
+     "enum": null,
+     "spec": null,
+     "used": 2,
+     "common_values": [
+      [
+       "false",
+       2
+      ]
+     ]
+    },
+    "scrolldirection": {
+     "runtime": "scrollDirection",
+     "dataType": "ref",
+     "default": "constants.FLEXSCROLLCONTAINER_SCROLL_VERTICAL",
+     "enum": {
+      "1": "kony.flex.SCROLL_HORIZONTAL",
+      "2": "kony.flex.SCROLL_VERTICAL",
+      "3": "kony.flex.SCROLL_BOTH",
+      "4": "kony.flex.SCROLL_NONE"
+     },
+     "spec": null,
+     "used": 2,
+     "common_values": [
+      [
+       "2",
+       2
+      ]
+     ]
+    },
+    "snapgridsize": {
+     "runtime": null,
+     "dataType": null,
+     "default": null,
+     "enum": null,
+     "spec": null,
+     "used": 2,
+     "common_values": [
+      [
+       "10",
+       2
+      ]
+     ]
+    },
+    "snaptogrid": {
+     "runtime": null,
+     "dataType": null,
+     "default": null,
+     "enum": null,
+     "spec": null,
+     "used": 2,
+     "common_values": [
+      [
+       "true",
+       2
+      ]
+     ]
+    },
+    "track": {
+     "runtime": null,
+     "dataType": null,
+     "default": null,
+     "enum": null,
+     "spec": null,
+     "used": 2,
+     "common_values": [
+      [
+       "false",
+       2
+      ]
+     ]
+    },
+    "verticalscrollindicator": {
+     "runtime": "verticalScrollIndicator",
+     "dataType": "boolean",
+     "default": null,
+     "enum": null,
+     "spec": null,
+     "used": 2,
+     "common_values": [
+      [
+       "true",
+       2
+      ]
+     ]
+    },
+    "wType": {
+     "runtime": null,
+     "dataType": null,
+     "default": null,
+     "enum": null,
+     "spec": null,
+     "used": 2,
+     "common_values": [
+      [
+       "\"FlexScrollContainer\"",
+       2
+      ]
+     ]
+    },
+    "widgetalignment": {
+     "runtime": null,
+     "dataType": null,
+     "default": null,
+     "enum": null,
+     "spec": null,
+     "used": 2,
+     "common_values": [
+      [
+       "1",
+       2
+      ]
+     ]
+    },
+    "zindex": {
+     "runtime": "zIndex",
+     "dataType": "number",
+     "default": null,
+     "enum": null,
+     "spec": "z",
+     "used": 2,
+     "common_values": [
+      [
+       "1",
+       2
+      ]
+     ]
+    }
+   }
+  },
+  "Form": {
+   "runtime_class": "Form2",
+   "spec_type": "form",
+   "count": 9,
+   "runtime_properties": 51,
+   "properties": {
+    "@class": {
+     "runtime": null,
+     "dataType": null,
+     "default": null,
+     "enum": null,
+     "spec": null,
+     "used": 9,
+     "common_values": [
+      [
+       "\"com.kony.gen.viz.model.container.KVizScrollFlexForm\"",
+       9
+      ]
+     ]
+    },
+    "DNDConfig": {
+     "runtime": null,
+     "dataType": null,
+     "default": null,
+     "enum": null,
+     "spec": null,
+     "used": 9,
+     "common_values": [
+      [
+       "null",
+       9
+      ]
+     ]
+    },
+    "_margin_": {
+     "runtime": null,
+     "dataType": null,
+     "default": null,
+     "enum": null,
+     "spec": "margin",
+     "used": 9,
+     "common_values": [
+      [
+       "[0, 0, 0, 0]",
+       9
+      ]
+     ]
+    },
+    "_orientation_": {
+     "runtime": null,
+     "dataType": null,
+     "default": null,
+     "enum": null,
+     "spec": null,
+     "used": 9,
+     "common_values": [
+      [
+       "1",
+       9
+      ]
+     ]
+    },
+    "_padding_": {
+     "runtime": "padding",
+     "dataType": "object",
+     "default": null,
+     "enum": null,
+     "spec": "pad",
+     "used": 9,
+     "common_values": [
+      [
+       "[0, 0, 0, 0]",
+       9
+      ]
+     ]
+    },
+    "_percent_": {
+     "runtime": null,
+     "dataType": null,
+     "default": null,
+     "enum": null,
+     "spec": null,
+     "used": 9,
+     "common_values": [
+      [
+       "true",
+       9
+      ]
+     ]
+    },
+    "_pxMenuIndex": {
+     "runtime": null,
+     "dataType": null,
+     "default": null,
+     "enum": null,
+     "spec": null,
+     "used": 4,
+     "common_values": [
+      [
+       "[2, 1, 1]",
+       2
+      ],
+      [
+       "[2, 1, 2]",
+       1
+      ],
+      [
+       "[2, 1, 7]",
+       1
+      ]
+     ]
+    },
+    "_skin_": {
+     "runtime": "skin",
+     "dataType": "string",
+     "default": null,
+     "enum": null,
+     "spec": "skin",
+     "used": 9,
+     "common_values": [
+      [
+       "\"scf0bb0ac9ac406fad753f56963d9262\"",
+       7
+      ],
+      [
+       "\"s111a6562bb14b75a75fdca19f43bdef\"",
+       2
+      ]
+     ]
+    },
+    "_title_": {
+     "runtime": "title",
+     "dataType": "string",
+     "default": null,
+     "enum": null,
+     "spec": "title",
+     "used": 9,
+     "common_values": [
+      [
+       "null",
+       9
+      ]
+     ]
+    },
+    "addWidgetsdone": {
+     "runtime": null,
+     "dataType": null,
+     "default": null,
+     "enum": null,
+     "spec": null,
+     "used": 9,
+     "common_values": [
+      [
+       "false",
+       9
+      ]
+     ]
+    },
+    "allboxes": {
+     "runtime": null,
+     "dataType": null,
+     "default": null,
+     "enum": null,
+     "spec": null,
+     "used": 9,
+     "common_values": [
+      [
+       "[]",
+       9
+      ]
+     ]
+    },
+    "android": {
+     "runtime": null,
+     "dataType": null,
+     "default": null,
+     "enum": null,
+     "spec": null,
+     "used": 9,
+     "common_values": [
+      [
+       "{\"needAppMenu\": false, \"psp\": {\"windowSoftInputMode\": 1}}",
+       7
+      ],
+      [
+       "{\"needAppMenu\": false, \"psp\": {\"windowSoftInputMode\": 2}}",
+       2
+      ]
+     ]
+    },
+    "androidwearos": {
+     "runtime": null,
+     "dataType": null,
+     "default": null,
+     "enum": null,
+     "spec": null,
+     "used": 9,
+     "common_values": [
+      [
+       "{\"needAppMenu\": false, \"psp\": {\"windowSoftInputMode\": 1}}",
+       7
+      ],
+      [
+       "{\"needAppMenu\": false}",
+       2
+      ]
+     ]
+    },
+    "breakpointInfo": {
+     "runtime": null,
+     "dataType": null,
+     "default": null,
+     "enum": null,
+     "spec": "breakpoints",
+     "used": 9,
+     "common_values": [
+      [
+       "{\"b1\": {\"width\": 1366}, \"b2\": {\"width\": 1024}, \"b3\": {\"width\": 640}}",
+       9
+      ]
+     ]
+    },
+    "canUpdateUI": {
+     "runtime": null,
+     "dataType": null,
+     "default": null,
+     "enum": null,
+     "spec": null,
+     "used": 9,
+     "common_values": [
+      [
+       "true",
+       9
+      ]
+     ]
+    },
+    "canvasWidth": {
+     "runtime": null,
+     "dataType": null,
+     "default": null,
+     "enum": null,
+     "spec": null,
+     "used": 8,
+     "common_values": [
+      [
+       "1200",
+       8
+      ]
+     ]
+    },
+    "children": {
+     "runtime": null,
+     "dataType": null,
+     "default": null,
+     "enum": null,
+     "spec": null,
+     "used": 9,
+     "common_values": [
+      [
+       "[\"flxParent\"]",
+       4
+      ],
+      [
+       "[\"flxBg\"]",
+       2
+      ],
+      [
+       "[\"flxMain\"]",
+       2
+      ]
+     ]
+    },
+    "containerweight": {
+     "runtime": null,
+     "dataType": null,
+     "default": null,
+     "enum": null,
+     "spec": null,
+     "used": 9,
+     "common_values": [
+      [
+       "100",
+       9
+      ]
+     ]
+    },
+    "controllerInfo": {
+     "runtime": null,
+     "dataType": null,
+     "default": null,
+     "enum": null,
+     "spec": null,
+     "used": 9,
+     "common_values": [
+      [
+       "{\"default\": {\"channel\": \"desktop\", \"name\": \"Form1Controller\"}}",
+       1
+      ],
+      [
+       "{\"default\": {\"channel\": \"desktop\", \"fileType\": \"js\", \"name\": \"frmAcknowledgem...",
+       1
+      ],
+      [
+       "{\"default\": {\"channel\": \"desktop\", \"fileType\": \"js\", \"name\": \"frmAddressContr...",
+       1
+      ]
+     ]
+    },
+    "currentBreakpoint": {
+     "runtime": null,
+     "dataType": null,
+     "default": null,
+     "enum": null,
+     "spec": null,
+     "used": 5,
+     "common_values": [
+      [
+       "{\"kuid\": \"b2\", \"width\": 1024}",
+       2
+      ],
+      [
+       "{\"kuid\": \"b1\", \"width\": 1366}",
+       2
+      ],
+      [
+       "{\"kuid\": \"b3\", \"width\": 640}",
+       1
+      ]
+     ]
+    },
+    "currentLocale": {
+     "runtime": null,
+     "dataType": null,
+     "default": null,
+     "enum": null,
+     "spec": null,
+     "used": 8,
+     "common_values": [
+      [
+       "\"default\"",
+       8
+      ]
+     ]
+    },
+    "desktopweb": {
+     "runtime": null,
+     "dataType": null,
+     "default": null,
+     "enum": null,
+     "spec": "web",
+     "used": 9,
+     "common_values": [
+      [
+       "{\"needAppMenu\": false}",
+       9
+      ]
+     ]
+    },
+    "device": {
+     "runtime": null,
+     "dataType": null,
+     "default": null,
+     "enum": null,
+     "spec": null,
+     "used": 8,
+     "common_values": [
+      [
+       "\"desktopweb\"",
+       8
+      ]
+     ]
+    },
+    "displayorientation": {
+     "runtime": "displayOrientation",
+     "dataType": "ref",
+     "default": "constants.FORM_DISPLAY_ORIENTATION_PORTRAIT",
+     "enum": {
+      "1": "constants.FORM_DISPLAY_ORIENTATION_PORTRAIT",
+      "2": "constants.FORM_DISPLAY_ORIENTATION_LANDSCAPE",
+      "3": "constants.FORM_DISPLAY_ORIENTATION_BOTH"
+     },
+     "spec": null,
+     "used": 9,
+     "common_values": [
+      [
+       "1",
+       9
+      ]
+     ]
+    },
+    "enabledforidletimeout": {
+     "runtime": "enabledForIdleTimeout",
+     "dataType": "boolean",
+     "default": "false",
+     "enum": null,
+     "spec": null,
+     "used": 9,
+     "common_values": [
+      [
+       "false",
+       9
+      ]
+     ]
+    },
+    "flxLine3": {
+     "runtime": null,
+     "dataType": null,
+     "default": null,
+     "enum": null,
+     "spec": null,
+     "used": 1,
+     "common_values": [
+      [
+       "{\"DNDConfig\": null, \"__parentReadjusting__\": false, \"_height_\": {\"type\": \"str...",
+       1
+      ]
+     ]
+    },
+    "id": {
+     "runtime": "id",
+     "dataType": "string",
+     "default": null,
+     "enum": null,
+     "spec": null,
+     "used": 9,
+     "common_values": [
+      [
+       "\"Form1\"",
+       1
+      ],
+      [
+       "\"frmAcknowledgement\"",
+       1
+      ],
+      [
+       "\"frmAddress\"",
+       1
+      ]
+     ]
+    },
+    "info": {
+     "runtime": null,
+     "dataType": null,
+     "default": null,
+     "enum": null,
+     "spec": null,
+     "used": 9,
+     "common_values": [
+      [
+       "null",
+       9
+      ]
+     ]
+    },
+    "initdone": {
+     "runtime": null,
+     "dataType": null,
+     "default": null,
+     "enum": null,
+     "spec": null,
+     "used": 9,
+     "common_values": [
+      [
+       "false",
+       9
+      ]
+     ]
+    },
+    "inputaccessoryviewtype": {
+     "runtime": null,
+     "dataType": null,
+     "default": null,
+     "enum": null,
+     "spec": null,
+     "used": 9,
+     "common_values": [
+      [
+       "4",
+       9
+      ]
+     ]
+    },
+    "ipad": {
+     "runtime": null,
+     "dataType": null,
+     "default": null,
+     "enum": null,
+     "spec": null,
+     "used": 9,
+     "common_values": [
+      [
+       "{\"needAppMenu\": false, \"psp\": {\"inputAccessoryViewType\": 4}, \"titleBar\": false}",
+       9
+      ]
+     ]
+    },
+    "iphone": {
+     "runtime": null,
+     "dataType": null,
+     "default": null,
+     "enum": null,
+     "spec": null,
+     "used": 9,
+     "common_values": [
+      [
+       "{\"needAppMenu\": false, \"psp\": {\"inputAccessoryViewType\": 4}, \"titleBar\": false}",
+       9
+      ]
+     ]
+    },
+    "iscustomlayout": {
+     "runtime": null,
+     "dataType": null,
+     "default": null,
+     "enum": null,
+     "spec": null,
+     "used": 9,
+     "common_values": [
+      [
+       "false",
+       9
+      ]
+     ]
+    },
+    "isvisible": {
+     "runtime": null,
+     "dataType": null,
+     "default": null,
+     "enum": null,
+     "spec": "visible",
+     "used": 9,
+     "common_values": [
+      [
+       "true",
+       9
+      ]
+     ]
+    },
+    "kiosk": {
+     "runtime": null,
+     "dataType": null,
+     "default": null,
+     "enum": null,
+     "spec": null,
+     "used": 1,
+     "common_values": [
+      [
+       "{\"needAppMenu\": false}",
+       1
+      ]
+     ]
+    },
+    "kuid": {
+     "runtime": null,
+     "dataType": null,
+     "default": null,
+     "enum": null,
+     "spec": null,
+     "used": 9,
+     "common_values": [
+      [
+       "\"j3cb7ecce2104db89b2a5a5ba8559fd8\"",
+       1
+      ],
+      [
+       "\"ae5110bc798f436ea07de229f4a17202\"",
+       1
+      ],
+      [
+       "\"h9ae119d06e94847a69c15421e574da7\"",
+       1
+      ]
+     ]
+    },
+    "layouttype": {
+     "runtime": "layoutType",
+     "dataType": "ref",
+     "default": null,
+     "enum": {
+      "0": "constants.CONTAINER_LAYOUT_BOX",
+      "1": "constants.CONTAINER_LAYOUT_GRID",
+      "2": "kony.flex.FREE_FORM",
+      "3": "kony.flex.FLOW_HORIZONTAL",
+      "4": "kony.flex.FLOW_VERTICAL",
+      "5": "kony.flex.RESPONSIVE_GRID"
+     },
+     "spec": "layout",
+     "used": 9,
+     "common_values": [
+      [
+       "2",
+       9
+      ]
+     ]
+    },
+    "lblEmail": {
+     "runtime": null,
+     "dataType": null,
+     "default": null,
+     "enum": null,
+     "spec": null,
+     "used": 1,
+     "common_values": [
+      [
+       "{\"@class\": \"com.kony.gen.viz.model.component.KVizLabel\", \"DNDConfig\": null, \"...",
+       1
+      ]
+     ]
+    },
+    "lblEmailid": {
+     "runtime": null,
+     "dataType": null,
+     "default": null,
+     "enum": null,
+     "spec": null,
+     "used": 1,
+     "common_values": [
+      [
+       "{\"@class\": \"com.kony.gen.viz.model.component.KVizLabel\", \"DNDConfig\": null, \"...",
+       1
+      ]
+     ]
+    },
+    "name": {
+     "runtime": null,
+     "dataType": null,
+     "default": null,
+     "enum": null,
+     "spec": null,
+     "used": 9,
+     "common_values": [
+      [
+       "\"kony.ui.Form2\"",
+       9
+      ]
+     ]
+    },
+    "needappmenu": {
+     "runtime": "needAppMenu",
+     "dataType": "boolean",
+     "default": null,
+     "enum": null,
+     "spec": null,
+     "used": 9,
+     "common_values": [
+      [
+       "false",
+       9
+      ]
+     ]
+    },
+    "paddinginpixel": {
+     "runtime": "paddingInPixel",
+     "dataType": "boolean",
+     "default": "false",
+     "enum": null,
+     "spec": "padpx",
+     "used": 9,
+     "common_values": [
+      [
+       "false",
+       9
+      ]
+     ]
+    },
+    "platform": {
+     "runtime": null,
+     "dataType": null,
+     "default": null,
+     "enum": null,
+     "spec": null,
+     "used": 8,
+     "common_values": [
+      [
+       "\"desktopweb\"",
+       8
+      ]
+     ]
+    },
+    "prevDevice": {
+     "runtime": null,
+     "dataType": null,
+     "default": null,
+     "enum": null,
+     "spec": null,
+     "used": 8,
+     "common_values": [
+      [
+       "\"desktopweb\"",
+       8
+      ]
+     ]
+    },
+    "prevPlatform": {
+     "runtime": null,
+     "dataType": null,
+     "default": null,
+     "enum": null,
+     "spec": null,
+     "used": 8,
+     "common_values": [
+      [
+       "\"desktopweb\"",
+       8
+      ]
+     ]
+    },
+    "retaincontentalignment": {
+     "runtime": null,
+     "dataType": null,
+     "default": null,
+     "enum": null,
+     "spec": null,
+     "used": 9,
+     "common_values": [
+      [
+       "false",
+       9
+      ]
+     ]
+    },
+    "retainflexpositionproperties": {
+     "runtime": null,
+     "dataType": null,
+     "default": null,
+     "enum": null,
+     "spec": null,
+     "used": 9,
+     "common_values": [
+      [
+       "false",
+       9
+      ]
+     ]
+    },
+    "retainscrollposition": {
+     "runtime": null,
+     "dataType": null,
+     "default": null,
+     "enum": null,
+     "spec": null,
+     "used": 9,
+     "common_values": [
+      [
+       "false",
+       9
+      ]
+     ]
+    },
+    "snapgridsize": {
+     "runtime": null,
+     "dataType": null,
+     "default": null,
+     "enum": null,
+     "spec": null,
+     "used": 9,
+     "common_values": [
+      [
+       "10",
+       9
+      ]
+     ]
+    },
+    "snaptogrid": {
+     "runtime": null,
+     "dataType": null,
+     "default": null,
+     "enum": null,
+     "spec": null,
+     "used": 9,
+     "common_values": [
+      [
+       "true",
+       9
+      ]
+     ]
+    },
+    "spaan": {
+     "runtime": null,
+     "dataType": null,
+     "default": null,
+     "enum": null,
+     "spec": null,
+     "used": 1,
+     "common_values": [
+      [
+       "{\"needAppMenu\": false}",
+       1
+      ]
+     ]
+    },
+    "spaandroidtablet": {
+     "runtime": null,
+     "dataType": null,
+     "default": null,
+     "enum": null,
+     "spec": null,
+     "used": 1,
+     "common_values": [
+      [
+       "{\"needAppMenu\": false}",
+       1
+      ]
+     ]
+    },
+    "spaip": {
+     "runtime": null,
+     "dataType": null,
+     "default": null,
+     "enum": null,
+     "spec": null,
+     "used": 1,
+     "common_values": [
+      [
+       "{\"needAppMenu\": false}",
+       1
+      ]
+     ]
+    },
+    "spaipad": {
+     "runtime": null,
+     "dataType": null,
+     "default": null,
+     "enum": null,
+     "spec": null,
+     "used": 1,
+     "common_values": [
+      [
+       "{\"needAppMenu\": false}",
+       1
+      ]
+     ]
+    },
+    "spawindowstablet": {
+     "runtime": null,
+     "dataType": null,
+     "default": null,
+     "enum": null,
+     "spec": null,
+     "used": 1,
+     "common_values": [
+      [
+       "{\"needAppMenu\": false}",
+       1
+      ]
+     ]
+    },
+    "spawinphone8": {
+     "runtime": null,
+     "dataType": null,
+     "default": null,
+     "enum": null,
+     "spec": null,
+     "used": 1,
+     "common_values": [
+      [
+       "{\"needAppMenu\": false}",
+       1
+      ]
+     ]
+    },
+    "titleBarSkin": {
+     "runtime": null,
+     "dataType": null,
+     "default": null,
+     "enum": null,
+     "spec": "titleskin",
+     "used": 9,
+     "common_values": [
+      [
+       "\"sb51bcefd50c4c1c959df14dd1d7d808\"",
+       7
+      ],
+      [
+       "\"s4b4260b19914c8f8e835ebe11946743\"",
+       2
+      ]
+     ]
+    },
+    "titlebar": {
+     "runtime": null,
+     "dataType": null,
+     "default": null,
+     "enum": null,
+     "spec": null,
+     "used": 9,
+     "common_values": [
+      [
+       "true",
+       9
+      ]
+     ]
+    },
+    "type": {
+     "runtime": null,
+     "dataType": null,
+     "default": null,
+     "enum": {
+      "0": "constants.BAR_BUTTON_IMAGE",
+      "1": "constants.BAR_BUTTON_TITLE",
+      "2": "constants.BAR_BUTTON_SYSTEM_ITEM",
+      "3": "constants.BAR_BUTTON_CUSTOM",
+      "4": "constants.BAR_BUTTON_LEGACY"
+     },
+     "spec": null,
+     "used": 9,
+     "common_values": [
+      [
+       "3",
+       9
+      ]
+     ]
+    },
+    "vizProps": {
+     "runtime": null,
+     "dataType": null,
+     "default": null,
+     "enum": null,
+     "spec": "viz",
+     "used": 5,
+     "common_values": [
+      [
+       "{\"globalRespDesignEnabled\": false}",
+       4
+      ],
+      [
+       "{\"globalRespDesignEnabled\": true}",
+       1
+      ]
+     ]
+    },
+    "wType": {
+     "runtime": null,
+     "dataType": null,
+     "default": null,
+     "enum": null,
+     "spec": null,
+     "used": 9,
+     "common_values": [
+      [
+       "\"Form\"",
+       9
+      ]
+     ]
+    },
+    "windows8": {
+     "runtime": null,
+     "dataType": null,
+     "default": null,
+     "enum": null,
+     "spec": null,
+     "used": 1,
+     "common_values": [
+      [
+       "{\"needAppMenu\": false}",
+       1
+      ]
+     ]
+    },
+    "winphone8": {
+     "runtime": null,
+     "dataType": null,
+     "default": null,
+     "enum": null,
+     "spec": null,
+     "used": 1,
+     "common_values": [
+      [
+       "{\"needAppMenu\": false}",
+       1
+      ]
+     ]
+    }
+   }
+  },
+  "Image": {
+   "runtime_class": "Image2",
+   "spec_type": "image",
+   "count": 9,
+   "runtime_properties": 54,
+   "properties": {
+    "@class": {
+     "runtime": null,
+     "dataType": null,
+     "default": null,
+     "enum": null,
+     "spec": null,
+     "used": 9,
+     "common_values": [
+      [
+       "\"com.kony.gen.viz.model.component.KVizImage2\"",
+       9
+      ]
+     ]
+    },
+    "DNDConfig": {
+     "runtime": null,
+     "dataType": null,
+     "default": null,
+     "enum": null,
+     "spec": null,
+     "used": 9,
+     "common_values": [
+      [
+       "null",
+       9
+      ]
+     ]
+    },
+    "_base64_": {
+     "runtime": null,
+     "dataType": null,
+     "default": null,
+     "enum": null,
+     "spec": null,
+     "used": 9,
+     "common_values": [
+      [
+       "null",
+       9
+      ]
+     ]
+    },
+    "_height_": {
+     "runtime": "height",
+     "dataType": "string",
+     "default": null,
+     "enum": null,
+     "spec": "h",
+     "used": 9,
+     "common_values": [
+      [
+       "{\"type\": \"string\", \"value\": \"100%\"}",
+       4
+      ],
+      [
+       "{\"type\": \"string\", \"value\": \"30dp\"}",
+       3
+      ],
+      [
+       "{\"type\": \"string\", \"value\": \"80dp\"}",
+       1
+      ]
+     ]
+    },
+    "_left_": {
+     "runtime": "left",
+     "dataType": "string",
+     "default": null,
+     "enum": null,
+     "spec": "left",
+     "used": 9,
+     "common_values": [
+      [
+       "{\"type\": \"string\", \"value\": \"0dp\"}",
+       4
+      ],
+      [
+       "{\"type\": \"string\", \"value\": \"7dp\"}",
+       3
+      ],
+      [
+       "{\"type\": \"string\", \"value\": \"5dp\"}",
+       1
+      ]
+     ]
+    },
+    "_margin_": {
+     "runtime": null,
+     "dataType": null,
+     "default": null,
+     "enum": null,
+     "spec": "margin",
+     "used": 9,
+     "common_values": [
+      [
+       "[0, 0, 0, 0]",
+       9
+      ]
+     ]
+    },
+    "_padding_": {
+     "runtime": "padding",
+     "dataType": "object",
+     "default": null,
+     "enum": null,
+     "spec": "pad",
+     "used": 9,
+     "common_values": [
+      [
+       "[0, 0, 0, 0]",
+       9
+      ]
+     ]
+    },
+    "_skin_": {
+     "runtime": "skin",
+     "dataType": "string",
+     "default": null,
+     "enum": null,
+     "spec": "skin",
+     "used": 9,
+     "common_values": [
+      [
+       "\"sf28157fa49a40478b0515ee8b63e9c4\"",
+       5
+      ],
+      [
+       "\"s93be810a54d41cb9973782399707034\"",
+       4
+      ]
+     ]
+    },
+    "_src_": {
+     "runtime": "src",
+     "dataType": "string",
+     "default": null,
+     "enum": null,
+     "spec": "src",
+     "used": 9,
+     "common_values": [
+      [
+       "\"mark.png\"",
+       6
+      ],
+      [
+       "\"check_mark.png\"",
+       1
+      ],
+      [
+       "\"upload.png\"",
+       1
+      ]
+     ]
+    },
+    "_top_": {
+     "runtime": "top",
+     "dataType": "string",
+     "default": null,
+     "enum": null,
+     "spec": "top",
+     "used": 9,
+     "common_values": [
+      [
+       "{\"type\": \"string\", \"value\": \"0dp\"}",
+       4
+      ],
+      [
+       "{\"type\": \"string\", \"value\": \"9dp\"}",
+       3
+      ],
+      [
+       "{\"type\": \"string\", \"value\": \"27dp\"}",
+       1
+      ]
+     ]
+    },
+    "_width_": {
+     "runtime": "width",
+     "dataType": "string",
+     "default": null,
+     "enum": null,
+     "spec": "w",
+     "used": 9,
+     "common_values": [
+      [
+       "{\"type\": \"string\", \"value\": \"100%\"}",
+       4
+      ],
+      [
+       "{\"type\": \"string\", \"value\": \"30dp\"}",
+       3
+      ],
+      [
+       "{\"type\": \"string\", \"value\": \"80dp\"}",
+       1
+      ]
+     ]
+    },
+    "canUpdateUI": {
+     "runtime": null,
+     "dataType": null,
+     "default": null,
+     "enum": null,
+     "spec": null,
+     "used": 9,
+     "common_values": [
+      [
+       "true",
+       9
+      ]
+     ]
+    },
+    "centerx": {
+     "runtime": "centerX",
+     "dataType": "string",
+     "default": null,
+     "enum": null,
+     "spec": "cx",
+     "used": 5,
+     "common_values": [
+      [
+       "{\"type\": \"string\", \"value\": \"50%\"}",
+       4
+      ],
+      [
+       "{\"type\": \"number\", \"value\": \"\"}",
+       1
+      ]
+     ]
+    },
+    "centery": {
+     "runtime": "centerY",
+     "dataType": "string",
+     "default": null,
+     "enum": null,
+     "spec": "cy",
+     "used": 5,
+     "common_values": [
+      [
+       "{\"type\": \"string\", \"value\": \"50%\"}",
+       4
+      ],
+      [
+       "{\"type\": \"number\", \"value\": \"\"}",
+       1
+      ]
+     ]
+    },
+    "containerweight": {
+     "runtime": null,
+     "dataType": null,
+     "default": null,
+     "enum": null,
+     "spec": null,
+     "used": 9,
+     "common_values": [
+      [
+       "100",
+       9
+      ]
+     ]
+    },
+    "id": {
+     "runtime": "id",
+     "dataType": "string",
+     "default": null,
+     "enum": null,
+     "spec": null,
+     "used": 9,
+     "common_values": [
+      [
+       "\"imgTick\"",
+       4
+      ],
+      [
+       "\"imgCheck\"",
+       1
+      ],
+      [
+       "\"imgUpload\"",
+       1
+      ]
+     ]
+    },
+    "imagescalemode": {
+     "runtime": "imageScaleMode",
+     "dataType": "ref",
+     "default": "constants.IMAGE_SCALE_MODE_MAINTAIN_ASPECT_RATIO",
+     "enum": {
+      "0": "constants.IMAGE_SCALE_MODE_FIT_TO_DIMENSIONS",
+      "1": "constants.IMAGE_SCALE_MODE_MAINTAIN_ASPECT_RATIO",
+      "2": "constants.IMAGE_SCALE_MODE_CROP"
+     },
+     "spec": "scale",
+     "used": 9,
+     "common_values": [
+      [
+       "1",
+       5
+      ],
+      [
+       "0",
+       4
+      ]
+     ]
+    },
+    "info": {
+     "runtime": null,
+     "dataType": null,
+     "default": null,
+     "enum": null,
+     "spec": null,
+     "used": 9,
+     "common_values": [
+      [
+       "null",
+       9
+      ]
+     ]
+    },
+    "invokedProperty": {
+     "runtime": null,
+     "dataType": null,
+     "default": null,
+     "enum": null,
+     "spec": null,
+     "used": 5,
+     "common_values": [
+      [
+       "\"src\"",
+       5
+      ]
+     ]
+    },
+    "iscustomlayout": {
+     "runtime": null,
+     "dataType": null,
+     "default": null,
+     "enum": null,
+     "spec": null,
+     "used": 9,
+     "common_values": [
+      [
+       "false",
+       9
+      ]
+     ]
+    },
+    "isvisible": {
+     "runtime": "isVisible",
+     "dataType": "boolean",
+     "default": "true",
+     "enum": null,
+     "spec": "visible",
+     "used": 9,
+     "common_values": [
+      [
+       "true",
+       9
+      ]
+     ]
+    },
+    "kuid": {
+     "runtime": null,
+     "dataType": null,
+     "default": null,
+     "enum": null,
+     "spec": null,
+     "used": 9,
+     "common_values": [
+      [
+       "\"dd10801983d147688adff9c0ccbb4741\"",
+       1
+      ],
+      [
+       "\"c34b4b4d09624c1b88b307ac56469394\"",
+       1
+      ],
+      [
+       "\"fffe03a742a0453ca55749563a7ec1a3\"",
+       1
+      ]
+     ]
+    },
+    "name": {
+     "runtime": null,
+     "dataType": null,
+     "default": null,
+     "enum": null,
+     "spec": null,
+     "used": 9,
+     "common_values": [
+      [
+       "\"kony.ui.Image2\"",
+       9
+      ]
+     ]
+    },
+    "parent": {
+     "runtime": null,
+     "dataType": null,
+     "default": null,
+     "enum": null,
+     "spec": null,
+     "used": 9,
+     "common_values": [
+      [
+       "\"flxSuccess\"",
+       1
+      ],
+      [
+       "\"imgBg\"",
+       1
+      ],
+      [
+       "\"flxImgbg\"",
+       1
+      ]
+     ]
+    },
+    "pf": {
+     "runtime": null,
+     "dataType": null,
+     "default": null,
+     "enum": null,
+     "spec": null,
+     "used": 9,
+     "common_values": [
+      [
+       "\"frmOpenAccount\"",
+       4
+      ],
+      [
+       "\"frmIdentitydocuments\"",
+       3
+      ],
+      [
+       "\"frmAcknowledgement\"",
+       1
+      ]
+     ]
+    },
+    "responsiveData": {
+     "runtime": null,
+     "dataType": null,
+     "default": null,
+     "enum": null,
+     "spec": null,
+     "used": 5,
+     "common_values": [
+      [
+       "{\"b3\": {\"bottom\": {\"type\": \"string\", \"value\": \"\"}, \"centerX\": {\"type\": \"strin...",
+       1
+      ],
+      [
+       "{\"b3\": {}}",
+       1
+      ],
+      [
+       "{\"b3\": {\"left\": {\"type\": \"string\", \"value\": \"0dp\"}}}",
+       1
+      ]
+     ]
+    },
+    "retaincontentalignment": {
+     "runtime": "retainContentAlignment",
+     "dataType": "boolean",
+     "default": null,
+     "enum": null,
+     "spec": null,
+     "used": 9,
+     "common_values": [
+      [
+       "false",
+       9
+      ]
+     ]
+    },
+    "retainflexpositionproperties": {
+     "runtime": "retainFlexPositionProperties",
+     "dataType": "boolean",
+     "default": null,
+     "enum": null,
+     "spec": null,
+     "used": 9,
+     "common_values": [
+      [
+       "false",
+       9
+      ]
+     ]
+    },
+    "srcType": {
+     "runtime": null,
+     "dataType": null,
+     "default": null,
+     "enum": null,
+     "spec": null,
+     "used": 9,
+     "common_values": [
+      [
+       "1",
+       9
+      ]
+     ]
+    },
+    "wType": {
+     "runtime": null,
+     "dataType": null,
+     "default": null,
+     "enum": null,
+     "spec": null,
+     "used": 9,
+     "common_values": [
+      [
+       "\"Image\"",
+       9
+      ]
+     ]
+    },
+    "widgetalignment": {
+     "runtime": null,
+     "dataType": null,
+     "default": null,
+     "enum": null,
+     "spec": null,
+     "used": 9,
+     "common_values": [
+      [
+       "5",
+       9
+      ]
+     ]
+    },
+    "zindex": {
+     "runtime": "zIndex",
+     "dataType": "number",
+     "default": null,
+     "enum": null,
+     "spec": "z",
+     "used": 9,
+     "common_values": [
+      [
+       "1",
+       9
+      ]
+     ]
+    }
+   }
+  },
+  "Label": {
+   "runtime_class": "Label",
+   "spec_type": "label",
+   "count": 114,
+   "runtime_properties": 51,
+   "properties": {
+    "@class": {
+     "runtime": null,
+     "dataType": null,
+     "default": null,
+     "enum": null,
+     "spec": null,
+     "used": 114,
+     "common_values": [
+      [
+       "\"com.kony.gen.viz.model.component.KVizLabel\"",
+       114
+      ]
+     ]
+    },
+    "DNDConfig": {
+     "runtime": null,
+     "dataType": null,
+     "default": null,
+     "enum": null,
+     "spec": null,
+     "used": 114,
+     "common_values": [
+      [
+       "null",
+       114
+      ]
+     ]
+    },
+    "_bottom_": {
+     "runtime": "bottom",
+     "dataType": "string",
+     "default": null,
+     "enum": null,
+     "spec": "bottom",
+     "used": 5,
+     "common_values": [
+      [
+       "{\"type\": \"number\", \"value\": \"\"}",
+       5
+      ]
+     ]
+    },
+    "_height_": {
+     "runtime": "height",
+     "dataType": "string",
+     "default": null,
+     "enum": null,
+     "spec": "h",
+     "used": 114,
+     "common_values": [
+      [
+       "{\"type\": \"ref\", \"value\": \"preferred\"}",
+       114
+      ]
+     ]
+    },
+    "_left_": {
+     "runtime": "left",
+     "dataType": "string",
+     "default": null,
+     "enum": null,
+     "spec": "left",
+     "used": 103,
+     "common_values": [
+      [
+       "{\"type\": \"string\", \"value\": \"0dp\"}",
+       34
+      ],
+      [
+       "{\"type\": \"string\", \"value\": \"0\"}",
+       11
+      ],
+      [
+       "{\"type\": \"number\", \"value\": \"\"}",
+       7
+      ]
+     ]
+    },
+    "_margin_": {
+     "runtime": null,
+     "dataType": null,
+     "default": null,
+     "enum": null,
+     "spec": "margin",
+     "used": 114,
+     "common_values": [
+      [
+       "[1, 1, 1, 1]",
+       114
+      ]
+     ]
+    },
+    "_padding_": {
+     "runtime": "padding",
+     "dataType": "object",
+     "default": null,
+     "enum": null,
+     "spec": "pad",
+     "used": 114,
+     "common_values": [
+      [
+       "[0, 0, 0, 0]",
+       114
+      ]
+     ]
+    },
+    "_right_": {
+     "runtime": "right",
+     "dataType": "string",
+     "default": null,
+     "enum": null,
+     "spec": "right",
+     "used": 18,
+     "common_values": [
+      [
+       "{\"type\": \"string\", \"value\": \"5%\"}",
+       8
+      ],
+      [
+       "{\"type\": \"number\", \"value\": \"\"}",
+       5
+      ],
+      [
+       "{\"type\": \"string\", \"value\": \"3%\"}",
+       3
+      ]
+     ]
+    },
+    "_skin_": {
+     "runtime": "skin",
+     "dataType": "string",
+     "default": null,
+     "enum": null,
+     "spec": "skin",
+     "used": 114,
+     "common_values": [
+      [
+       "\"s8125c75228c4db7bcc3d3a111329aa2\"",
+       30
+      ],
+      [
+       "\"sd6c709a84f144d6bd28756038b91e1a\"",
+       19
+      ],
+      [
+       "\"s63fa6b7c6e948c8a0a4aeda33aded9d\"",
+       13
+      ]
+     ]
+    },
+    "_text_": {
+     "runtime": "text",
+     "dataType": "string",
+     "default": null,
+     "enum": null,
+     "spec": "text",
+     "used": 114,
+     "common_values": [
+      [
+       "\"Label\"",
+       14
+      ],
+      [
+       "\"Address line\"",
+       2
+      ],
+      [
+       "\"$164,670.50\"",
+       2
+      ]
+     ]
+    },
+    "_top_": {
+     "runtime": "top",
+     "dataType": "string",
+     "default": null,
+     "enum": null,
+     "spec": "top",
+     "used": 103,
+     "common_values": [
+      [
+       "{\"type\": \"string\", \"value\": \"0dp\"}",
+       12
+      ],
+      [
+       "{\"type\": \"number\", \"value\": \"\"}",
+       10
+      ],
+      [
+       "{\"type\": \"string\", \"value\": \"5dp\"}",
+       9
+      ]
+     ]
+    },
+    "_width_": {
+     "runtime": "width",
+     "dataType": "string",
+     "default": null,
+     "enum": null,
+     "spec": "w",
+     "used": 114,
+     "common_values": [
+      [
+       "{\"type\": \"ref\", \"value\": \"preferred\"}",
+       111
+      ],
+      [
+       "{\"type\": \"string\", \"value\": \"60%\"}",
+       1
+      ],
+      [
+       "{\"type\": \"string\", \"value\": \"76.19%\"}",
+       1
+      ]
+     ]
+    },
+    "_wrapping_": {
+     "runtime": null,
+     "dataType": null,
+     "default": null,
+     "enum": {
+      "1": "constants.WIDGET_TEXT_CHAR_WRAP",
+      "2": "constants.WIDGET_TEXT_WORD_WRAP"
+     },
+     "spec": "wrap",
+     "used": 114,
+     "common_values": [
+      [
+       "2",
+       114
+      ]
+     ]
+    },
+    "android": {
+     "runtime": null,
+     "dataType": null,
+     "default": null,
+     "enum": null,
+     "spec": null,
+     "used": 114,
+     "common_values": [
+      [
+       "{\"textStyle\": {\"letterSpacing\": 0, \"strikeThrough\": false}}",
+       114
+      ]
+     ]
+    },
+    "canUpdateUI": {
+     "runtime": null,
+     "dataType": null,
+     "default": null,
+     "enum": null,
+     "spec": null,
+     "used": 114,
+     "common_values": [
+      [
+       "true",
+       114
+      ]
+     ]
+    },
+    "centerx": {
+     "runtime": "centerX",
+     "dataType": "string",
+     "default": null,
+     "enum": null,
+     "spec": "cx",
+     "used": 33,
+     "common_values": [
+      [
+       "{\"type\": \"number\", \"value\": \"\"}",
+       22
+      ],
+      [
+       "{\"type\": \"string\", \"value\": \"50%\"}",
+       9
+      ],
+      [
+       "{\"type\": \"string\", \"value\": \"50.00%\"}",
+       2
+      ]
+     ]
+    },
+    "centery": {
+     "runtime": "centerY",
+     "dataType": "string",
+     "default": null,
+     "enum": null,
+     "spec": "cy",
+     "used": 35,
+     "common_values": [
+      [
+       "{\"type\": \"string\", \"value\": \"50%\"}",
+       22
+      ],
+      [
+       "{\"type\": \"number\", \"value\": \"\"}",
+       12
+      ],
+      [
+       "{\"type\": \"string\", \"value\": \"49.17%\"}",
+       1
+      ]
+     ]
+    },
+    "containerweight": {
+     "runtime": null,
+     "dataType": null,
+     "default": null,
+     "enum": null,
+     "spec": null,
+     "used": 114,
+     "common_values": [
+      [
+       "100",
+       114
+      ]
+     ]
+    },
+    "contentalignment": {
+     "runtime": "contentAlignment",
+     "dataType": "ref",
+     "default": "constants.CONTENT_ALIGN_MIDDLE_LEFT",
+     "enum": {
+      "1": "constants.CONTENT_ALIGN_TOP_LEFT",
+      "2": "constants.CONTENT_ALIGN_TOP_CENTER",
+      "3": "constants.CONTENT_ALIGN_TOP_RIGHT",
+      "4": "constants.CONTENT_ALIGN_MIDDLE_LEFT",
+      "5": "constants.CONTENT_ALIGN_CENTER",
+      "6": "constants.CONTENT_ALIGN_MIDDLE_RIGHT",
+      "7": "constants.CONTENT_ALIGN_BOTTOM_LEFT",
+      "8": "constants.CONTENT_ALIGN_BOTTOM_CENTER",
+      "9": "constants.CONTENT_ALIGN_BOTTOM_RIGHT"
+     },
+     "spec": "align",
+     "used": 114,
+     "common_values": [
+      [
+       "4",
+       106
+      ],
+      [
+       "6",
+       8
+      ]
+     ]
+    },
+    "id": {
+     "runtime": "id",
+     "dataType": "string",
+     "default": null,
+     "enum": null,
+     "spec": null,
+     "used": 114,
+     "common_values": [
+      [
+       "\"lblAddress\"",
+       2
+      ],
+      [
+       "\"lblCountry\"",
+       2
+      ],
+      [
+       "\"lblSentence\"",
+       2
+      ]
+     ]
+    },
+    "info": {
+     "runtime": null,
+     "dataType": null,
+     "default": null,
+     "enum": null,
+     "spec": null,
+     "used": 114,
+     "common_values": [
+      [
+       "null",
+       114
+      ]
+     ]
+    },
+    "ipad": {
+     "runtime": null,
+     "dataType": null,
+     "default": null,
+     "enum": null,
+     "spec": null,
+     "used": 114,
+     "common_values": [
+      [
+       "{\"psp\": {\"wrapping\": 2}}",
+       114
+      ]
+     ]
+    },
+    "iphone": {
+     "runtime": null,
+     "dataType": null,
+     "default": null,
+     "enum": null,
+     "spec": null,
+     "used": 114,
+     "common_values": [
+      [
+       "{\"psp\": {\"wrapping\": 2}}",
+       114
+      ]
+     ]
+    },
+    "iscustomlayout": {
+     "runtime": null,
+     "dataType": null,
+     "default": null,
+     "enum": null,
+     "spec": null,
+     "used": 114,
+     "common_values": [
+      [
+       "false",
+       114
+      ]
+     ]
+    },
+    "isvisible": {
+     "runtime": "isVisible",
+     "dataType": "boolean",
+     "default": "true",
+     "enum": null,
+     "spec": "visible",
+     "used": 114,
+     "common_values": [
+      [
+       "true",
+       114
+      ]
+     ]
+    },
+    "kuid": {
+     "runtime": null,
+     "dataType": null,
+     "default": null,
+     "enum": null,
+     "spec": null,
+     "used": 114,
+     "common_values": [
+      [
+       "\"ha11e4e30fcb4cab81c4cbd35a207282\"",
+       1
+      ],
+      [
+       "\"e8db169eddc544eb85394a7294a9b29c\"",
+       1
+      ],
+      [
+       "\"d12fd157e6b94d40bea8c285a0759752\"",
+       1
+      ]
+     ]
+    },
+    "minheight": {
+     "runtime": "minHeight",
+     "dataType": "string",
+     "default": null,
+     "enum": null,
+     "spec": "minh",
+     "used": 1,
+     "common_values": [
+      [
+       "{\"type\": \"string\", \"value\": \"\"}",
+       1
+      ]
+     ]
+    },
+    "minwidth": {
+     "runtime": "minWidth",
+     "dataType": "string",
+     "default": null,
+     "enum": null,
+     "spec": "minw",
+     "used": 2,
+     "common_values": [
+      [
+       "{\"type\": \"string\", \"value\": \"50%\"}",
+       1
+      ],
+      [
+       "{\"type\": \"number\", \"value\": \"\"}",
+       1
+      ]
+     ]
+    },
+    "name": {
+     "runtime": null,
+     "dataType": null,
+     "default": null,
+     "enum": null,
+     "spec": null,
+     "used": 114,
+     "common_values": [
+      [
+       "\"kony.ui.Label\"",
+       114
+      ]
+     ]
+    },
+    "parent": {
+     "runtime": null,
+     "dataType": null,
+     "default": null,
+     "enum": null,
+     "spec": null,
+     "used": 114,
+     "common_values": [
+      [
+       "\"flxTextbg\"",
+       4
+      ],
+      [
+       "\"flxCredentails\"",
+       4
+      ],
+      [
+       "\"flxContent\"",
+       4
+      ]
+     ]
+    },
+    "pf": {
+     "runtime": null,
+     "dataType": null,
+     "default": null,
+     "enum": null,
+     "spec": null,
+     "used": 114,
+     "common_values": [
+      [
+       "\"frmProfile\"",
+       26
+      ],
+      [
+       "\"frmOpenAccount\"",
+       17
+      ],
+      [
+       "\"frmAcknowledgement\"",
+       15
+      ]
+     ]
+    },
+    "responsiveData": {
+     "runtime": null,
+     "dataType": null,
+     "default": null,
+     "enum": null,
+     "spec": null,
+     "used": 94,
+     "common_values": [
+      [
+       "{\"b2\": {\"right\": {\"type\": \"string\", \"value\": \"0%\"}, \"skin\": \"s1a51eaec25f4a4c...",
+       2
+      ],
+      [
+       "{\"b2\": {\"skin\": \"s9262b76be504841ba87554ecac0a21f\"}, \"b3\": {\"centerY\": {\"type...",
+       2
+      ],
+      [
+       "{\"b3\": {\"centerX\": {\"type\": \"string\", \"value\": \"\"}, \"centerY\": {\"type\": \"stri...",
+       1
+      ]
+     ]
+    },
+    "retaincontentalignment": {
+     "runtime": "retainContentAlignment",
+     "dataType": "boolean",
+     "default": null,
+     "enum": null,
+     "spec": null,
+     "used": 114,
+     "common_values": [
+      [
+       "false",
+       114
+      ]
+     ]
+    },
+    "retainflexpositionproperties": {
+     "runtime": "retainFlexPositionProperties",
+     "dataType": "boolean",
+     "default": null,
+     "enum": null,
+     "spec": null,
+     "used": 114,
+     "common_values": [
+      [
+       "false",
+       114
+      ]
+     ]
+    },
+    "tooltip": {
+     "runtime": null,
+     "dataType": null,
+     "default": null,
+     "enum": null,
+     "spec": "tip",
+     "used": 114,
+     "common_values": [
+      [
+       "\"\"",
+       114
+      ]
+     ]
+    },
+    "wType": {
+     "runtime": null,
+     "dataType": null,
+     "default": null,
+     "enum": null,
+     "spec": null,
+     "used": 114,
+     "common_values": [
+      [
+       "\"Label\"",
+       114
+      ]
+     ]
+    },
+    "zindex": {
+     "runtime": "zIndex",
+     "dataType": "number",
+     "default": null,
+     "enum": null,
+     "spec": "z",
+     "used": 114,
+     "common_values": [
+      [
+       "1",
+       114
+      ]
+     ]
+    }
+   }
+  },
+  "ListBox": {
+   "runtime_class": "ListBox",
+   "spec_type": "listbox",
+   "count": 7,
+   "runtime_properties": 54,
+   "properties": {
+    "@class": {
+     "runtime": null,
+     "dataType": null,
+     "default": null,
+     "enum": null,
+     "spec": null,
+     "used": 7,
+     "common_values": [
+      [
+       "\"com.kony.gen.viz.model.component.KVizListBox\"",
+       7
+      ]
+     ]
+    },
+    "DNDConfig": {
+     "runtime": null,
+     "dataType": null,
+     "default": null,
+     "enum": null,
+     "spec": null,
+     "used": 7,
+     "common_values": [
+      [
+       "null",
+       7
+      ]
+     ]
+    },
+    "_height_": {
+     "runtime": "height",
+     "dataType": "string",
+     "default": null,
+     "enum": null,
+     "spec": "h",
+     "used": 7,
+     "common_values": [
+      [
+       "{\"type\": \"string\", \"value\": \"60dp\"}",
+       3
+      ],
+      [
+       "{\"type\": \"string\", \"value\": \"100%\"}",
+       2
+      ],
+      [
+       "{\"type\": \"string\", \"value\": \"70dp\"}",
+       1
+      ]
+     ]
+    },
+    "_left_": {
+     "runtime": "left",
+     "dataType": "string",
+     "default": null,
+     "enum": null,
+     "spec": "left",
+     "used": 7,
+     "common_values": [
+      [
+       "{\"type\": \"string\", \"value\": \"0dp\"}",
+       3
+      ],
+      [
+       "{\"type\": \"string\", \"value\": \"78dp\"}",
+       2
+      ],
+      [
+       "{\"type\": \"string\", \"value\": \"1dp\"}",
+       1
+      ]
+     ]
+    },
+    "_margin_": {
+     "runtime": null,
+     "dataType": null,
+     "default": null,
+     "enum": null,
+     "spec": "margin",
+     "used": 7,
+     "common_values": [
+      [
+       "[0, 0, 0, 0]",
+       7
+      ]
+     ]
+    },
+    "_padding_": {
+     "runtime": "padding",
+     "dataType": "object",
+     "default": null,
+     "enum": null,
+     "spec": "pad",
+     "used": 7,
+     "common_values": [
+      [
+       "[3, 0, 0, 0]",
+       7
+      ]
+     ]
+    },
+    "_placeholder_": {
+     "runtime": null,
+     "dataType": null,
+     "default": null,
+     "enum": null,
+     "spec": "placeholder",
+     "used": 7,
+     "common_values": [
+      [
+       "\"Please Select\"",
+       7
+      ]
+     ]
+    },
+    "_right_": {
+     "runtime": "right",
+     "dataType": "string",
+     "default": null,
+     "enum": null,
+     "spec": "right",
+     "used": 2,
+     "common_values": [
+      [
+       "{\"type\": \"string\", \"value\": \"5dp\"}",
+       2
+      ]
+     ]
+    },
+    "_skin_": {
+     "runtime": "skin",
+     "dataType": "string",
+     "default": null,
+     "enum": null,
+     "spec": "skin",
+     "used": 7,
+     "common_values": [
+      [
+       "\"sa8dea55a7164584b4dd968d3e671fff\"",
+       2
+      ],
+      [
+       "\"s10d9c1ec12d41ed82f126767474ca85\"",
+       2
+      ],
+      [
+       "\"s85b8bbc63ab463b81d809affd988d0e\"",
+       1
+      ]
+     ]
+    },
+    "_top_": {
+     "runtime": "top",
+     "dataType": "string",
+     "default": null,
+     "enum": null,
+     "spec": "top",
+     "used": 7,
+     "common_values": [
+      [
+       "{\"type\": \"string\", \"value\": \"0dp\"}",
+       3
+      ],
+      [
+       "{\"type\": \"string\", \"value\": \"35dp\"}",
+       2
+      ],
+      [
+       "{\"type\": \"string\", \"value\": \"10dp\"}",
+       1
+      ]
+     ]
+    },
+    "_width_": {
+     "runtime": "width",
+     "dataType": "string",
+     "default": null,
+     "enum": null,
+     "spec": "w",
+     "used": 7,
+     "common_values": [
+      [
+       "{\"type\": \"string\", \"value\": \"45%\"}",
+       3
+      ],
+      [
+       "{\"type\": \"string\", \"value\": \"100%\"}",
+       2
+      ],
+      [
+       "{\"type\": \"string\", \"value\": \"300dp\"}",
+       1
+      ]
+     ]
+    },
+    "canUpdateUI": {
+     "runtime": null,
+     "dataType": null,
+     "default": null,
+     "enum": null,
+     "spec": null,
+     "used": 7,
+     "common_values": [
+      [
+       "true",
+       7
+      ]
+     ]
+    },
+    "centerx": {
+     "runtime": "centerX",
+     "dataType": "string",
+     "default": null,
+     "enum": null,
+     "spec": "cx",
+     "used": 2,
+     "common_values": [
+      [
+       "{\"type\": \"number\", \"value\": \"\"}",
+       2
+      ]
+     ]
+    },
+    "centery": {
+     "runtime": "centerY",
+     "dataType": "string",
+     "default": null,
+     "enum": null,
+     "spec": "cy",
+     "used": 2,
+     "common_values": [
+      [
+       "{\"type\": \"number\", \"value\": \"\"}",
+       2
+      ]
+     ]
+    },
+    "containerweight": {
+     "runtime": null,
+     "dataType": null,
+     "default": null,
+     "enum": null,
+     "spec": null,
+     "used": 7,
+     "common_values": [
+      [
+       "100",
+       7
+      ]
+     ]
+    },
+    "contentalignment": {
+     "runtime": "contentAlignment",
+     "dataType": "ref",
+     "default": "constants.CONTENT_ALIGN_MIDDLE_LEFT",
+     "enum": {
+      "1": "constants.CONTENT_ALIGN_TOP_LEFT",
+      "2": "constants.CONTENT_ALIGN_TOP_CENTER",
+      "3": "constants.CONTENT_ALIGN_TOP_RIGHT",
+      "4": "constants.CONTENT_ALIGN_MIDDLE_LEFT",
+      "5": "constants.CONTENT_ALIGN_CENTER",
+      "6": "constants.CONTENT_ALIGN_MIDDLE_RIGHT",
+      "7": "constants.CONTENT_ALIGN_BOTTOM_LEFT",
+      "8": "constants.CONTENT_ALIGN_BOTTOM_CENTER",
+      "9": "constants.CONTENT_ALIGN_BOTTOM_RIGHT"
+     },
+     "spec": "align",
+     "used": 7,
+     "common_values": [
+      [
+       "4",
+       7
+      ]
+     ]
+    },
+    "dropdownimage": {
+     "runtime": null,
+     "dataType": null,
+     "default": null,
+     "enum": null,
+     "spec": "dropimg",
+     "used": 5,
+     "common_values": [
+      [
+       "\"listboxarw.png\"",
+       5
+      ]
+     ]
+    },
+    "focusskin": {
+     "runtime": "focusSkin",
+     "dataType": "string",
+     "default": null,
+     "enum": null,
+     "spec": "fskin",
+     "used": 7,
+     "common_values": [
+      [
+       "\"sae23eeb48874d9a83df5c77e65d3d79\"",
+       4
+      ],
+      [
+       "\"s253a8de773e491b8b80a3ce92e9515e\"",
+       3
+      ]
+     ]
+    },
+    "groupcells": {
+     "runtime": null,
+     "dataType": null,
+     "default": null,
+     "enum": null,
+     "spec": null,
+     "used": 7,
+     "common_values": [
+      [
+       "false",
+       7
+      ]
+     ]
+    },
+    "id": {
+     "runtime": "id",
+     "dataType": "string",
+     "default": null,
+     "enum": null,
+     "spec": null,
+     "used": 7,
+     "common_values": [
+      [
+       "\"lstCountry\"",
+       1
+      ],
+      [
+       "\"lstState\"",
+       1
+      ],
+      [
+       "\"lstYears\"",
+       1
+      ]
+     ]
+    },
+    "info": {
+     "runtime": null,
+     "dataType": null,
+     "default": null,
+     "enum": null,
+     "spec": null,
+     "used": 7,
+     "common_values": [
+      [
+       "null",
+       7
+      ]
+     ]
+    },
+    "iscustomlayout": {
+     "runtime": null,
+     "dataType": null,
+     "default": null,
+     "enum": null,
+     "spec": null,
+     "used": 7,
+     "common_values": [
+      [
+       "false",
+       7
+      ]
+     ]
+    },
+    "isvisible": {
+     "runtime": "isVisible",
+     "dataType": "boolean",
+     "default": "true",
+     "enum": null,
+     "spec": "visible",
+     "used": 7,
+     "common_values": [
+      [
+       "true",
+       7
+      ]
+     ]
+    },
+    "kuid": {
+     "runtime": null,
+     "dataType": null,
+     "default": null,
+     "enum": null,
+     "spec": null,
+     "used": 7,
+     "common_values": [
+      [
+       "\"afa90e849d0143fbb0c9c57694f08db2\"",
+       1
+      ],
+      [
+       "\"f9aa60bc3af14c04bde3c636b40d90f9\"",
+       1
+      ],
+      [
+       "\"gfe59c94ae424ef6bfe0fb590c9d257e\"",
+       1
+      ]
+     ]
+    },
+    "masterdata": {
+     "runtime": "masterData",
+     "dataType": "ref",
+     "default": null,
+     "enum": null,
+     "spec": "items",
+     "used": 7,
+     "common_values": [
+      [
+       "[[\"lb1\", \"India\"], [\"lb2\", \"usa\"], [\"lb3\", \"Dubail\"]]",
+       1
+      ],
+      [
+       "[[\"lb1\", \"TamilNadu\"], [\"lb2\", \"Kerala\"], [\"lb3\", \"Pondicherry\"]]",
+       1
+      ],
+      [
+       "[[\"lb1\", \"1 year\"], [\"lb2\", \"2 year\"], [\"lb3\", \"3 year\"]]",
+       1
+      ]
+     ]
+    },
+    "name": {
+     "runtime": null,
+     "dataType": null,
+     "default": null,
+     "enum": null,
+     "spec": null,
+     "used": 7,
+     "common_values": [
+      [
+       "\"kony.ui.ListBox\"",
+       7
+      ]
+     ]
+    },
+    "paddinginpixel": {
+     "runtime": "paddingInPixel",
+     "dataType": "boolean",
+     "default": "false",
+     "enum": null,
+     "spec": "padpx",
+     "used": 1,
+     "common_values": [
+      [
+       "false",
+       1
+      ]
+     ]
+    },
+    "parent": {
+     "runtime": null,
+     "dataType": null,
+     "default": null,
+     "enum": null,
+     "spec": null,
+     "used": 7,
+     "common_values": [
+      [
+       "\"flxAlighnbox\"",
+       1
+      ],
+      [
+       "\"FlxBoxalighn\"",
+       1
+      ],
+      [
+       "\"flxRow6\"",
+       1
+      ]
+     ]
+    },
+    "pf": {
+     "runtime": null,
+     "dataType": null,
+     "default": null,
+     "enum": null,
+     "spec": null,
+     "used": 7,
+     "common_values": [
+      [
+       "\"frmAddress\"",
+       3
+      ],
+      [
+       "\"frmPersonalDetails\"",
+       2
+      ],
+      [
+       "\"frmIdentitydocuments\"",
+       1
+      ]
+     ]
+    },
+    "responsiveData": {
+     "runtime": null,
+     "dataType": null,
+     "default": null,
+     "enum": null,
+     "spec": null,
+     "used": 4,
+     "common_values": [
+      [
+       "{\"b3\": {\"left\": {\"type\": \"string\", \"value\": \"70dp\"}, \"width\": {\"type\": \"strin...",
+       1
+      ],
+      [
+       "{\"b3\": {\"centerY\": {\"type\": \"string\", \"value\": \"50.00%\"}, \"left\": {\"type\": \"s...",
+       1
+      ],
+      [
+       "{\"b1\": {\"skin\": \"s8e09073a92047c7b5eb2f084105c084\", \"top\": {\"type\": \"string\",...",
+       1
+      ]
+     ]
+    },
+    "retaincontentalignment": {
+     "runtime": "retainContentAlignment",
+     "dataType": "boolean",
+     "default": null,
+     "enum": null,
+     "spec": null,
+     "used": 7,
+     "common_values": [
+      [
+       "false",
+       7
+      ]
+     ]
+    },
+    "retainflexpositionproperties": {
+     "runtime": "retainFlexPositionProperties",
+     "dataType": "boolean",
+     "default": null,
+     "enum": null,
+     "spec": null,
+     "used": 7,
+     "common_values": [
+      [
+       "false",
+       7
+      ]
+     ]
+    },
+    "selectedkey": {
+     "runtime": "selectedKey",
+     "dataType": "object",
+     "default": null,
+     "enum": null,
+     "spec": "selected",
+     "used": 3,
+     "common_values": [
+      [
+       "\"lb1\"",
+       3
+      ]
+     ]
+    },
+    "selectedkeys": {
+     "runtime": null,
+     "dataType": null,
+     "default": null,
+     "enum": null,
+     "spec": null,
+     "used": 7,
+     "common_values": [
+      [
+       "null",
+       7
+      ]
+     ]
+    },
+    "selectedkeyvalue": {
+     "runtime": "selectedKeyValue",
+     "dataType": "object",
+     "default": null,
+     "enum": null,
+     "spec": null,
+     "used": 7,
+     "common_values": [
+      [
+       "null",
+       4
+      ],
+      [
+       "[\"lb1\", \"India\"]",
+       1
+      ],
+      [
+       "[\"lb1\", \"Indian\"]",
+       1
+      ]
+     ]
+    },
+    "selectedkeyvalues": {
+     "runtime": null,
+     "dataType": null,
+     "default": null,
+     "enum": null,
+     "spec": null,
+     "used": 7,
+     "common_values": [
+      [
+       "null",
+       7
+      ]
+     ]
+    },
+    "size": {
+     "runtime": null,
+     "dataType": null,
+     "default": null,
+     "enum": null,
+     "spec": null,
+     "used": 7,
+     "common_values": [
+      [
+       "18",
+       7
+      ]
+     ]
+    },
+    "viewconfig": {
+     "runtime": null,
+     "dataType": null,
+     "default": null,
+     "enum": null,
+     "spec": null,
+     "used": 7,
+     "common_values": [
+      [
+       "{\"toggleViewConfig\": {\"viewStyle\": 0}}",
+       7
+      ]
+     ]
+    },
+    "viewtype": {
+     "runtime": null,
+     "dataType": null,
+     "default": null,
+     "enum": {
+      "0": "constants.LISTBOX_VIEW_TYPE_LISTVIEW",
+      "1": "constants.LISTBOX_VIEW_TYPE_TABLEVIEW",
+      "2": "constants.LISTBOX_VIEW_TYPE_TOGGLEVIEW",
+      "3": "constants.LISTBOX_VIEW_TYPE_ONSCREENWHEEL",
+      "4": "constants.LISTBOX_VIEW_TYPE_SPINNER"
+     },
+     "spec": null,
+     "used": 7,
+     "common_values": [
+      [
+       "0",
+       7
+      ]
+     ]
+    },
+    "wType": {
+     "runtime": null,
+     "dataType": null,
+     "default": null,
+     "enum": null,
+     "spec": null,
+     "used": 7,
+     "common_values": [
+      [
+       "\"ListBox\"",
+       7
+      ]
+     ]
+    },
+    "zindex": {
+     "runtime": "zIndex",
+     "dataType": "number",
+     "default": null,
+     "enum": null,
+     "spec": "z",
+     "used": 7,
+     "common_values": [
+      [
+       "1",
+       7
+      ]
+     ]
+    }
+   }
+  },
+  "Segment": {
+   "runtime_class": "SegmentedUI2",
+   "spec_type": "segment",
+   "count": 1,
+   "runtime_properties": 82,
+   "properties": {
+    "@class": {
+     "runtime": null,
+     "dataType": null,
+     "default": null,
+     "enum": null,
+     "spec": null,
+     "used": 1,
+     "common_values": [
+      [
+       "\"com.kony.gen.viz.model.container.KVizSegment2\"",
+       1
+      ]
+     ]
+    },
+    "DNDConfig": {
+     "runtime": null,
+     "dataType": null,
+     "default": null,
+     "enum": null,
+     "spec": null,
+     "used": 1,
+     "common_values": [
+      [
+       "null",
+       1
+      ]
+     ]
+    },
+    "_data_": {
+     "runtime": "data",
+     "dataType": "object",
+     "default": null,
+     "enum": null,
+     "spec": null,
+     "used": 1,
+     "common_values": [
+      [
+       "[{\"imgHome\": {\"@class\": \"com.viz.ide.model.segment.ImageSegmentData\", \"src\": ...",
+       1
+      ]
+     ]
+    },
+    "_height_": {
+     "runtime": "height",
+     "dataType": "string",
+     "default": null,
+     "enum": null,
+     "spec": "h",
+     "used": 1,
+     "common_values": [
+      [
+       "{\"type\": \"string\", \"value\": \"410dp\"}",
+       1
+      ]
+     ]
+    },
+    "_indicator_": {
+     "runtime": null,
+     "dataType": null,
+     "default": null,
+     "enum": {
+      "none": "constants.SEGUI_NONE",
+      "rowselect": "constants.SEGUI_ROW_SELECT",
+      "rowclick": "constants.SEGUI_ROW_CLICK"
+     },
+     "spec": null,
+     "used": 1,
+     "common_values": [
+      [
+       "\"none\"",
+       1
+      ]
+     ]
+    },
+    "_left_": {
+     "runtime": "left",
+     "dataType": "string",
+     "default": null,
+     "enum": null,
+     "spec": "left",
+     "used": 1,
+     "common_values": [
+      [
+       "{\"type\": \"string\", \"value\": \"0dp\"}",
+       1
+      ]
+     ]
+    },
+    "_margin_": {
+     "runtime": null,
+     "dataType": null,
+     "default": null,
+     "enum": null,
+     "spec": "margin",
+     "used": 1,
+     "common_values": [
+      [
+       "[0, 0, 0, 0]",
+       1
+      ]
+     ]
+    },
+    "_orientation_": {
+     "runtime": null,
+     "dataType": null,
+     "default": null,
+     "enum": null,
+     "spec": null,
+     "used": 1,
+     "common_values": [
+      [
+       "2",
+       1
+      ]
+     ]
+    },
+    "_padding_": {
+     "runtime": "padding",
+     "dataType": "object",
+     "default": null,
+     "enum": null,
+     "spec": "pad",
+     "used": 1,
+     "common_values": [
+      [
+       "[0, 0, 0, 0]",
+       1
+      ]
+     ]
+    },
+    "_top_": {
+     "runtime": "top",
+     "dataType": "string",
+     "default": null,
+     "enum": null,
+     "spec": "top",
+     "used": 1,
+     "common_values": [
+      [
+       "{\"type\": \"string\", \"value\": \"10dp\"}",
+       1
+      ]
+     ]
+    },
+    "_width_": {
+     "runtime": "width",
+     "dataType": "string",
+     "default": null,
+     "enum": null,
+     "spec": "w",
+     "used": 1,
+     "common_values": [
+      [
+       "{\"type\": \"string\", \"value\": \"100.17%\"}",
+       1
+      ]
+     ]
+    },
+    "autogrowmode": {
+     "runtime": "autogrowMode",
+     "dataType": "ref",
+     "default": null,
+     "enum": {
+      "0": "kony.flex.AUTOGROW_NONE",
+      "1": "kony.flex.AUTOGROW_HEIGHT"
+     },
+     "spec": "autogrow",
+     "used": 1,
+     "common_values": [
+      [
+       "0",
+       1
+      ]
+     ]
+    },
+    "canUpdateUI": {
+     "runtime": null,
+     "dataType": null,
+     "default": null,
+     "enum": null,
+     "spec": null,
+     "used": 1,
+     "common_values": [
+      [
+       "true",
+       1
+      ]
+     ]
+    },
+    "containerweight": {
+     "runtime": null,
+     "dataType": null,
+     "default": null,
+     "enum": null,
+     "spec": null,
+     "used": 1,
+     "common_values": [
+      [
+       "100",
+       1
+      ]
+     ]
+    },
+    "counter": {
+     "runtime": null,
+     "dataType": null,
+     "default": null,
+     "enum": null,
+     "spec": null,
+     "used": 1,
+     "common_values": [
+      [
+       "\"04\"",
+       1
+      ]
+     ]
+    },
+    "focusedindex": {
+     "runtime": null,
+     "dataType": null,
+     "default": null,
+     "enum": null,
+     "spec": null,
+     "used": 1,
+     "common_values": [
+      [
+       "null",
+       1
+      ]
+     ]
+    },
+    "focuseditem": {
+     "runtime": null,
+     "dataType": null,
+     "default": null,
+     "enum": null,
+     "spec": null,
+     "used": 1,
+     "common_values": [
+      [
+       "null",
+       1
+      ]
+     ]
+    },
+    "groupcells": {
+     "runtime": "groupCells",
+     "dataType": "boolean",
+     "default": null,
+     "enum": null,
+     "spec": null,
+     "used": 1,
+     "common_values": [
+      [
+       "false",
+       1
+      ]
+     ]
+    },
+    "hasSections": {
+     "runtime": null,
+     "dataType": null,
+     "default": null,
+     "enum": null,
+     "spec": null,
+     "used": 1,
+     "common_values": [
+      [
+       "false",
+       1
+      ]
+     ]
+    },
+    "id": {
+     "runtime": "id",
+     "dataType": "string",
+     "default": null,
+     "enum": null,
+     "spec": null,
+     "used": 1,
+     "common_values": [
+      [
+       "\"segAccDetails\"",
+       1
+      ]
+     ]
+    },
+    "info": {
+     "runtime": null,
+     "dataType": null,
+     "default": null,
+     "enum": null,
+     "spec": null,
+     "used": 1,
+     "common_values": [
+      [
+       "null",
+       1
+      ]
+     ]
+    },
+    "ipad": {
+     "runtime": null,
+     "dataType": null,
+     "default": null,
+     "enum": null,
+     "spec": null,
+     "used": 1,
+     "common_values": [
+      [
+       "{\"psp\": {\"indicator\": \"rowselect\"}}",
+       1
+      ]
+     ]
+    },
+    "iphone": {
+     "runtime": null,
+     "dataType": null,
+     "default": null,
+     "enum": null,
+     "spec": null,
+     "used": 1,
+     "common_values": [
+      [
+       "{\"psp\": {\"indicator\": \"rowselect\"}}",
+       1
+      ]
+     ]
+    },
+    "iscustomlayout": {
+     "runtime": null,
+     "dataType": null,
+     "default": null,
+     "enum": null,
+     "spec": null,
+     "used": 1,
+     "common_values": [
+      [
+       "false",
+       1
+      ]
+     ]
+    },
+    "isvisible": {
+     "runtime": "isVisible",
+     "dataType": "boolean",
+     "default": "true",
+     "enum": null,
+     "spec": "visible",
+     "used": 1,
+     "common_values": [
+      [
+       "true",
+       1
+      ]
+     ]
+    },
+    "kuid": {
+     "runtime": null,
+     "dataType": null,
+     "default": null,
+     "enum": null,
+     "spec": null,
+     "used": 1,
+     "common_values": [
+      [
+       "\"fb12f1c9ec4a4aeca521584b7c76cee8\"",
+       1
+      ]
+     ]
+    },
+    "masterdata": {
+     "runtime": null,
+     "dataType": null,
+     "default": null,
+     "enum": null,
+     "spec": "items",
+     "used": 1,
+     "common_values": [
+      [
+       "{}",
+       1
+      ]
+     ]
+    },
+    "name": {
+     "runtime": null,
+     "dataType": null,
+     "default": null,
+     "enum": null,
+     "spec": null,
+     "used": 1,
+     "common_values": [
+      [
+       "\"kony.ui.SegmentedUI2\"",
+       1
+      ]
+     ]
+    },
+    "needpageindicator": {
+     "runtime": "needPageIndicator",
+     "dataType": "boolean",
+     "default": null,
+     "enum": null,
+     "spec": null,
+     "used": 1,
+     "common_values": [
+      [
+       "true",
+       1
+      ]
+     ]
+    },
+    "pageoffdotimage": {
+     "runtime": "pageOffDotImage",
+     "dataType": "string",
+     "default": null,
+     "enum": null,
+     "spec": null,
+     "used": 1,
+     "common_values": [
+      [
+       "\"pageoffdot.png\"",
+       1
+      ]
+     ]
+    },
+    "pageondotimage": {
+     "runtime": "pageOnDotImage",
+     "dataType": "string",
+     "default": null,
+     "enum": null,
+     "spec": null,
+     "used": 1,
+     "common_values": [
+      [
+       "\"pageondot.png\"",
+       1
+      ]
+     ]
+    },
+    "paginationconfig": {
+     "runtime": null,
+     "dataType": null,
+     "default": null,
+     "enum": null,
+     "spec": null,
+     "used": 1,
+     "common_values": [
+      [
+       "{\"position\": \"bottom\"}",
+       1
+      ]
+     ]
+    },
+    "parent": {
+     "runtime": null,
+     "dataType": null,
+     "default": null,
+     "enum": null,
+     "spec": null,
+     "used": 1,
+     "common_values": [
+      [
+       "\"flxAccSegment\"",
+       1
+      ]
+     ]
+    },
+    "pf": {
+     "runtime": null,
+     "dataType": null,
+     "default": null,
+     "enum": null,
+     "spec": null,
+     "used": 1,
+     "common_values": [
+      [
+       "\"frmDashboard\"",
+       1
+      ]
+     ]
+    },
+    "responsiveData": {
+     "runtime": null,
+     "dataType": null,
+     "default": null,
+     "enum": null,
+     "spec": null,
+     "used": 1,
+     "common_values": [
+      [
+       "{\"b1\": {}, \"b2\": {\"data\": [{\"imgHome\": {\"@class\": \"com.viz.ide.model.segment....",
+       1
+      ]
+     ]
+    },
+    "retaincontentalignment": {
+     "runtime": "retainContentAlignment",
+     "dataType": "boolean",
+     "default": null,
+     "enum": null,
+     "spec": null,
+     "used": 1,
+     "common_values": [
+      [
+       "false",
+       1
+      ]
+     ]
+    },
+    "retainflexpositionproperties": {
+     "runtime": "retainFlexPositionProperties",
+     "dataType": "boolean",
+     "default": null,
+     "enum": null,
+     "spec": null,
+     "used": 1,
+     "common_values": [
+      [
+       "false",
+       1
+      ]
+     ]
+    },
+    "retainselection": {
+     "runtime": "retainSelection",
+     "dataType": "boolean",
+     "default": "false",
+     "enum": null,
+     "spec": null,
+     "used": 1,
+     "common_values": [
+      [
+       "false",
+       1
+      ]
+     ]
+    },
+    "rowTemplateId": {
+     "runtime": null,
+     "dataType": null,
+     "default": null,
+     "enum": null,
+     "spec": null,
+     "used": 1,
+     "common_values": [
+      [
+       "\"a54818537e804237b9d05c1ca6ea6b59\"",
+       1
+      ]
+     ]
+    },
+    "rowcounter": {
+     "runtime": null,
+     "dataType": null,
+     "default": null,
+     "enum": null,
+     "spec": null,
+     "used": 1,
+     "common_values": [
+      [
+       "4",
+       1
+      ]
+     ]
+    },
+    "rowexpandable": {
+     "runtime": null,
+     "dataType": null,
+     "default": null,
+     "enum": null,
+     "spec": null,
+     "used": 1,
+     "common_values": [
+      [
+       "false",
+       1
+      ]
+     ]
+    },
+    "rowfocusskin": {
+     "runtime": "rowFocusSkin",
+     "dataType": "string",
+     "default": null,
+     "enum": null,
+     "spec": "rowfskin",
+     "used": 1,
+     "common_values": [
+      [
+       "\"sc7da77af15d4865a7cf0b102f8741b7\"",
+       1
+      ]
+     ]
+    },
+    "rowskin": {
+     "runtime": "rowSkin",
+     "dataType": "string",
+     "default": null,
+     "enum": null,
+     "spec": "rowskin",
+     "used": 1,
+     "common_values": [
+      [
+       "\"s88fa22c4eff483da91fc5db02653a09\"",
+       1
+      ]
+     ]
+    },
+    "rowtemplate": {
+     "runtime": "rowTemplate",
+     "dataType": "ref",
+     "default": null,
+     "enum": null,
+     "spec": "template",
+     "used": 1,
+     "common_values": [
+      [
+       "\"flxrow1\"",
+       1
+      ]
+     ]
+    },
+    "screenlevelwidget": {
+     "runtime": null,
+     "dataType": null,
+     "default": null,
+     "enum": null,
+     "spec": null,
+     "used": 1,
+     "common_values": [
+      [
+       "false",
+       1
+      ]
+     ]
+    },
+    "seccounter": {
+     "runtime": null,
+     "dataType": null,
+     "default": null,
+     "enum": null,
+     "spec": null,
+     "used": 1,
+     "common_values": [
+      [
+       "0",
+       1
+      ]
+     ]
+    },
+    "sectionHeaderTemplateId": {
+     "runtime": null,
+     "dataType": null,
+     "default": null,
+     "enum": null,
+     "spec": null,
+     "used": 1,
+     "common_values": [
+      [
+       "null",
+       1
+      ]
+     ]
+    },
+    "sectionheaderskin": {
+     "runtime": "sectionHeaderSkin",
+     "dataType": "string",
+     "default": null,
+     "enum": null,
+     "spec": "hdrskin",
+     "used": 1,
+     "common_values": [
+      [
+       "\"s63dc8dc6e5b409da85639798de83543\"",
+       1
+      ]
+     ]
+    },
+    "sectionheadertemplate": {
+     "runtime": "sectionHeaderTemplate",
+     "dataType": "ref",
+     "default": null,
+     "enum": null,
+     "spec": "header",
+     "used": 1,
+     "common_values": [
+      [
+       "null",
+       1
+      ]
+     ]
+    },
+    "selectedRows": {
+     "runtime": null,
+     "dataType": null,
+     "default": null,
+     "enum": null,
+     "spec": null,
+     "used": 1,
+     "common_values": [
+      [
+       "null",
+       1
+      ]
+     ]
+    },
+    "selectedState": {
+     "runtime": null,
+     "dataType": null,
+     "default": null,
+     "enum": null,
+     "spec": null,
+     "used": 1,
+     "common_values": [
+      [
+       "false",
+       1
+      ]
+     ]
+    },
+    "selectedindex": {
+     "runtime": null,
+     "dataType": null,
+     "default": null,
+     "enum": null,
+     "spec": null,
+     "used": 1,
+     "common_values": [
+      [
+       "null",
+       1
+      ]
+     ]
+    },
+    "selectedindices": {
+     "runtime": null,
+     "dataType": null,
+     "default": null,
+     "enum": null,
+     "spec": null,
+     "used": 1,
+     "common_values": [
+      [
+       "null",
+       1
+      ]
+     ]
+    },
+    "selecteditems": {
+     "runtime": null,
+     "dataType": null,
+     "default": null,
+     "enum": null,
+     "spec": null,
+     "used": 1,
+     "common_values": [
+      [
+       "null",
+       1
+      ]
+     ]
+    },
+    "selectedsectionindex": {
+     "runtime": null,
+     "dataType": null,
+     "default": null,
+     "enum": null,
+     "spec": null,
+     "used": 1,
+     "common_values": [
+      [
+       "0",
+       1
+      ]
+     ]
+    },
+    "selectionbehavior": {
+     "runtime": "selectionBehavior",
+     "dataType": "ref",
+     "default": "constants.SEGUI_DEFAULT_BEHAVIOR",
+     "enum": {
+      "default": "constants.SEGUI_DEFAULT_BEHAVIOR",
+      "singleselect": "constants.SEGUI_SINGLE_SELECT_BEHAVIOR",
+      "multiselect": "constants.SEGUI_MULTI_SELECT_BEHAVIOR"
+     },
+     "spec": null,
+     "used": 1,
+     "common_values": [
+      [
+       "\"default\"",
+       1
+      ]
+     ]
+    },
+    "separatorcolor": {
+     "runtime": "separatorColor",
+     "dataType": "string",
+     "default": null,
+     "enum": null,
+     "spec": "sepcolor",
+     "used": 1,
+     "common_values": [
+      [
+       "\"aaaaaa00\"",
+       1
+      ]
+     ]
+    },
+    "separatorrequired": {
+     "runtime": "separatorRequired",
+     "dataType": "boolean",
+     "default": "false",
+     "enum": null,
+     "spec": "sep",
+     "used": 1,
+     "common_values": [
+      [
+       "true",
+       1
+      ]
+     ]
+    },
+    "separatorthickness": {
+     "runtime": "separatorThickness",
+     "dataType": "number",
+     "default": null,
+     "enum": null,
+     "spec": "septhick",
+     "used": 1,
+     "common_values": [
+      [
+       "1",
+       1
+      ]
+     ]
+    },
+    "showscrollbars": {
+     "runtime": "showScrollbars",
+     "dataType": "boolean",
+     "default": "false",
+     "enum": null,
+     "spec": null,
+     "used": 1,
+     "common_values": [
+      [
+       "false",
+       1
+      ]
+     ]
+    },
+    "viewtype": {
+     "runtime": "viewType",
+     "dataType": "ref",
+     "default": "constants.SEGUI_VIEW_TYPE_TABLEVIEW",
+     "enum": null,
+     "spec": null,
+     "used": 1,
+     "common_values": [
+      [
+       "\"tableview\"",
+       1
+      ]
+     ]
+    },
+    "vizProps": {
+     "runtime": null,
+     "dataType": null,
+     "default": null,
+     "enum": null,
+     "spec": "viz",
+     "used": 1,
+     "common_values": [
+      [
+       "{}",
+       1
+      ]
+     ]
+    },
+    "wType": {
+     "runtime": null,
+     "dataType": null,
+     "default": null,
+     "enum": null,
+     "spec": null,
+     "used": 1,
+     "common_values": [
+      [
+       "\"Segment\"",
+       1
+      ]
+     ]
+    },
+    "widgetalignment": {
+     "runtime": null,
+     "dataType": null,
+     "default": null,
+     "enum": null,
+     "spec": null,
+     "used": 1,
+     "common_values": [
+      [
+       "5",
+       1
+      ]
+     ]
+    },
+    "widgetdatamap": {
+     "runtime": "widgetDataMap",
+     "dataType": "object",
+     "default": null,
+     "enum": null,
+     "spec": "datamap",
+     "used": 1,
+     "common_values": [
+      [
+       "{\"flxAccInfo\": \"flxAccInfo\", \"flxAmt\": \"flxAmt\", \"flxBg\": \"flxBg\", \"flxHome\":...",
+       1
+      ]
+     ]
+    },
+    "zindex": {
+     "runtime": "zIndex",
+     "dataType": "number",
+     "default": null,
+     "enum": null,
+     "spec": "z",
+     "used": 1,
+     "common_values": [
+      [
+       "1",
+       1
+      ]
+     ]
+    }
+   }
+  },
+  "TextField": {
+   "runtime_class": "TextBox2",
+   "spec_type": "textbox",
+   "count": 11,
+   "runtime_properties": 63,
+   "properties": {
+    "@class": {
+     "runtime": null,
+     "dataType": null,
+     "default": null,
+     "enum": null,
+     "spec": null,
+     "used": 11,
+     "common_values": [
+      [
+       "\"com.kony.gen.viz.model.component.KVizTextBox2\"",
+       11
+      ]
+     ]
+    },
+    "DNDConfig": {
+     "runtime": null,
+     "dataType": null,
+     "default": null,
+     "enum": null,
+     "spec": null,
+     "used": 11,
+     "common_values": [
+      [
+       "null",
+       11
+      ]
+     ]
+    },
+    "_height_": {
+     "runtime": "height",
+     "dataType": "string",
+     "default": null,
+     "enum": null,
+     "spec": "h",
+     "used": 11,
+     "common_values": [
+      [
+       "{\"type\": \"string\", \"value\": \"60dp\"}",
+       6
+      ],
+      [
+       "{\"type\": \"string\", \"value\": \"60%\"}",
+       2
+      ],
+      [
+       "{\"type\": \"string\", \"value\": \"100%\"}",
+       2
+      ]
+     ]
+    },
+    "_left_": {
+     "runtime": "left",
+     "dataType": "string",
+     "default": null,
+     "enum": null,
+     "spec": "left",
+     "used": 10,
+     "common_values": [
+      [
+       "{\"type\": \"string\", \"value\": \"0dp\"}",
+       9
+      ],
+      [
+       "{\"type\": \"string\", \"value\": \"400dp\"}",
+       1
+      ]
+     ]
+    },
+    "_margin_": {
+     "runtime": null,
+     "dataType": null,
+     "default": null,
+     "enum": null,
+     "spec": "margin",
+     "used": 11,
+     "common_values": [
+      [
+       "[0, 0, 0, 0]",
+       11
+      ]
+     ]
+    },
+    "_padding_": {
+     "runtime": "padding",
+     "dataType": "object",
+     "default": null,
+     "enum": null,
+     "spec": "pad",
+     "used": 11,
+     "common_values": [
+      [
+       "[3, 0, 0, 0]",
+       11
+      ]
+     ]
+    },
+    "_placeholder_": {
+     "runtime": "placeholder",
+     "dataType": "string",
+     "default": null,
+     "enum": null,
+     "spec": "placeholder",
+     "used": 11,
+     "common_values": [
+      [
+       "\"\"",
+       9
+      ],
+      [
+       "\"Enter your password\"",
+       1
+      ],
+      [
+       "\"Enter user id\"",
+       1
+      ]
+     ]
+    },
+    "_right_": {
+     "runtime": "right",
+     "dataType": "string",
+     "default": null,
+     "enum": null,
+     "spec": "right",
+     "used": 1,
+     "common_values": [
+      [
+       "{\"type\": \"string\", \"value\": \"0\"}",
+       1
+      ]
+     ]
+    },
+    "_skin_": {
+     "runtime": "skin",
+     "dataType": "string",
+     "default": null,
+     "enum": null,
+     "spec": "skin",
+     "used": 11,
+     "common_values": [
+      [
+       "\"s04153e6847d48feba2812200e6e629d\"",
+       4
+      ],
+      [
+       "\"s2456d373d8b461d8b983cb96af0409c\"",
+       2
+      ],
+      [
+       "\"s4275e98220a4d4980535bd1ef9a707b\"",
+       2
+      ]
+     ]
+    },
+    "_text_": {
+     "runtime": "text",
+     "dataType": "string",
+     "default": null,
+     "enum": null,
+     "spec": "text",
+     "used": 11,
+     "common_values": [
+      [
+       "\"\"",
+       7
+      ],
+      [
+       "\"maya.fernandes@example.com\"",
+       1
+      ],
+      [
+       "\"Maya\"",
+       1
+      ]
+     ]
+    },
+    "_top_": {
+     "runtime": "top",
+     "dataType": "string",
+     "default": null,
+     "enum": null,
+     "spec": "top",
+     "used": 11,
+     "common_values": [
+      [
+       "{\"type\": \"string\", \"value\": \"35dp\"}",
+       4
+      ],
+      [
+       "{\"type\": \"string\", \"value\": \"0dp\"}",
+       2
+      ],
+      [
+       "{\"type\": \"string\", \"value\": \"30dp\"}",
+       1
+      ]
+     ]
+    },
+    "_width_": {
+     "runtime": "width",
+     "dataType": "string",
+     "default": null,
+     "enum": null,
+     "spec": "w",
+     "used": 11,
+     "common_values": [
+      [
+       "{\"type\": \"string\", \"value\": \"100%\"}",
+       5
+      ],
+      [
+       "{\"type\": \"string\", \"value\": \"45%\"}",
+       3
+      ],
+      [
+       "{\"type\": \"string\", \"value\": \"480dp\"}",
+       2
+      ]
+     ]
+    },
+    "autocapitalize": {
+     "runtime": "autoCapitalize",
+     "dataType": "ref",
+     "default": "constants.TEXTBOX_AUTO_CAPITALIZE_NONE",
+     "enum": null,
+     "spec": null,
+     "used": 11,
+     "common_values": [
+      [
+       "\"none\"",
+       11
+      ]
+     ]
+    },
+    "autocomplete": {
+     "runtime": null,
+     "dataType": null,
+     "default": null,
+     "enum": null,
+     "spec": null,
+     "used": 11,
+     "common_values": [
+      [
+       "false",
+       11
+      ]
+     ]
+    },
+    "autocorrect": {
+     "runtime": null,
+     "dataType": null,
+     "default": null,
+     "enum": null,
+     "spec": null,
+     "used": 11,
+     "common_values": [
+      [
+       "false",
+       11
+      ]
+     ]
+    },
+    "autofilter": {
+     "runtime": null,
+     "dataType": null,
+     "default": null,
+     "enum": null,
+     "spec": null,
+     "used": 11,
+     "common_values": [
+      [
+       "false",
+       11
+      ]
+     ]
+    },
+    "canUpdateUI": {
+     "runtime": null,
+     "dataType": null,
+     "default": null,
+     "enum": null,
+     "spec": null,
+     "used": 11,
+     "common_values": [
+      [
+       "true",
+       11
+      ]
+     ]
+    },
+    "centerx": {
+     "runtime": "centerX",
+     "dataType": "string",
+     "default": null,
+     "enum": null,
+     "spec": "cx",
+     "used": 1,
+     "common_values": [
+      [
+       "{\"type\": \"number\", \"value\": \"\"}",
+       1
+      ]
+     ]
+    },
+    "centery": {
+     "runtime": "centerY",
+     "dataType": "string",
+     "default": null,
+     "enum": null,
+     "spec": "cy",
+     "used": 1,
+     "common_values": [
+      [
+       "{\"type\": \"number\", \"value\": \"\"}",
+       1
+      ]
+     ]
+    },
+    "containerheight": {
+     "runtime": null,
+     "dataType": null,
+     "default": null,
+     "enum": null,
+     "spec": null,
+     "used": 11,
+     "common_values": [
+      [
+       "\"\"",
+       11
+      ]
+     ]
+    },
+    "containerheightmode": {
+     "runtime": "containerHeightMode",
+     "dataType": "ref",
+     "default": null,
+     "enum": {
+      "1": "constants.TEXTBOX_FONT_METRICS_DRIVEN_HEIGHT",
+      "2": "constants.TEXTBOX_CUSTOM_HEIGHT",
+      "3": "constants.TEXTBOX_DEFAULT_PLATFORM_HEIGHT"
+     },
+     "spec": null,
+     "used": 11,
+     "common_values": [
+      [
+       "1",
+       11
+      ]
+     ]
+    },
+    "containerweight": {
+     "runtime": null,
+     "dataType": null,
+     "default": null,
+     "enum": null,
+     "spec": null,
+     "used": 11,
+     "common_values": [
+      [
+       "100",
+       11
+      ]
+     ]
+    },
+    "contentalignment": {
+     "runtime": "contentAlignment",
+     "dataType": "ref",
+     "default": "constants.CONTENT_ALIGN_LEFT",
+     "enum": {
+      "1": "constants.CONTENT_ALIGN_TOP_LEFT",
+      "2": "constants.CONTENT_ALIGN_TOP_CENTER",
+      "3": "constants.CONTENT_ALIGN_TOP_RIGHT",
+      "4": "constants.CONTENT_ALIGN_MIDDLE_LEFT",
+      "5": "constants.CONTENT_ALIGN_CENTER",
+      "6": "constants.CONTENT_ALIGN_MIDDLE_RIGHT",
+      "7": "constants.CONTENT_ALIGN_BOTTOM_LEFT",
+      "8": "constants.CONTENT_ALIGN_BOTTOM_CENTER",
+      "9": "constants.CONTENT_ALIGN_BOTTOM_RIGHT"
+     },
+     "spec": "align",
+     "used": 11,
+     "common_values": [
+      [
+       "4",
+       11
+      ]
+     ]
+    },
+    "focusskin": {
+     "runtime": "focusSkin",
+     "dataType": "string",
+     "default": null,
+     "enum": null,
+     "spec": "fskin",
+     "used": 11,
+     "common_values": [
+      [
+       "\"s595285064c045fcbfbe43f9c8971b96\"",
+       9
+      ],
+      [
+       "\"s5d61ada02bd49779428c24529288a8c\"",
+       2
+      ]
+     ]
+    },
+    "id": {
+     "runtime": "id",
+     "dataType": "string",
+     "default": null,
+     "enum": null,
+     "spec": null,
+     "used": 11,
+     "common_values": [
+      [
+       "\"tbxAddress2\"",
+       1
+      ],
+      [
+       "\"tbxAddressline\"",
+       1
+      ],
+      [
+       "\"tbxcity\"",
+       1
+      ]
+     ]
+    },
+    "info": {
+     "runtime": null,
+     "dataType": null,
+     "default": null,
+     "enum": null,
+     "spec": null,
+     "used": 11,
+     "common_values": [
+      [
+       "null",
+       11
+      ]
+     ]
+    },
+    "iscustomlayout": {
+     "runtime": null,
+     "dataType": null,
+     "default": null,
+     "enum": null,
+     "spec": null,
+     "used": 11,
+     "common_values": [
+      [
+       "false",
+       11
+      ]
+     ]
+    },
+    "isvisible": {
+     "runtime": "isVisible",
+     "dataType": "boolean",
+     "default": "true",
+     "enum": null,
+     "spec": "visible",
+     "used": 11,
+     "common_values": [
+      [
+       "true",
+       11
+      ]
+     ]
+    },
+    "keyboardtype": {
+     "runtime": null,
+     "dataType": null,
+     "default": null,
+     "enum": null,
+     "spec": "kbd",
+     "used": 11,
+     "common_values": [
+      [
+       "\"A\"",
+       11
+      ]
+     ]
+    },
+    "kuid": {
+     "runtime": null,
+     "dataType": null,
+     "default": null,
+     "enum": null,
+     "spec": null,
+     "used": 11,
+     "common_values": [
+      [
+       "\"c9236d6aeb4e42378bb69b74af270f62\"",
+       1
+      ],
+      [
+       "\"ae6328f5c16f4712bd3444d93588322b\"",
+       1
+      ],
+      [
+       "\"fc3fca96f57b4fddb760c47b831f805c\"",
+       1
+      ]
+     ]
+    },
+    "minwidth": {
+     "runtime": "minWidth",
+     "dataType": "string",
+     "default": null,
+     "enum": null,
+     "spec": "minw",
+     "used": 1,
+     "common_values": [
+      [
+       "{\"type\": \"string\", \"value\": \"\"}",
+       1
+      ]
+     ]
+    },
+    "mode": {
+     "runtime": null,
+     "dataType": null,
+     "default": null,
+     "enum": null,
+     "spec": null,
+     "used": 11,
+     "common_values": [
+      [
+       "\"A\"",
+       11
+      ]
+     ]
+    },
+    "name": {
+     "runtime": null,
+     "dataType": null,
+     "default": null,
+     "enum": null,
+     "spec": null,
+     "used": 11,
+     "common_values": [
+      [
+       "\"kony.ui.TextBox2\"",
+       11
+      ]
+     ]
+    },
+    "parent": {
+     "runtime": null,
+     "dataType": null,
+     "default": null,
+     "enum": null,
+     "spec": null,
+     "used": 11,
+     "common_values": [
+      [
+       "\"flxCredentails\"",
+       2
+      ],
+      [
+       "\"flxRow3\"",
+       1
+      ],
+      [
+       "\"flxRow2\"",
+       1
+      ]
+     ]
+    },
+    "pf": {
+     "runtime": null,
+     "dataType": null,
+     "default": null,
+     "enum": null,
+     "spec": null,
+     "used": 11,
+     "common_values": [
+      [
+       "\"frmAddress\"",
+       4
+      ],
+      [
+       "\"frmPersonalDetails\"",
+       4
+      ],
+      [
+       "\"frmLogin\"",
+       2
+      ]
+     ]
+    },
+    "placeholderskin": {
+     "runtime": null,
+     "dataType": null,
+     "default": null,
+     "enum": null,
+     "spec": "pskin",
+     "used": 11,
+     "common_values": [
+      [
+       "\"seb7ade005c04622a6730983f00a34fe\"",
+       9
+      ],
+      [
+       "\"s015dba0ba8c42e9aa1798249ea3fc39\"",
+       2
+      ]
+     ]
+    },
+    "responsiveData": {
+     "runtime": null,
+     "dataType": null,
+     "default": null,
+     "enum": null,
+     "spec": null,
+     "used": 5,
+     "common_values": [
+      [
+       "{\"b3\": {\"width\": {\"type\": \"string\", \"value\": \"94%\"}}}",
+       2
+      ],
+      [
+       "{\"b3\": {\"width\": {\"type\": \"string\", \"value\": \"40%\"}}}",
+       1
+      ],
+      [
+       "{\"b3\": {\"desktopweb\": {\"minWidth\": {\"type\": \"string\", \"value\": \"\"}}, \"minWidt...",
+       1
+      ]
+     ]
+    },
+    "retaincontentalignment": {
+     "runtime": "retainContentAlignment",
+     "dataType": "boolean",
+     "default": null,
+     "enum": null,
+     "spec": null,
+     "used": 11,
+     "common_values": [
+      [
+       "false",
+       11
+      ]
+     ]
+    },
+    "retainflexpositionproperties": {
+     "runtime": "retainFlexPositionProperties",
+     "dataType": "boolean",
+     "default": null,
+     "enum": null,
+     "spec": null,
+     "used": 11,
+     "common_values": [
+      [
+       "false",
+       11
+      ]
+     ]
+    },
+    "securetextentry": {
+     "runtime": "secureTextEntry",
+     "dataType": "boolean",
+     "default": "false",
+     "enum": null,
+     "spec": "secure",
+     "used": 11,
+     "common_values": [
+      [
+       "false",
+       11
+      ]
+     ]
+    },
+    "textinputmode": {
+     "runtime": "textInputMode",
+     "dataType": "ref",
+     "default": "constants.TEXTBOX_INPUT_MODE_ANY",
+     "enum": null,
+     "spec": null,
+     "used": 11,
+     "common_values": [
+      [
+       "\"A\"",
+       11
+      ]
+     ]
+    },
+    "tooltip": {
+     "runtime": null,
+     "dataType": null,
+     "default": null,
+     "enum": null,
+     "spec": "tip",
+     "used": 11,
+     "common_values": [
+      [
+       "\"\"",
+       11
+      ]
+     ]
+    },
+    "viewtype": {
+     "runtime": null,
+     "dataType": null,
+     "default": null,
+     "enum": null,
+     "spec": null,
+     "used": 11,
+     "common_values": [
+      [
+       "\"default\"",
+       11
+      ]
+     ]
+    },
+    "wType": {
+     "runtime": null,
+     "dataType": null,
+     "default": null,
+     "enum": null,
+     "spec": null,
+     "used": 11,
+     "common_values": [
+      [
+       "\"TextField\"",
+       11
+      ]
+     ]
+    },
+    "zindex": {
+     "runtime": "zIndex",
+     "dataType": "number",
+     "default": null,
+     "enum": null,
+     "spec": "z",
+     "used": 11,
+     "common_values": [
+      [
+       "1",
+       11
+      ]
+     ]
+    }
+   }
+  },
+  "UserWidgetInstance": {
+   "runtime_class": "UserWidgetInstance",
+   "spec_type": "component",
+   "count": 14,
+   "runtime_properties": 0,
+   "properties": {
+    "@class": {
+     "runtime": null,
+     "dataType": null,
+     "default": null,
+     "enum": null,
+     "spec": null,
+     "used": 14,
+     "common_values": [
+      [
+       "\"com.kony.gen.viz.model.component.KVizUserWidget\"",
+       14
+      ]
+     ]
+    },
+    "DNDConfig": {
+     "runtime": null,
+     "dataType": null,
+     "default": null,
+     "enum": null,
+     "spec": null,
+     "used": 14,
+     "common_values": [
+      [
+       "null",
+       14
+      ]
+     ]
+    },
+    "_children_": {
+     "runtime": null,
+     "dataType": null,
+     "default": null,
+     "enum": null,
+     "spec": null,
+     "used": 14,
+     "common_values": [
+      [
+       "[]",
+       14
+      ]
+     ]
+    },
+    "_height_": {
+     "runtime": null,
+     "dataType": null,
+     "default": null,
+     "enum": null,
+     "spec": "h",
+     "used": 14,
+     "common_values": [
+      [
+       "{\"type\": \"string\", \"value\": \"100%\"}",
+       10
+      ],
+      [
+       "{\"type\": \"string\", \"value\": \"90dp\"}",
+       2
+      ],
+      [
+       "{\"type\": \"ref\", \"value\": \"preferred\"}",
+       1
+      ]
+     ]
+    },
+    "_left_": {
+     "runtime": null,
+     "dataType": null,
+     "default": null,
+     "enum": null,
+     "spec": "left",
+     "used": 14,
+     "common_values": [
+      [
+       "{\"type\": \"string\", \"value\": \"0dp\"}",
+       12
+      ],
+      [
+       "{\"type\": \"string\", \"value\": \"3dp\"}",
+       1
+      ],
+      [
+       "{\"type\": \"string\", \"value\": \"2dp\"}",
+       1
+      ]
+     ]
+    },
+    "_margin_": {
+     "runtime": null,
+     "dataType": null,
+     "default": null,
+     "enum": null,
+     "spec": "margin",
+     "used": 14,
+     "common_values": [
+      [
+       "[0, 0, 0, 0]",
+       14
+      ]
+     ]
+    },
+    "_orientation_": {
+     "runtime": null,
+     "dataType": null,
+     "default": null,
+     "enum": null,
+     "spec": null,
+     "used": 14,
+     "common_values": [
+      [
+       "1",
+       14
+      ]
+     ]
+    },
+    "_padding_": {
+     "runtime": null,
+     "dataType": null,
+     "default": null,
+     "enum": null,
+     "spec": "pad",
+     "used": 14,
+     "common_values": [
+      [
+       "[0, 0, 0, 0]",
+       14
+      ]
+     ]
+    },
+    "_percent_": {
+     "runtime": null,
+     "dataType": null,
+     "default": null,
+     "enum": null,
+     "spec": null,
+     "used": 14,
+     "common_values": [
+      [
+       "true",
+       14
+      ]
+     ]
+    },
+    "_right_": {
+     "runtime": null,
+     "dataType": null,
+     "default": null,
+     "enum": null,
+     "spec": "right",
+     "used": 1,
+     "common_values": [
+      [
+       "{\"type\": \"number\", \"value\": \"\"}",
+       1
+      ]
+     ]
+    },
+    "_skin_": {
+     "runtime": null,
+     "dataType": null,
+     "default": null,
+     "enum": null,
+     "spec": "skin",
+     "used": 14,
+     "common_values": [
+      [
+       "\"se2378f36ddf49cbb6fc2b9329ed14a5\"",
+       11
+      ],
+      [
+       "\"sdf2482457164e5a9b3c123afcaaa6b3\"",
+       2
+      ],
+      [
+       "\"s18ac633c5434efd9af25ae9169b888a\"",
+       1
+      ]
+     ]
+    },
+    "_top_": {
+     "runtime": null,
+     "dataType": null,
+     "default": null,
+     "enum": null,
+     "spec": "top",
+     "used": 14,
+     "common_values": [
+      [
+       "{\"type\": \"string\", \"value\": \"0dp\"}",
+       12
+      ],
+      [
+       "{\"type\": \"string\", \"value\": \"-20dp\"}",
+       1
+      ],
+      [
+       "{\"type\": \"string\", \"value\": \"-2dp\"}",
+       1
+      ]
+     ]
+    },
+    "_width_": {
+     "runtime": null,
+     "dataType": null,
+     "default": null,
+     "enum": null,
+     "spec": "w",
+     "used": 14,
+     "common_values": [
+      [
+       "{\"type\": \"string\", \"value\": \"100%\"}",
+       13
+      ],
+      [
+       "{\"type\": \"string\", \"value\": \"126.30%\"}",
+       1
+      ]
+     ]
+    },
+    "areflexpropsreferenced": {
+     "runtime": null,
+     "dataType": null,
+     "default": null,
+     "enum": null,
+     "spec": null,
+     "used": 11,
+     "common_values": [
+      [
+       "false",
+       11
+      ]
+     ]
+    },
+    "autogrowmode": {
+     "runtime": null,
+     "dataType": null,
+     "default": null,
+     "enum": {
+      "0": "kony.flex.AUTOGROW_NONE",
+      "1": "kony.flex.AUTOGROW_HEIGHT"
+     },
+     "spec": "autogrow",
+     "used": 9,
+     "common_values": [
+      [
+       "0",
+       9
+      ]
+     ]
+    },
+    "canUpdateUI": {
+     "runtime": null,
+     "dataType": null,
+     "default": null,
+     "enum": null,
+     "spec": null,
+     "used": 14,
+     "common_values": [
+      [
+       "true",
+       14
+      ]
+     ]
+    },
+    "centerx": {
+     "runtime": null,
+     "dataType": null,
+     "default": null,
+     "enum": null,
+     "spec": "cx",
+     "used": 4,
+     "common_values": [
+      [
+       "{\"type\": \"number\", \"value\": \"\"}",
+       4
+      ]
+     ]
+    },
+    "centery": {
+     "runtime": null,
+     "dataType": null,
+     "default": null,
+     "enum": null,
+     "spec": "cy",
+     "used": 2,
+     "common_values": [
+      [
+       "{\"type\": \"number\", \"value\": \"\"}",
+       2
+      ]
+     ]
+    },
+    "clipbounds": {
+     "runtime": null,
+     "dataType": null,
+     "default": null,
+     "enum": null,
+     "spec": "clip",
+     "used": 11,
+     "common_values": [
+      [
+       "false",
+       11
+      ]
+     ]
+    },
+    "containerweight": {
+     "runtime": null,
+     "dataType": null,
+     "default": null,
+     "enum": null,
+     "spec": null,
+     "used": 14,
+     "common_values": [
+      [
+       "0",
+       14
+      ]
+     ]
+    },
+    "data": {
+     "runtime": null,
+     "dataType": null,
+     "default": null,
+     "enum": null,
+     "spec": "data",
+     "used": 3,
+     "common_values": [
+      [
+       "{}",
+       3
+      ]
+     ]
+    },
+    "dataDiffs": {
+     "runtime": null,
+     "dataType": null,
+     "default": null,
+     "enum": null,
+     "spec": null,
+     "used": 11,
+     "common_values": [
+      [
+       "{\"DashboardHeader\": {\"__events__\": {}, \"__info__\": {\"isRoot\": true, \"kuid\": \"...",
+       1
+      ],
+      [
+       "{\"btnBack\": {\"__events__\": {}, \"__info__\": {\"kuid\": \"a9af86cdbbb14a9abf322dce...",
+       1
+      ],
+      [
+       "{\"flxFrstline\": {\"__events__\": {}, \"__info__\": {\"kuid\": \"b5d46536d54f466c8b31...",
+       1
+      ]
+     ]
+    },
+    "enablescrolling": {
+     "runtime": null,
+     "dataType": null,
+     "default": null,
+     "enum": null,
+     "spec": "scroll",
+     "used": 11,
+     "common_values": [
+      [
+       "true",
+       11
+      ]
+     ]
+    },
+    "id": {
+     "runtime": null,
+     "dataType": null,
+     "default": null,
+     "enum": null,
+     "spec": null,
+     "used": 14,
+     "common_values": [
+      [
+       "\"DashboardHeader\"",
+       2
+      ],
+      [
+       "\"SignIn\"",
+       2
+      ],
+      [
+       "\"completionflow\"",
+       2
+      ]
+     ]
+    },
+    "info": {
+     "runtime": null,
+     "dataType": null,
+     "default": null,
+     "enum": null,
+     "spec": null,
+     "used": 14,
+     "common_values": [
+      [
+       "null",
+       14
+      ]
+     ]
+    },
+    "iscustomlayout": {
+     "runtime": null,
+     "dataType": null,
+     "default": null,
+     "enum": null,
+     "spec": null,
+     "used": 14,
+     "common_values": [
+      [
+       "false",
+       14
+      ]
+     ]
+    },
+    "isdatareferenced": {
+     "runtime": null,
+     "dataType": null,
+     "default": null,
+     "enum": null,
+     "spec": null,
+     "used": 11,
+     "common_values": [
+      [
+       "false",
+       11
+      ]
+     ]
+    },
+    "isvisible": {
+     "runtime": null,
+     "dataType": null,
+     "default": null,
+     "enum": null,
+     "spec": "visible",
+     "used": 14,
+     "common_values": [
+      [
+       "true",
+       14
+      ]
+     ]
+    },
+    "kuid": {
+     "runtime": null,
+     "dataType": null,
+     "default": null,
+     "enum": null,
+     "spec": null,
+     "used": 14,
+     "common_values": [
+      [
+       "\"i385b3bec3d2412cb07207a249e15ffb\"",
+       1
+      ],
+      [
+       "\"jf835371c4204f479047ada41251086f\"",
+       1
+      ],
+      [
+       "\"c02f645ba82e4c428b27d8f923ace6c5\"",
+       1
+      ]
+     ]
+    },
+    "layouttype": {
+     "runtime": null,
+     "dataType": null,
+     "default": null,
+     "enum": {
+      "0": "constants.CONTAINER_LAYOUT_BOX",
+      "1": "constants.CONTAINER_LAYOUT_GRID",
+      "2": "kony.flex.FREE_FORM",
+      "3": "kony.flex.FLOW_HORIZONTAL",
+      "4": "kony.flex.FLOW_VERTICAL",
+      "5": "kony.flex.RESPONSIVE_GRID"
+     },
+     "spec": "layout",
+     "used": 11,
+     "common_values": [
+      [
+       "2",
+       11
+      ]
+     ]
+    },
+    "masterType": {
+     "runtime": null,
+     "dataType": null,
+     "default": null,
+     "enum": {
+      "0": "constants.MASTER_TYPE_DEFAULT",
+      "1": "constants.MASTER_TYPE_USERWIDGET"
+     },
+     "spec": "master",
+     "used": 14,
+     "common_values": [
+      [
+       "0",
+       11
+      ],
+      [
+       "1",
+       3
+      ]
+     ]
+    },
+    "name": {
+     "runtime": null,
+     "dataType": null,
+     "default": null,
+     "enum": null,
+     "spec": null,
+     "used": 14,
+     "common_values": [
+      [
+       "\"kony.ui.UserWidgetInstance\"",
+       14
+      ]
+     ]
+    },
+    "parent": {
+     "runtime": null,
+     "dataType": null,
+     "default": null,
+     "enum": null,
+     "spec": null,
+     "used": 14,
+     "common_values": [
+      [
+       "\"flxHeader\"",
+       5
+      ],
+      [
+       "\"flxHeader2\"",
+       2
+      ],
+      [
+       "\"flxHeader1\"",
+       2
+      ]
+     ]
+    },
+    "pf": {
+     "runtime": null,
+     "dataType": null,
+     "default": null,
+     "enum": null,
+     "spec": null,
+     "used": 14,
+     "common_values": [
+      [
+       "\"frmAddress\"",
+       3
+      ],
+      [
+       "\"frmIdentitydocuments\"",
+       3
+      ],
+      [
+       "\"frmAcknowledgement\"",
+       2
+      ]
+     ]
+    },
+    "responsiveData": {
+     "runtime": null,
+     "dataType": null,
+     "default": null,
+     "enum": null,
+     "spec": null,
+     "used": 3,
+     "common_values": [
+      [
+       "{\"b1\": {\"centerX\": {\"type\": \"string\", \"value\": \"50%\"}, \"centerY\": {\"type\": \"s...",
+       1
+      ],
+      [
+       "{\"b3\": {\"bottom\": {\"type\": \"string\", \"value\": \"\"}, \"centerX\": {\"type\": \"strin...",
+       1
+      ],
+      [
+       "{\"b2\": {\"centerX\": {\"type\": \"string\", \"value\": \"50%\"}}, \"b3\": {\"bottom\": {\"ty...",
+       1
+      ]
+     ]
+    },
+    "retaincontentalignment": {
+     "runtime": null,
+     "dataType": null,
+     "default": null,
+     "enum": null,
+     "spec": null,
+     "used": 14,
+     "common_values": [
+      [
+       "false",
+       14
+      ]
+     ]
+    },
+    "retainflexpositionproperties": {
+     "runtime": null,
+     "dataType": null,
+     "default": null,
+     "enum": null,
+     "spec": null,
+     "used": 14,
+     "common_values": [
+      [
+       "false",
+       14
+      ]
+     ]
+    },
+    "retainflowhorizontalalignment": {
+     "runtime": null,
+     "dataType": null,
+     "default": null,
+     "enum": null,
+     "spec": null,
+     "used": 14,
+     "common_values": [
+      [
+       "false",
+       14
+      ]
+     ]
+    },
+    "snapgridsize": {
+     "runtime": null,
+     "dataType": null,
+     "default": null,
+     "enum": null,
+     "spec": null,
+     "used": 11,
+     "common_values": [
+      [
+       "10",
+       11
+      ]
+     ]
+    },
+    "snaptogrid": {
+     "runtime": null,
+     "dataType": null,
+     "default": null,
+     "enum": null,
+     "spec": null,
+     "used": 11,
+     "common_values": [
+      [
+       "true",
+       11
+      ]
+     ]
+    },
+    "sourceUserWidget": {
+     "runtime": null,
+     "dataType": null,
+     "default": null,
+     "enum": null,
+     "spec": "ref",
+     "used": 14,
+     "common_values": [
+      [
+       "\"effc0845c8f9420c9f5a770b0abbb7d6\"",
+       2
+      ],
+      [
+       "\"c129c7e95f7142d98c81ad7be7b823f0\"",
+       2
+      ],
+      [
+       "\"d6ae2c099d524b24a0fc75babc109d85\"",
+       2
+      ]
+     ]
+    },
+    "wType": {
+     "runtime": null,
+     "dataType": null,
+     "default": null,
+     "enum": null,
+     "spec": null,
+     "used": 14,
+     "common_values": [
+      [
+       "\"UserWidgetInstance\"",
+       14
+      ]
+     ]
+    },
+    "zindex": {
+     "runtime": null,
+     "dataType": null,
+     "default": null,
+     "enum": null,
+     "spec": "z",
+     "used": 14,
+     "common_values": [
+      [
+       "1",
+       14
+      ]
+     ]
+    }
+   }
+  }
+ }
+}

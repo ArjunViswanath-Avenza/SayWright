@@ -1,0 +1,396 @@
+{
+    "@class": "com.kony.gen.viz.model.container.KVizScrollFlexForm",
+    "DNDConfig": null,
+    "_margin_": [
+        0,
+        0,
+        0,
+        0
+    ],
+    "_orientation_": 1,
+    "_padding_": [
+        0,
+        0,
+        0,
+        0
+    ],
+    "_percent_": true,
+    "_pxMenuIndex": [
+        2,
+        1,
+        7
+    ],
+    "_skin_": "scf0bb0ac9ac406fad753f56963d9262",
+    "_title_": null,
+    "addWidgetsdone": false,
+    "allboxes": [],
+    "android": {
+        "needAppMenu": false,
+        "psp": {
+            "windowSoftInputMode": 1
+        }
+    },
+    "androidwearos": {
+        "needAppMenu": false,
+        "psp": {
+            "windowSoftInputMode": 1
+        }
+    },
+    "breakpointInfo": {
+        "b1": {
+            "width": 1366
+        },
+        "b2": {
+            "width": 1024
+        },
+        "b3": {
+            "width": 640
+        }
+    },
+    "canUpdateUI": true,
+    "canvasWidth": 1200,
+    "children": [
+        "flxParent"
+    ],
+    "containerweight": 100,
+    "controllerInfo": {
+        "default": {
+            "channel": "desktop",
+            "fileType": "js",
+            "name": "frmProfileController"
+        }
+    },
+    "currentBreakpoint": {
+        "kuid": "b1",
+        "width": 1366
+    },
+    "currentLocale": "default",
+    "desktopweb": {
+        "needAppMenu": false
+    },
+    "device": "desktopweb",
+    "displayorientation": 1,
+    "enabledforidletimeout": false,
+    "flxLine3": {
+        "DNDConfig": null,
+        "__parentReadjusting__": false,
+        "_height_": {
+            "type": "string",
+            "value": "0dp"
+        },
+        "_left_": {
+            "type": "string",
+            "value": "0dp"
+        },
+        "_margin_": [
+            0,
+            0,
+            0,
+            0
+        ],
+        "_orientation_": 6,
+        "_padding_": [
+            0,
+            0,
+            0,
+            0
+        ],
+        "_percent_": true,
+        "_skin_": "s1e8c158e45a4a859817d34685dccf5e",
+        "_top_": {
+            "type": "string",
+            "value": "0dp"
+        },
+        "_width_": {
+            "type": "string",
+            "value": "100%"
+        },
+        "allboxes": [],
+        "autogrowmode": 0,
+        "canUpdateUI": true,
+        "children": [],
+        "clipbounds": false,
+        "containerweight": 100,
+        "enablescrolling": true,
+        "genericProperties": {
+            "centerY": {
+                "type": "number",
+                "value": ""
+            },
+            "top": {
+                "type": "string",
+                "value": "80dp"
+            }
+        },
+        "id": "flxLine3",
+        "info": null,
+        "iscustomlayout": false,
+        "isvisible": true,
+        "kuid": "cd4d0b2aa5d34b8a84270b9148a20a7c",
+        "layouttype": 2,
+        "name": "kony.ui.FlexContainer",
+        "parent": "flxEmail",
+        "pf": "frmProfile",
+        "responsiveData": {
+            "b3": {
+                "centerY": {
+                    "type": "string",
+                    "value": ""
+                },
+                "top": {
+                    "type": "string",
+                    "value": "0dp"
+                }
+            }
+        },
+        "retaincontentalignment": false,
+        "retainflexpositionproperties": false,
+        "retainflowhorizontalalignment": false,
+        "snapgridsize": 10,
+        "snapshot": {
+            "md5": "bONT4gmMxH489BfZPOWrx8nxJmM="
+        },
+        "snaptogrid": true,
+        "undoPropsStorage": {},
+        "wType": "FlexContainer",
+        "widgetalignment": 1,
+        "zindex": 1
+    },
+    "id": "frmProfile",
+    "info": null,
+    "initdone": false,
+    "inputaccessoryviewtype": 4,
+    "ipad": {
+        "needAppMenu": false,
+        "psp": {
+            "inputAccessoryViewType": 4
+        },
+        "titleBar": false
+    },
+    "iphone": {
+        "needAppMenu": false,
+        "psp": {
+            "inputAccessoryViewType": 4
+        },
+        "titleBar": false
+    },
+    "iscustomlayout": false,
+    "isvisible": true,
+    "kuid": "ed8d8aff826949adba9fe96011e88e75",
+    "layouttype": 2,
+    "lblEmail": {
+        "@class": "com.kony.gen.viz.model.component.KVizLabel",
+        "DNDConfig": null,
+        "__parentReadjusting__": false,
+        "_height_": {
+            "type": "ref",
+            "value": "preferred"
+        },
+        "_left_": {
+            "type": "string",
+            "value": "0"
+        },
+        "_margin_": [
+            1,
+            1,
+            1,
+            1
+        ],
+        "_padding_": [
+            0,
+            0,
+            0,
+            0
+        ],
+        "_skin_": "s8125c75228c4db7bcc3d3a111329aa2",
+        "_text_": "Email",
+        "_top_": {
+            "type": "string",
+            "value": "0"
+        },
+        "_width_": {
+            "type": "ref",
+            "value": "preferred"
+        },
+        "_wrapping_": 2,
+        "android": {
+            "textStyle": {
+                "letterSpacing": 0,
+                "strikeThrough": false
+            }
+        },
+        "canUpdateUI": true,
+        "containerweight": 100,
+        "contentalignment": 4,
+        "genericProperties": {
+            "centerY": {
+                "type": "string",
+                "value": "50%"
+            },
+            "skin": "s8125c75228c4db7bcc3d3a111329aa2",
+            "top": {
+                "type": "number",
+                "value": ""
+            }
+        },
+        "id": "lblEmail",
+        "info": null,
+        "ipad": {
+            "psp": {
+                "wrapping": 2
+            }
+        },
+        "iphone": {
+            "psp": {
+                "wrapping": 2
+            }
+        },
+        "iscustomlayout": false,
+        "isvisible": true,
+        "kuid": "da0e89daaa094cf5a64b957cf6c20ad6",
+        "name": "kony.ui.Label",
+        "parent": "flxEmail",
+        "pf": "frmProfile",
+        "responsiveData": {
+            "b2": {
+                "skin": "s441468afde04f739e9f6d4968f1179f"
+            },
+            "b3": {
+                "centerY": {
+                    "type": "string",
+                    "value": ""
+                },
+                "top": {
+                    "type": "string",
+                    "value": "0"
+                }
+            }
+        },
+        "retaincontentalignment": false,
+        "retainflexpositionproperties": false,
+        "snapshot": {
+            "md5": "2SrfyJwfvF17xiBNOFSPBY1ARSU="
+        },
+        "tooltip": "",
+        "undoPropsStorage": {},
+        "wType": "Label",
+        "zindex": 1
+    },
+    "lblEmailid": {
+        "@class": "com.kony.gen.viz.model.component.KVizLabel",
+        "DNDConfig": null,
+        "__parentReadjusting__": false,
+        "_height_": {
+            "type": "ref",
+            "value": "preferred"
+        },
+        "_margin_": [
+            1,
+            1,
+            1,
+            1
+        ],
+        "_padding_": [
+            0,
+            0,
+            0,
+            0
+        ],
+        "_right_": {
+            "type": "string",
+            "value": "5%"
+        },
+        "_skin_": "sd6c709a84f144d6bd28756038b91e1a",
+        "_text_": "maya.fernandes@example.com",
+        "_top_": {
+            "type": "string",
+            "value": "0"
+        },
+        "_width_": {
+            "type": "ref",
+            "value": "preferred"
+        },
+        "_wrapping_": 2,
+        "android": {
+            "textStyle": {
+                "letterSpacing": 0,
+                "strikeThrough": false
+            }
+        },
+        "canUpdateUI": true,
+        "containerweight": 100,
+        "contentalignment": 6,
+        "genericProperties": {
+            "centerY": {
+                "type": "string",
+                "value": "50%"
+            },
+            "skin": "sd6c709a84f144d6bd28756038b91e1a",
+            "top": {
+                "type": "number",
+                "value": ""
+            }
+        },
+        "id": "lblEmailid",
+        "info": null,
+        "ipad": {
+            "psp": {
+                "wrapping": 2
+            }
+        },
+        "iphone": {
+            "psp": {
+                "wrapping": 2
+            }
+        },
+        "iscustomlayout": false,
+        "isvisible": true,
+        "kuid": "i02eb7bb5294484685a4be5522ec4097",
+        "name": "kony.ui.Label",
+        "parent": "flxEmail",
+        "pf": "frmProfile",
+        "responsiveData": {
+            "b2": {
+                "skin": "s0715085a83646d9935a7f164d9f856a"
+            },
+            "b3": {
+                "centerY": {
+                    "type": "string",
+                    "value": ""
+                },
+                "top": {
+                    "type": "string",
+                    "value": "0"
+                }
+            }
+        },
+        "retaincontentalignment": false,
+        "retainflexpositionproperties": false,
+        "snapToGrid": true,
+        "snapshot": {
+            "md5": "OrlV74K8HFziw03j73rRf+OkFQU="
+        },
+        "tooltip": "",
+        "undoPropsStorage": {},
+        "wType": "Label",
+        "zindex": 1
+    },
+    "name": "kony.ui.Form2",
+    "needappmenu": false,
+    "paddinginpixel": false,
+    "platform": "desktopweb",
+    "prevDevice": "desktopweb",
+    "prevPlatform": "desktopweb",
+    "retaincontentalignment": false,
+    "retainflexpositionproperties": false,
+    "retainscrollposition": false,
+    "snapgridsize": 10,
+    "snaptogrid": true,
+    "titleBarSkin": "sb51bcefd50c4c1c959df14dd1d7d808",
+    "titlebar": true,
+    "type": 3,
+    "vizProps": {
+        "globalRespDesignEnabled": false
+    },
+    "wType": "Form"
+}

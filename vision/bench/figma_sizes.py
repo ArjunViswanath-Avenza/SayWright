@@ -7,7 +7,7 @@ Builds the 12 Avenza onboarding screens (Fitness app file J8he6B5PNIVKtlBEPk0NWZ
 """
 import json, os, pathlib, subprocess, sys, time, urllib.request
 
-SW = pathlib.Path(r"C:/Projects/LLM/Learn/saywright")
+SW = pathlib.Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(SW / "vision"))
 import figma, fit  # noqa: E402
 

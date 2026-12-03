@@ -1,0 +1,8 @@
+# Saywright's Python packages (setup.ps1 installs them). Tested on Python 3.14 with the versions in the comments.
+fastapi>=0.110            # tested 0.136.1: the local backend
+uvicorn>=0.29             # tested 0.46.0
+numpy>=1.26               # tested 2.4.4
+pillow>=10.0              # tested 12.3.0
+opencv-python>=4.9        # tested 5.0.0.93: reading screenshots
+rapidocr-onnxruntime>=1.2 # tested 1.2.3: text in screenshots (OCR)
+faster-whisper>=1.0       # tested 1.2.1: speech to text; downloads the base.en model (~150 MB) on first use
